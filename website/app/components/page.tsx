@@ -249,7 +249,7 @@ export default function ComponentShowcase() {
                     <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                     High Priority (`#EF4444`)
                   </Badge>
-                  <Badge variant="warning" className="gap-1.5 py-1">
+                  <Badge variant="outline" className="gap-1.5 py-1">
                     <span className="w-2 h-2 rounded-full bg-orange-500" />
                     Medium Priority (`#F97316`)
                   </Badge>
@@ -713,7 +713,7 @@ export default function ComponentShowcase() {
                     </div>
                     <div className="flex items-center gap-2 text-xs">
                       <Badge variant="secondary">Daily</Badge>
-                      <Badge variant="accent" className="gap-1.5 font-mono text-[11px]">
+                      <Badge variant="outline" className="gap-1.5 font-mono text-[11px]">
                         <Flame className="w-3.5 h-3.5 fill-[#FF9E43]" />
                         {habit1Streak} days streak
                       </Badge>
@@ -746,7 +746,7 @@ export default function ComponentShowcase() {
                     </div>
                     <div className="flex items-center gap-2 text-xs">
                       <Badge variant="secondary">Mon, Wed, Fri</Badge>
-                      <Badge variant="accent" className="gap-1.5 font-mono text-[11px]">
+                      <Badge variant="outline" className="gap-1.5 font-mono text-[11px]">
                         <Flame className="w-3.5 h-3.5 fill-[#FF9E43]" />
                         {habit2Streak} days streak
                       </Badge>
@@ -954,7 +954,7 @@ export default function ComponentShowcase() {
                   <CardTitle className="text-xs uppercase tracking-wider text-neutral-400">
                     `DueReviewWidget` & `ReviewItem`
                   </CardTitle>
-                  <Badge variant="warning">3 Due</Badge>
+                  <Badge variant="outline">3 Due</Badge>
                 </CardHeader>
                 <CardContent>
                   <div className="p-4 sm:p-5 rounded-xl bg-[#0D0D0D] border border-[#242424] flex items-center justify-between gap-4">
