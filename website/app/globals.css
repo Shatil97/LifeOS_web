@@ -83,8 +83,8 @@
   --muted-foreground: #9B9B9B;     /* Muted Text */
   --accent: #FF9E43;               /* Light Orange Accent */
   --accent-foreground: #121212;
-  --destructive: #7f1d1d;
-  --destructive-foreground: #fef2f2;
+  --destructive: #F87171;          /* Vibrant High-Contrast Red */
+  --destructive-foreground: #FFFFFF;
   --border: #242424;               /* Precision Hairline Border */
   --input: #242424;
   --ring: #FF9E43;                 /* Focus Ring */

@@ -15,6 +15,7 @@ colors:
   text-secondary: "#9B9B9B"
   border: "#242424"
   accent: "#FF9E43"
+  destructive: "#F87171"
 typography:
   display-lg:
     fontFamily: "DM Sans"
