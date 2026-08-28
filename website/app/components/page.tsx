@@ -29,12 +29,25 @@ import {
   Loader2,
   ExternalLink,
   Layers,
+  Moon,
+  Sun,
 } from "lucide-react";
 
 export default function ComponentsShowcase() {
   const [activeTab, setActiveTab] = useState<"shadcn" | "app">("shadcn");
   const [inputValue, setInputValue] = useState("Preset b3lnoKxEG Input");
   const [progressVal, setProgressVal] = useState(65);
+  const [isDark, setIsDark] = useState(true);
+
+  const toggleTheme = () => {
+    const nextDark = !isDark;
+    setIsDark(nextDark);
+    if (nextDark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground p-6 sm:p-12 space-y-10 max-w-7xl mx-auto">
@@ -47,6 +60,10 @@ export default function ComponentsShowcase() {
                 preset: b3lnoKxEG
               </Badge>
               <Badge variant="outline">shadcn/ui</Badge>
+              <Badge variant="secondary" className="gap-1 font-mono">
+                {isDark ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
+                {isDark ? "Dark Theme" : "Light Theme"}
+              </Badge>
             </div>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
               shadcn/ui Base Components Showcase
@@ -60,21 +77,33 @@ export default function ComponentsShowcase() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 bg-muted/40 p-1.5 rounded-full border border-border shrink-0">
+          <div className="flex items-center gap-2">
             <Button
-              variant={activeTab === "shadcn" ? "default" : "ghost"}
+              variant="outline"
               size="sm"
-              onClick={() => setActiveTab("shadcn")}
+              onClick={toggleTheme}
+              className="gap-2"
             >
-              Base shadcn UI
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {isDark ? "Light Mode" : "Dark Mode"}
             </Button>
-            <Button
-              variant={activeTab === "app" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setActiveTab("app")}
-            >
-              App Widgets
-            </Button>
+
+            <div className="flex items-center gap-2 bg-muted/40 p-1.5 rounded-full border border-border shrink-0">
+              <Button
+                variant={activeTab === "shadcn" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setActiveTab("shadcn")}
+              >
+                Base shadcn UI
+              </Button>
+              <Button
+                variant={activeTab === "app" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setActiveTab("app")}
+              >
+                App Widgets
+              </Button>
+            </div>
           </div>
         </div>
       </div>
