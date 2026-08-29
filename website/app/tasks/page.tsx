@@ -454,22 +454,36 @@ export default function TasksPage() {
     none: "border-neutral-600 hover:border-neutral-400",
   };
 
-  // Helper to render individual task row
+  // Helper to render individual task row matching TaskItem component
   const renderTaskRow = (task: Doc<"tasks">) => {
     const taskList = lists.find((l) => l._id === task.listId);
     const isCompleted = task.status === "completed";
+
+    const formattedDate = task.dueDate
+      ? task.dueDate < startOfTomorrow
+        ? "Today"
+        : task.dueDate < startOfDayAfterTomorrow
+        ? "Tomorrow"
+        : new Date(task.dueDate).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+          })
+      : null;
 
     return (
       <div
         key={task._id}
         onClick={() => setSelectedTaskId(task._id)}
         className={cn(
-          "group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border bg-[#1E1E1E] border-[#262626] hover:border-primary/50 transition-all cursor-pointer select-none",
+          "group p-3 rounded-lg border flex items-start justify-between gap-3 transition-all shadow-xs cursor-pointer select-none",
           selectedTaskId === task._id && "border-primary ring-1 ring-primary/40",
-          isCompleted && "opacity-60 bg-[#171717] border-[#222222]"
+          isCompleted
+            ? "bg-[#161616] border-[#222222] opacity-60"
+            : "bg-[#1E1E1E] border-[#262626] hover:border-primary/40"
         )}
       >
-        <div className="flex items-center gap-3 min-w-0 flex-1">
+        {/* Left Side: Checkbox placed directly beside title at top/start */}
+        <div className="flex items-start gap-2.5 min-w-0 flex-1">
           <button
             type="button"
             onClick={(e) => {
@@ -477,52 +491,47 @@ export default function TasksPage() {
               handleOptimisticComplete(task._id, !isCompleted);
             }}
             className={cn(
-              "w-4.5 h-4.5 rounded-[4px] border-2 flex items-center justify-center transition-all shrink-0 cursor-pointer",
+              "w-4.5 h-4.5 rounded-[4px] flex items-center justify-center transition-all shrink-0 border-2 mt-0.5 cursor-pointer",
               isCompleted
                 ? "bg-neutral-800 border-neutral-700 text-neutral-400"
                 : priorityCheckboxBorders[task.priority] || priorityCheckboxBorders.none
             )}
           >
-            {isCompleted && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+            {isCompleted && <Check className="w-3 h-3 stroke-[2.5]" />}
           </button>
 
-          <span
-            className={cn(
-              "text-xs sm:text-sm font-medium truncate",
-              isCompleted ? "line-through text-neutral-500" : "text-neutral-200"
-            )}
-          >
-            {task.title}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-[11px] font-medium text-neutral-400 flex items-center gap-1">
-            {taskList?.icon && <RenderIcon icon={taskList.icon} color={taskList.color} className="text-xs" />}
-            <span>{taskList ? taskList.name : "Inbox"}</span>
-          </span>
-
-          {task.dueDate && !isCompleted && (
-            <span
+          <div className="space-y-1 min-w-0 flex-1">
+            <p
               className={cn(
-                "text-[11px] font-medium px-1.5 py-0.5 rounded flex items-center gap-1 font-sans",
-                task.dueDate < startOfTomorrow
-                  ? "text-blue-400"
-                  : "text-amber-400"
+                "text-xs sm:text-sm font-semibold tracking-tight transition-colors truncate",
+                isCompleted ? "line-through text-neutral-500" : "text-white"
               )}
             >
-              <Calendar className="w-3 h-3" />
-              <span>
-                {task.dueDate < startOfTomorrow
-                  ? "Today"
-                  : task.dueDate < startOfDayAfterTomorrow
-                  ? "Tomorrow"
-                  : new Date(task.dueDate).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                    })}
+              {task.title}
+            </p>
+
+            {/* List badge underneath title */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span className="text-[11px] font-medium text-neutral-400 bg-[#252525] px-1.5 py-0.5 rounded flex items-center gap-1">
+                {taskList?.icon && <RenderIcon icon={taskList.icon} color={taskList.color} className="text-xs" />}
+                <span>{taskList ? taskList.name : "Inbox"}</span>
               </span>
-            </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Side: Due Date at the end & Delete on Hover */}
+        <div className="flex items-center gap-2 shrink-0 pt-0.5">
+          {formattedDate && !isCompleted && (
+            <div
+              className={cn(
+                "flex items-center gap-1.5 text-xs font-medium",
+                task.dueDate! < startOfTomorrow ? "text-blue-400" : "text-amber-400"
+              )}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>{formattedDate}</span>
+            </div>
           )}
 
           <button
@@ -532,6 +541,7 @@ export default function TasksPage() {
               removeTask({ taskId: task._id });
             }}
             className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-1 rounded transition-all cursor-pointer"
+            title="Delete task"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>

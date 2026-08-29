@@ -59,11 +59,11 @@ export function SubtaskList({
       </div>
 
       {items.length > 0 && (
-        <div className="space-y-1 pl-2 border-l-2 border-[#2D2D2D]">
+        <div className="space-y-0.5 pl-2 border-l border-[#2D2D2D]">
           {items.map((st) => (
             <div
               key={st.id}
-              className="flex items-center justify-between text-xs p-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222]"
+              className="flex items-center justify-between text-xs py-1 px-1.5 rounded-md bg-transparent hover:bg-neutral-800/40 transition-colors"
             >
               <div className="flex items-center gap-2 min-w-0 flex-1">
                 <button
@@ -80,7 +80,7 @@ export function SubtaskList({
                 </button>
                 <span
                   className={cn(
-                    "truncate text-neutral-300",
+                    "truncate text-neutral-300 text-xs",
                     st.done && "line-through text-neutral-500"
                   )}
                 >
@@ -90,7 +90,7 @@ export function SubtaskList({
               <button
                 type="button"
                 onClick={() => onRemove?.(st.id)}
-                className="text-neutral-500 hover:text-rose-400 cursor-pointer p-0.5"
+                className="text-neutral-500 hover:text-rose-400 cursor-pointer p-0.5 opacity-0 group-hover:opacity-100 hover:opacity-100 transition-opacity"
               >
                 <X className="w-3 h-3" />
               </button>
