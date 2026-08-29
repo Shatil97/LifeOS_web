@@ -199,14 +199,20 @@ export function FocusTimer() {
   };
 
   useEffect(() => {
-    let interval: any = null;
-    if (isRunning && seconds > 0) {
-      interval = setInterval(() => setSeconds((s) => s - 1), 1000);
-    } else if (isRunning && seconds === 0) {
-      setIsRunning(false);
-    }
+    if (!isRunning) return;
+
+    const interval = setInterval(() => {
+      setSeconds((prev) => {
+        if (prev <= 1) {
+          setIsRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
     return () => clearInterval(interval);
-  }, [isRunning, seconds]);
+  }, [isRunning]);
 
   return (
     <Card className="p-5 text-center space-y-4 max-w-md mx-auto rounded-lg">

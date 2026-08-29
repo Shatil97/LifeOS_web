@@ -198,11 +198,17 @@ export function TaskDetailPanel({
 }) {
   const [editTitle, setEditTitle] = useState(title);
   const [editNotes, setEditNotes] = useState(notes);
+  const [prevTitle, setPrevTitle] = useState(title);
+  const [prevNotes, setPrevNotes] = useState(notes);
 
-  useEffect(() => {
+  if (title !== prevTitle) {
+    setPrevTitle(title);
     setEditTitle(title);
+  }
+  if (notes !== prevNotes) {
+    setPrevNotes(notes);
     setEditNotes(notes);
-  }, [title, notes]);
+  }
 
   if (!isOpen) return null;
 
