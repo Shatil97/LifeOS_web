@@ -8,8 +8,15 @@
  * @module
  */
 
+import type * as calendar from "../calendar.js";
+import type * as crons from "../crons.js";
+import type * as folders from "../folders.js";
 import type * as lib_currentUser from "../lib/currentUser.js";
+import type * as lists from "../lists.js";
+import type * as reminders from "../reminders.js";
 import type * as seed from "../seed.js";
+import type * as tags from "../tags.js";
+import type * as tasks from "../tasks.js";
 
 import type {
   ApiFromModules,
@@ -18,8 +25,15 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  calendar: typeof calendar;
+  crons: typeof crons;
+  folders: typeof folders;
   "lib/currentUser": typeof lib_currentUser;
+  lists: typeof lists;
+  reminders: typeof reminders;
   seed: typeof seed;
+  tags: typeof tags;
+  tasks: typeof tasks;
 }>;
 
 /**
