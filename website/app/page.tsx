@@ -24,12 +24,23 @@ export default function Home() {
           Production-grade Next.js App Router application powered by Notion Black & White typography and Light Orange accent system.
         </p>
 
-        <div className="pt-2 flex justify-center">
-          <Link href="/components">
-            <Button size="lg" className="gap-2 font-semibold">
-              <Layers className="w-4 h-4" />
-              Explore Component Library
+        <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+          <Link href="/tasks">
+            <Button size="lg" className="gap-2 font-bold shadow-md shadow-primary/20">
+              <Sparkles className="w-4 h-4" />
+              Open Tasks Workspace
               <ArrowRight className="w-4 h-4" />
+            </Button>
+          </Link>
+          <Link href="/calendar">
+            <Button variant="outline" size="lg" className="gap-2 font-semibold">
+              Calendar
+            </Button>
+          </Link>
+          <Link href="/components">
+            <Button variant="ghost" size="lg" className="gap-2 text-muted-foreground font-semibold">
+              <Layers className="w-4 h-4" />
+              Components
             </Button>
           </Link>
         </div>
