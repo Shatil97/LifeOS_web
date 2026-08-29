@@ -32,6 +32,7 @@ import {
   PanelLeftOpen,
   Home,
   Trash2,
+  ListTodo,
 } from "lucide-react";
 
 /* -------------------------------------------------------------------------- */
@@ -157,21 +158,21 @@ export function SidebarSmartLists({
   onSelectFilter,
 }: {
   counts?: {
+    all?: number;
     today?: number;
     tomorrow?: number;
     next7days?: number;
-    overdue?: number;
     inbox?: number;
   };
   activeFilter?: string;
   onSelectFilter?: (filter: string) => void;
 }) {
   const smartLists = [
-    { id: "today", label: "Today", count: counts?.today ?? 5, icon: CalendarDays, href: "/tasks/today" },
-    { id: "tomorrow", label: "Tomorrow", count: counts?.tomorrow ?? 2, icon: Calendar, href: "/tasks/tomorrow" },
-    { id: "next7days", label: "Next 7 Days", count: counts?.next7days ?? 8, icon: Clock, href: "/tasks/next7days" },
-    { id: "overdue", label: "Overdue", count: counts?.overdue ?? 3, icon: AlertCircle, href: "/tasks/overdue" },
-    { id: "inbox", label: "Inbox", count: counts?.inbox ?? 12, icon: Inbox, href: "/tasks" },
+    { id: "all", label: "All", count: counts?.all, icon: ListTodo, href: "/tasks" },
+    { id: "today", label: "Today", count: counts?.today, icon: CalendarDays, href: "/tasks/today" },
+    { id: "tomorrow", label: "Tomorrow", count: counts?.tomorrow, icon: Calendar, href: "/tasks/tomorrow" },
+    { id: "next7days", label: "Next 7 Days", count: counts?.next7days, icon: Clock, href: "/tasks/next7days" },
+    { id: "inbox", label: "Inbox", count: counts?.inbox, icon: Inbox, href: "/tasks" },
   ];
 
   return (
@@ -196,7 +197,7 @@ export function SidebarSmartLists({
               />
               <span>{item.label}</span>
             </div>
-            {item.count !== undefined && (
+            {item.count !== undefined && item.count > 0 && (
               <Badge
                 variant={isActive ? "outline" : "secondary"}
                 className={cn(
@@ -212,14 +213,14 @@ export function SidebarSmartLists({
 
         if (onSelectFilter) {
           return (
-            <div key={item.label} onClick={() => onSelectFilter(item.id)}>
+            <div key={item.id} onClick={() => onSelectFilter(item.id)}>
               {content}
             </div>
           );
         }
 
         return (
-          <Link key={item.label} href={item.href}>
+          <Link key={item.id} href={item.href}>
             {content}
           </Link>
         );
@@ -229,7 +230,7 @@ export function SidebarSmartLists({
 }
 
 export function SidebarListTree({
-  foldersData,
+  foldersData = [],
   activeListId,
   onSelectList,
   onCreateFolder,
@@ -251,30 +252,6 @@ export function SidebarListTree({
   onDeleteFolder?: (folderId: string) => void;
   onDeleteList?: (listId: string) => void;
 }) {
-  const defaultFolders = [
-    {
-      id: "f1",
-      name: "Academics & CSE327",
-      icon: "📚",
-      open: true,
-      lists: [
-        { id: "l1", name: "Architecture Lab Report", color: "#FF9E43", icon: "💻" },
-        { id: "l2", name: "Software Design Patterns", color: "#3B82F6", icon: "📐" },
-      ],
-    },
-    {
-      id: "f2",
-      name: "Personal & Life OS",
-      icon: "🌿",
-      open: true,
-      lists: [
-        { id: "l3", name: "Fitness & Water Intake", color: "#10B981", icon: "💧" },
-        { id: "l4", name: "Content Creation Queue", color: "#8B5CF6", icon: "🎬" },
-      ],
-    },
-  ];
-
-  const currentFolders = foldersData ?? defaultFolders;
   const [openMap, setOpenMap] = useState<Record<string, boolean>>({});
 
   const toggleFolder = (id: string) => {
@@ -284,9 +261,37 @@ export function SidebarListTree({
     }));
   };
 
+  if (!foldersData || foldersData.length === 0) {
+    return (
+      <div className="py-3 px-2 text-center text-xs text-muted-foreground border border-dashed border-border/50 rounded-lg">
+        <p className="text-[11px]">No lists or folders yet</p>
+        <div className="flex items-center justify-center gap-2 mt-2">
+          {onCreateList && (
+            <button
+              type="button"
+              onClick={() => onCreateList()}
+              className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+            >
+              + Add List
+            </button>
+          )}
+          {onCreateFolder && (
+            <button
+              type="button"
+              onClick={onCreateFolder}
+              className="text-[11px] font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              + Add Folder
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-1">
-      {currentFolders.map((folder) => {
+      {foldersData.map((folder) => {
         const isOpen = openMap[folder.id] ?? (folder.open ?? true);
         return (
           <div key={folder.id} className="space-y-0.5">
@@ -392,10 +397,10 @@ export function TasksSubSidebar({
   onDeleteList,
 }: {
   smartCounts?: {
+    all?: number;
     today?: number;
     tomorrow?: number;
     next7days?: number;
-    overdue?: number;
     inbox?: number;
   };
   activeFilter?: string;
@@ -416,10 +421,8 @@ export function TasksSubSidebar({
 }) {
   return (
     <div className="w-56 border-r border-border bg-card/30 p-3 space-y-4 h-full overflow-y-auto custom-scrollbar flex flex-col shrink-0 select-none">
-      <div className="space-y-1.5">
-        <div className="px-2 py-1 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-          SMART LISTS
-        </div>
+      {/* Smart Lists at the top without SMART LISTS header */}
+      <div className="space-y-1">
         <SidebarSmartLists
           counts={smartCounts}
           activeFilter={activeFilter}
@@ -430,17 +433,28 @@ export function TasksSubSidebar({
       <div className="space-y-1.5 pt-2 border-t border-border/40">
         <div className="flex items-center justify-between px-1">
           <div className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-            FOLDERS & LISTS
+            Lists
           </div>
-          {onCreateFolder && (
-            <button
-              onClick={onCreateFolder}
-              className="text-muted-foreground hover:text-foreground p-0.5 rounded cursor-pointer"
-              title="Add Folder"
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
-          )}
+          <div className="flex items-center gap-1">
+            {onCreateList && (
+              <button
+                onClick={() => onCreateList()}
+                className="text-muted-foreground hover:text-foreground p-0.5 rounded cursor-pointer"
+                title="Add List"
+              >
+                <Plus className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {onCreateFolder && (
+              <button
+                onClick={onCreateFolder}
+                className="text-muted-foreground hover:text-foreground p-0.5 rounded cursor-pointer"
+                title="Add Folder"
+              >
+                <Folder className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
         <SidebarListTree
           foldersData={foldersData}

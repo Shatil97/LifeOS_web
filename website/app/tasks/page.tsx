@@ -1,38 +1,32 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { cn } from "@/lib/utils";
-import {
-  Sidebar,
-  TopBar,
-  SectionHeader,
-  AppBreadcrumb,
-} from "@/components/shared/layout";
-import {
-  NLPTaskInput,
-  PrioritySelector,
-} from "@/components/shared/inputs";
-import { KanbanCard, HeatmapGrid } from "@/components/shared/calendar-kanban";
-import {
-  SubtaskList,
-  AttachmentGallery,
-  TaskDetailPanel,
-} from "@/components/modules/task-components";
-import { CalendarNavBar } from "@/components/modules/calendar-components";
+import { Sidebar } from "@/components/shared/layout";
+import { NLPTaskInput } from "@/components/shared/inputs";
+import { KanbanCard } from "@/components/shared/calendar-kanban";
+import { TaskDetailPanel } from "@/components/modules/task-components";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   List,
   Kanban,
-  Calendar as CalendarIcon,
   Check,
   Flag,
   Trash2,
+  Moon,
+  Plus,
+  Sparkles,
+  Menu,
+  MoreHorizontal,
+  SunMedium,
+  CheckCircle2,
 } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id, Doc } from "@/convex/_generated/dataModel";
 
-type ViewMode = "list" | "kanban" | "calendar";
+type ViewMode = "list" | "kanban";
 
 export default function TasksPage() {
   const [smartFilter, setSmartFilter] = useState("today");
@@ -40,12 +34,13 @@ export default function TasksPage() {
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [selectedTaskId, setSelectedTaskId] = useState<Id<"tasks"> | null>(null);
 
+  const inputContainerRef = useRef<HTMLDivElement>(null);
+
   // Convex Live Queries
   const allTasks = useQuery(api.tasks.listAll) || [];
   const todayTasks = useQuery(api.tasks.listToday) || [];
   const tomorrowTasks = useQuery(api.tasks.listTomorrow) || [];
   const next7DaysTasks = useQuery(api.tasks.listNext7Days) || [];
-  const overdueTasks = useQuery(api.tasks.listOverdue) || [];
   const smartCounts = useQuery(api.tasks.getSmartCounts);
 
   const folders = useQuery(api.folders.listFolders) || [];
@@ -81,6 +76,10 @@ export default function TasksPage() {
     displayedTasks = allTasks.filter((t) => t.listId === selectedListId);
   } else {
     switch (smartFilter) {
+      case "all":
+        currentTitle = "All";
+        displayedTasks = allTasks;
+        break;
       case "today":
         currentTitle = "Today";
         displayedTasks = todayTasks;
@@ -93,17 +92,13 @@ export default function TasksPage() {
         currentTitle = "Next 7 Days";
         displayedTasks = next7DaysTasks;
         break;
-      case "overdue":
-        currentTitle = "Overdue";
-        displayedTasks = overdueTasks;
-        break;
       case "inbox":
         currentTitle = "Inbox";
         displayedTasks = allTasks.filter((t) => !t.listId);
         break;
       default:
-        currentTitle = "All Tasks";
-        displayedTasks = allTasks;
+        currentTitle = "Today";
+        displayedTasks = todayTasks;
         break;
     }
   }
@@ -124,6 +119,10 @@ export default function TasksPage() {
     let dueTimeMs: number | undefined = undefined;
     if (date) {
       dueTimeMs = Date.now();
+    } else if (smartFilter === "today") {
+      dueTimeMs = Date.now();
+    } else if (smartFilter === "tomorrow") {
+      dueTimeMs = Date.now() + 24 * 60 * 60 * 1000;
     }
 
     await createTask({
@@ -134,7 +133,7 @@ export default function TasksPage() {
     });
   };
 
-  // Map folders & lists for pre-built SidebarListTree
+  // Real folders & lists mapped for SidebarListTree (no dummy items)
   const foldersData = [
     ...folders.map((f) => ({
       id: f._id,
@@ -149,12 +148,11 @@ export default function TasksPage() {
           icon: "📝",
         })),
     })),
-    // Unassigned lists folder
     ...(lists.some((l) => !l.folderId)
       ? [
           {
             id: "unassigned",
-            name: "Lists",
+            name: "My Lists",
             icon: "📂",
             lists: lists
               .filter((l) => !l.folderId)
@@ -193,28 +191,33 @@ export default function TasksPage() {
 
   const selectedListObj = lists.find((l) => l._id === selectedListId);
 
+  const focusInput = () => {
+    const el = inputContainerRef.current?.querySelector("input");
+    if (el) {
+      el.focus();
+    }
+  };
+
   return (
-    <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
-      {/* 1. Pre-built Sidebar with dynamic props & live handlers */}
+    <div className="flex h-screen w-full bg-[#121212] text-foreground overflow-hidden">
+      {/* 1. Left Sidebar with Clean Smart Lists & Real Lists */}
       <Sidebar
         activeRoute="/tasks"
         showTasksSubSidebar={true}
         tasksSubSidebarProps={{
-          smartCounts: smartCounts
-            ? {
-                today: smartCounts.today,
-                tomorrow: smartCounts.tomorrow,
-                next7days: smartCounts.next7Days,
-                overdue: smartCounts.overdue,
-                inbox: smartCounts.inbox,
-              }
-            : undefined,
+          smartCounts: {
+            all: allTasks.filter((t) => t.status === "open").length,
+            today: smartCounts?.today ?? 0,
+            tomorrow: smartCounts?.tomorrow ?? 0,
+            next7days: smartCounts?.next7Days ?? 0,
+            inbox: smartCounts?.inbox ?? 0,
+          },
           activeFilter: selectedListId ? undefined : smartFilter,
           onSelectFilter: (f) => {
             setSelectedListId(undefined);
             setSmartFilter(f);
           },
-          foldersData: foldersData.length > 0 ? foldersData : undefined,
+          foldersData: foldersData,
           activeListId: selectedListId,
           onSelectList: (lId) => setSelectedListId(lId),
           onCreateFolder: handleCreateFolderPrompt,
@@ -225,86 +228,71 @@ export default function TasksPage() {
         }}
       />
 
-      {/* 2. Main Workspace */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        {/* Pre-built TopBar */}
-        <TopBar
-          title="Tasks Workspace"
-          breadcrumbs={[
-            { label: "Life OS", href: "/" },
-            { label: "Tasks", href: "/tasks" },
-            { label: currentTitle },
-          ]}
-        />
+      {/* 2. Main Tasks Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#181818]">
+        {/* Clean Header (no breadcrumbs, clean title & 2 view switchers) */}
+        <header className="px-6 py-4 border-b border-[#252525] flex items-center justify-between gap-4 shrink-0 bg-[#181818]">
+          <div className="flex items-center gap-3">
+            <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+              <span>{currentTitle}</span>
+              {openTasks.length > 0 && (
+                <span className="text-xs font-mono text-neutral-400 font-normal">
+                  ({openTasks.length})
+                </span>
+              )}
+            </h1>
+          </div>
 
-        {/* Section Header with View Switcher */}
-        <div className="px-6 py-3 border-b border-border bg-card/40 flex items-center justify-between gap-4 shrink-0">
-          <SectionHeader
-            title={currentTitle}
-            count={openTasks.length}
-            className="border-none py-0 flex-1"
-          />
-
-          <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-lg border border-border bg-card/60 p-0.5">
+          <div className="flex items-center gap-3">
+            {/* View Switcher: List vs Kanban only */}
+            <div className="inline-flex rounded-lg border border-[#2D2D2D] bg-[#1E1E1E] p-0.5">
               <button
                 onClick={() => setViewMode("list")}
                 className={cn(
                   "p-1.5 rounded-md text-xs transition-all cursor-pointer",
                   viewMode === "list"
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-[#2E3440] text-white shadow-xs"
+                    : "text-neutral-400 hover:text-white"
                 )}
                 title="List View"
               >
-                <List className="w-3.5 h-3.5" />
+                <List className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setViewMode("kanban")}
                 className={cn(
                   "p-1.5 rounded-md text-xs transition-all cursor-pointer",
                   viewMode === "kanban"
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-[#2E3440] text-white shadow-xs"
+                    : "text-neutral-400 hover:text-white"
                 )}
                 title="Kanban View"
               >
-                <Kanban className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => setViewMode("calendar")}
-                className={cn(
-                  "p-1.5 rounded-md text-xs transition-all cursor-pointer",
-                  viewMode === "calendar"
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-                title="Calendar View"
-              >
-                <CalendarIcon className="w-3.5 h-3.5" />
+                <Kanban className="w-4 h-4" />
               </button>
             </div>
           </div>
-        </div>
+        </header>
 
         {/* Scrollable Tasks Body */}
         <div className="flex-1 flex overflow-hidden">
           <main className="flex-1 p-6 overflow-y-auto custom-scrollbar space-y-6">
-            {/* Pre-built NLP Task Input with floating date/priority popovers */}
-            <div className="max-w-4xl">
+            {/* Pre-built NLP Task Input Bar */}
+            <div className="max-w-3xl" ref={inputContainerRef}>
               <NLPTaskInput onSubmit={handleCreateTask} />
             </div>
 
             {/* View Mode 1: List View */}
             {viewMode === "list" && (
-              <div className="max-w-4xl space-y-4">
-                <div className="space-y-2">
+              <div className="max-w-3xl space-y-4">
+                {/* Active Open Tasks */}
+                <div className="space-y-1.5">
                   {openTasks.map((task) => (
                     <div
                       key={task._id}
                       onClick={() => setSelectedTaskId(task._id)}
                       className={cn(
-                        "group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border bg-card hover:border-primary/50 transition-all cursor-pointer select-none",
+                        "group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border bg-[#1E1E1E] border-[#2A2A2A] hover:border-primary/50 transition-all cursor-pointer select-none",
                         selectedTaskId === task._id && "border-primary ring-1 ring-primary/40"
                       )}
                     >
@@ -315,9 +303,9 @@ export default function TasksPage() {
                             e.stopPropagation();
                             completeTask({ taskId: task._id });
                           }}
-                          className="w-4.5 h-4.5 rounded-[4px] border border-border hover:border-primary flex items-center justify-center transition-all shrink-0 cursor-pointer"
+                          className="w-4.5 h-4.5 rounded-[4px] border border-[#3E3E3E] hover:border-primary flex items-center justify-center transition-all shrink-0 cursor-pointer"
                         />
-                        <span className="text-xs sm:text-sm font-medium text-foreground truncate">
+                        <span className="text-xs sm:text-sm font-medium text-neutral-200 truncate">
                           {task.title}
                         </span>
                       </div>
@@ -341,7 +329,7 @@ export default function TasksPage() {
                             e.stopPropagation();
                             removeTask({ taskId: task._id });
                           }}
-                          className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-rose-400 p-1 rounded transition-all cursor-pointer"
+                          className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-1 rounded transition-all cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -349,24 +337,45 @@ export default function TasksPage() {
                     </div>
                   ))}
 
-                  {openTasks.length === 0 && (
-                    <div className="py-12 text-center border border-dashed border-border rounded-xl text-muted-foreground text-xs">
-                      No open tasks in {currentTitle}. Use the input bar above to add tasks.
+                  {/* Clean Centered Empty State matching user reference */}
+                  {openTasks.length === 0 && completedTasks.length === 0 && (
+                    <div className="py-20 flex flex-col items-center justify-center text-center space-y-4 select-none">
+                      <div className="w-24 h-24 rounded-full bg-[#1E1E1E] border border-[#2D2D2D] flex items-center justify-center shadow-inner relative">
+                        <Moon className="w-10 h-10 text-primary/80" />
+                        <Sparkles className="w-4 h-4 text-amber-400 absolute top-4 right-4 animate-pulse" />
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-base font-bold text-white">
+                          No tasks {smartFilter === "today" ? "today" : `in ${currentTitle}`}
+                        </h3>
+                        <p className="text-xs text-neutral-400">
+                          {smartFilter === "today"
+                            ? "Enjoy your evening"
+                            : "You're all caught up"}
+                        </p>
+                      </div>
+                      <Button
+                        variant="link"
+                        onClick={focusInput}
+                        className="text-primary text-xs font-semibold hover:underline cursor-pointer"
+                      >
+                        + Add task
+                      </Button>
                     </div>
                   )}
                 </div>
 
                 {/* Completed Tasks Accordion */}
                 {completedTasks.length > 0 && (
-                  <div className="pt-4 border-t border-border space-y-2">
-                    <span className="text-xs font-bold text-muted-foreground">
+                  <div className="pt-4 border-t border-[#252525] space-y-2">
+                    <span className="text-xs font-bold text-neutral-400">
                       Completed ({completedTasks.length})
                     </span>
-                    <div className="space-y-1.5 opacity-60">
+                    <div className="space-y-1 opacity-60">
                       {completedTasks.map((task) => (
                         <div
                           key={task._id}
-                          className="flex items-center justify-between gap-3 px-3.5 py-2 rounded-lg border border-border/40 bg-card/40 text-xs"
+                          className="flex items-center justify-between gap-3 px-3.5 py-2 rounded-lg border border-[#252525] bg-[#1A1A1A] text-xs"
                         >
                           <div className="flex items-center gap-3">
                             <button
@@ -376,14 +385,14 @@ export default function TasksPage() {
                             >
                               <Check className="w-2.5 h-2.5 stroke-[3]" />
                             </button>
-                            <span className="line-through text-muted-foreground">
+                            <span className="line-through text-neutral-400">
                               {task.title}
                             </span>
                           </div>
                           <button
                             type="button"
                             onClick={() => removeTask({ taskId: task._id })}
-                            className="text-muted-foreground hover:text-rose-400 cursor-pointer"
+                            className="text-neutral-500 hover:text-rose-400 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -395,18 +404,18 @@ export default function TasksPage() {
               </div>
             )}
 
-            {/* View Mode 2: Kanban View */}
+            {/* View Mode 2: Kanban View (No Calendar/Heatmap on tasks screen) */}
             {viewMode === "kanban" && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl">
                 {(["high", "medium", "low", "none"] as const).map((prio) => {
                   const columnTasks = displayedTasks.filter((t) => t.priority === prio);
                   return (
                     <div
                       key={prio}
-                      className="rounded-xl border border-border bg-card/40 p-3 space-y-3 min-h-[300px]"
+                      className="rounded-xl border border-[#282828] bg-[#1E1E1E] p-3 space-y-3 min-h-[320px]"
                     >
-                      <div className="flex items-center justify-between pb-2 border-b border-border/60">
-                        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      <div className="flex items-center justify-between pb-2 border-b border-[#2D2D2D]">
+                        <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
                           {prio} Priority
                         </span>
                         <Badge variant="secondary" className="text-[10px] font-mono">
@@ -424,18 +433,16 @@ export default function TasksPage() {
                             />
                           </div>
                         ))}
+
+                        {columnTasks.length === 0 && (
+                          <div className="py-8 text-center text-neutral-500 text-xs border border-dashed border-[#2D2D2D] rounded-lg">
+                            No {prio} tasks
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
                 })}
-              </div>
-            )}
-
-            {/* View Mode 3: Calendar View */}
-            {viewMode === "calendar" && (
-              <div className="space-y-4">
-                <CalendarNavBar />
-                <HeatmapGrid />
               </div>
             )}
           </main>
