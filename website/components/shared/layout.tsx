@@ -150,38 +150,107 @@ export function SidebarSection({
   );
 }
 
-export function SidebarSmartLists() {
+export function SidebarSmartLists({
+  counts,
+  activeFilter = "today",
+  onSelectFilter,
+}: {
+  counts?: {
+    today?: number;
+    tomorrow?: number;
+    next7days?: number;
+    overdue?: number;
+    inbox?: number;
+  };
+  activeFilter?: string;
+  onSelectFilter?: (filter: string) => void;
+}) {
   const smartLists = [
-    { label: "Today", count: 5, icon: CalendarDays, href: "/tasks/today" },
-    { label: "Tomorrow", count: 2, icon: Calendar, href: "/tasks/tomorrow" },
-    { label: "Next 7 Days", count: 8, icon: Clock, href: "/tasks/next7days" },
-    { label: "Overdue", count: 3, icon: AlertCircle, href: "/tasks/overdue" },
-    { label: "Inbox", count: 12, icon: Inbox, href: "/tasks" },
+    { id: "today", label: "Today", count: counts?.today ?? 5, icon: CalendarDays, href: "/tasks/today" },
+    { id: "tomorrow", label: "Tomorrow", count: counts?.tomorrow ?? 2, icon: Calendar, href: "/tasks/tomorrow" },
+    { id: "next7days", label: "Next 7 Days", count: counts?.next7days ?? 8, icon: Clock, href: "/tasks/next7days" },
+    { id: "overdue", label: "Overdue", count: counts?.overdue ?? 3, icon: AlertCircle, href: "/tasks/overdue" },
+    { id: "inbox", label: "Inbox", count: counts?.inbox ?? 12, icon: Inbox, href: "/tasks" },
   ];
 
   return (
     <div className="space-y-0.5">
-      {smartLists.map((item) => (
-        <Link
-          key={item.label}
-          href={item.href}
-          className="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground transition-all group"
-        >
-          <div className="flex items-center gap-2.5">
-            <item.icon className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
-            <span>{item.label}</span>
+      {smartLists.map((item) => {
+        const isActive = activeFilter === item.id;
+        const content = (
+          <div
+            className={cn(
+              "flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all group cursor-pointer",
+              isActive
+                ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+            )}
+          >
+            <div className="flex items-center gap-2.5">
+              <item.icon
+                className={cn(
+                  "w-4 h-4 transition-colors shrink-0",
+                  isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-primary"
+                )}
+              />
+              <span>{item.label}</span>
+            </div>
+            {item.count !== undefined && (
+              <Badge
+                variant={isActive ? "outline" : "secondary"}
+                className={cn(
+                  "px-1.5 py-0 text-xs font-mono rounded-md",
+                  isActive ? "border-primary-foreground text-primary-foreground" : "group-hover:bg-primary/20 group-hover:text-primary"
+                )}
+              >
+                {item.count}
+              </Badge>
+            )}
           </div>
-          <Badge variant="secondary" className="px-1.5 py-0 text-xs font-mono group-hover:bg-primary/20 group-hover:text-primary rounded-md">
-            {item.count}
-          </Badge>
-        </Link>
-      ))}
+        );
+
+        if (onSelectFilter) {
+          return (
+            <div key={item.label} onClick={() => onSelectFilter(item.id)}>
+              {content}
+            </div>
+          );
+        }
+
+        return (
+          <Link key={item.label} href={item.href}>
+            {content}
+          </Link>
+        );
+      })}
     </div>
   );
 }
 
-export function SidebarListTree() {
-  const [folders, setFolders] = useState([
+export function SidebarListTree({
+  foldersData,
+  activeListId,
+  onSelectList,
+  onCreateFolder,
+  onCreateList,
+  onDeleteFolder,
+  onDeleteList,
+}: {
+  foldersData?: {
+    id: string;
+    name: string;
+    icon?: string;
+    open?: boolean;
+    lists: { id: string; name: string; color?: string; icon?: string }[];
+  }[];
+  activeListId?: string;
+  onSelectList?: (listId: string) => void;
+  onCreateFolder?: () => void;
+  onCreateList?: (folderId?: string) => void;
+  onDeleteFolder?: (folderId: string) => void;
+  onDeleteList?: (listId: string) => void;
+}) {
+  const defaultFolders = [
     {
       id: "f1",
       name: "Academics & CSE327",
@@ -202,62 +271,185 @@ export function SidebarListTree() {
         { id: "l4", name: "Content Creation Queue", color: "#8B5CF6", icon: "🎬" },
       ],
     },
-  ]);
+  ];
+
+  const currentFolders = foldersData ?? defaultFolders;
+  const [openMap, setOpenMap] = useState<Record<string, boolean>>({});
 
   const toggleFolder = (id: string) => {
-    setFolders((prev) =>
-      prev.map((f) => (f.id === id ? { ...f, open: !f.open } : f))
-    );
+    setOpenMap((prev) => ({
+      ...prev,
+      [id]: prev[id] === undefined ? false : !prev[id],
+    }));
   };
 
   return (
     <div className="space-y-1">
-      {folders.map((folder) => (
-        <div key={folder.id} className="space-y-0.5">
-          <button
-            onClick={() => toggleFolder(folder.id)}
-            className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-all cursor-pointer"
-          >
-            <div className="flex items-center gap-2">
-              <span className="text-sm leading-none shrink-0">{folder.icon}</span>
-              <span className="truncate">{folder.name}</span>
+      {currentFolders.map((folder) => {
+        const isOpen = openMap[folder.id] ?? (folder.open ?? true);
+        return (
+          <div key={folder.id} className="space-y-0.5">
+            <div className="group flex items-center justify-between px-2 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-all">
+              <button
+                onClick={() => toggleFolder(folder.id)}
+                className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer text-left"
+              >
+                <span className="text-sm leading-none shrink-0">{folder.icon || "📁"}</span>
+                <span className="truncate">{folder.name}</span>
+              </button>
+              <div className="flex items-center gap-1">
+                {onCreateList && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onCreateList(folder.id);
+                    }}
+                    className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground p-0.5 cursor-pointer"
+                    title="Add List"
+                  >
+                    <Plus className="w-3 h-3" />
+                  </button>
+                )}
+                {onDeleteFolder && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteFolder(folder.id);
+                    }}
+                    className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-rose-400 p-0.5 cursor-pointer"
+                    title="Delete Folder"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </button>
+                )}
+                <button onClick={() => toggleFolder(folder.id)} className="cursor-pointer">
+                  {isOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                </button>
+              </div>
             </div>
-            {folder.open ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-          </button>
 
-          {folder.open && (
-            <div className="pl-3.5 space-y-0.5 border-l border-border/50 ml-3 my-0.5">
-              {folder.lists.map((list) => (
-                <div
-                  key={list.id}
-                  className="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs sm:text-sm font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground transition-all cursor-pointer"
-                >
-                  <span className="text-xs leading-none shrink-0">{list.icon}</span>
-                  <span className="truncate">{list.name}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      ))}
+            {isOpen && (
+              <div className="pl-3.5 space-y-0.5 border-l border-border/50 ml-3 my-0.5">
+                {folder.lists.map((list) => {
+                  const isActive = activeListId === list.id;
+                  return (
+                    <div
+                      key={list.id}
+                      onClick={() => onSelectList?.(list.id)}
+                      className={cn(
+                        "group flex items-center justify-between px-2 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all cursor-pointer",
+                        isActive
+                          ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                          : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                      )}
+                    >
+                      <div className="flex items-center gap-2 min-w-0 flex-1 truncate">
+                        {list.icon ? (
+                          <span className="text-xs leading-none shrink-0">{list.icon}</span>
+                        ) : (
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: list.color ?? "#FF9E43" }}
+                          />
+                        )}
+                        <span className="truncate">{list.name}</span>
+                      </div>
+                      {onDeleteList && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteList(list.id);
+                          }}
+                          className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-rose-400 p-0.5 cursor-pointer"
+                          title="Delete List"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-export function TasksSubSidebar() {
+export function TasksSubSidebar({
+  smartCounts,
+  activeFilter,
+  onSelectFilter,
+  foldersData,
+  activeListId,
+  onSelectList,
+  onCreateFolder,
+  onCreateList,
+  onDeleteFolder,
+  onDeleteList,
+}: {
+  smartCounts?: {
+    today?: number;
+    tomorrow?: number;
+    next7days?: number;
+    overdue?: number;
+    inbox?: number;
+  };
+  activeFilter?: string;
+  onSelectFilter?: (filter: string) => void;
+  foldersData?: {
+    id: string;
+    name: string;
+    icon?: string;
+    open?: boolean;
+    lists: { id: string; name: string; color?: string; icon?: string }[];
+  }[];
+  activeListId?: string;
+  onSelectList?: (listId: string) => void;
+  onCreateFolder?: () => void;
+  onCreateList?: (folderId?: string) => void;
+  onDeleteFolder?: (folderId: string) => void;
+  onDeleteList?: (listId: string) => void;
+}) {
   return (
     <div className="w-56 border-r border-border bg-card/30 p-3 space-y-4 h-full overflow-y-auto custom-scrollbar flex flex-col shrink-0 select-none">
       <div className="space-y-1.5">
         <div className="px-2 py-1 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
           SMART LISTS
         </div>
-        <SidebarSmartLists />
+        <SidebarSmartLists
+          counts={smartCounts}
+          activeFilter={activeFilter}
+          onSelectFilter={onSelectFilter}
+        />
       </div>
 
       <div className="space-y-1.5 pt-2 border-t border-border/40">
-        <SidebarSection title="FOLDERS & LISTS">
-          <SidebarListTree />
-        </SidebarSection>
+        <div className="flex items-center justify-between px-1">
+          <div className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
+            FOLDERS & LISTS
+          </div>
+          {onCreateFolder && (
+            <button
+              onClick={onCreateFolder}
+              className="text-muted-foreground hover:text-foreground p-0.5 rounded cursor-pointer"
+              title="Add Folder"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+        <SidebarListTree
+          foldersData={foldersData}
+          activeListId={activeListId}
+          onSelectList={onSelectList}
+          onCreateFolder={onCreateFolder}
+          onCreateList={onCreateList}
+          onDeleteFolder={onDeleteFolder}
+          onDeleteList={onDeleteList}
+        />
       </div>
     </div>
   );
@@ -267,11 +459,13 @@ export function Sidebar({
   activeRoute = "/today",
   collapsible = true,
   showTasksSubSidebar = false,
+  tasksSubSidebarProps,
   className,
 }: {
   activeRoute?: string;
   collapsible?: boolean;
   showTasksSubSidebar?: boolean;
+  tasksSubSidebarProps?: React.ComponentProps<typeof TasksSubSidebar>;
   className?: string;
 }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -378,7 +572,7 @@ export function Sidebar({
       </aside>
 
       {/* Secondary Contextual Tasks Sub-Sidebar with independent scroll */}
-      {isTasksScreen && <TasksSubSidebar />}
+      {isTasksScreen && <TasksSubSidebar {...tasksSubSidebarProps} />}
     </div>
   );
 }

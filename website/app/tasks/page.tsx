@@ -10,11 +10,7 @@ import {
 } from "@/components/shared/layout";
 import {
   NLPTaskInput,
-  NLPPreviewBar,
   PrioritySelector,
-  TagInput,
-  RecurrencePicker,
-  ReminderPicker,
 } from "@/components/shared/inputs";
 import { KanbanCard, HeatmapGrid } from "@/components/shared/calendar-kanban";
 import {
@@ -23,7 +19,6 @@ import {
   TaskDetailPanel,
 } from "@/components/modules/task-components";
 import { CalendarNavBar } from "@/components/modules/calendar-components";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   List,
@@ -32,9 +27,6 @@ import {
   Check,
   Flag,
   Trash2,
-  ListTodo,
-  Tag as TagIcon,
-  Sparkles,
 } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -43,18 +35,81 @@ import { Id, Doc } from "@/convex/_generated/dataModel";
 type ViewMode = "list" | "kanban" | "calendar";
 
 export default function TasksPage() {
+  const [smartFilter, setSmartFilter] = useState("today");
+  const [selectedListId, setSelectedListId] = useState<string | undefined>();
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [selectedTaskId, setSelectedTaskId] = useState<Id<"tasks"> | null>(null);
 
-  // Convex Data Hooks
-  const tasks = useQuery(api.tasks.listAll) || [];
+  // Convex Live Queries
+  const allTasks = useQuery(api.tasks.listAll) || [];
+  const todayTasks = useQuery(api.tasks.listToday) || [];
+  const tomorrowTasks = useQuery(api.tasks.listTomorrow) || [];
+  const next7DaysTasks = useQuery(api.tasks.listNext7Days) || [];
+  const overdueTasks = useQuery(api.tasks.listOverdue) || [];
+  const smartCounts = useQuery(api.tasks.getSmartCounts);
+
+  const folders = useQuery(api.folders.listFolders) || [];
+  const lists = useQuery(api.lists.listLists) || [];
+
+  // Convex Live Mutations
   const createTask = useMutation(api.tasks.create);
+  const updateTask = useMutation(api.tasks.update);
   const completeTask = useMutation(api.tasks.complete);
   const uncompleteTask = useMutation(api.tasks.uncomplete);
   const removeTask = useMutation(api.tasks.remove);
+  const createFolder = useMutation(api.folders.createFolder);
+  const removeFolder = useMutation(api.folders.removeFolder);
+  const createList = useMutation(api.lists.createList);
+  const removeList = useMutation(api.lists.removeList);
 
-  const openTasks = tasks.filter((t) => t.status === "open");
-  const completedTasks = tasks.filter((t) => t.status === "completed");
+  const addChecklistItem = useMutation(api.tasks.addChecklistItem);
+  const toggleChecklistItem = useMutation(api.tasks.toggleChecklistItem);
+  const removeChecklistItem = useMutation(api.tasks.removeChecklistItem);
+
+  const singleTaskDetails = useQuery(
+    api.tasks.get,
+    selectedTaskId ? { taskId: selectedTaskId } : "skip"
+  );
+
+  // Determine displayed tasks based on filter / list
+  let displayedTasks: Doc<"tasks">[] = [];
+  let currentTitle = "Today";
+
+  if (selectedListId) {
+    const list = lists.find((l) => l._id === selectedListId);
+    currentTitle = list ? list.name : "Custom List";
+    displayedTasks = allTasks.filter((t) => t.listId === selectedListId);
+  } else {
+    switch (smartFilter) {
+      case "today":
+        currentTitle = "Today";
+        displayedTasks = todayTasks;
+        break;
+      case "tomorrow":
+        currentTitle = "Tomorrow";
+        displayedTasks = tomorrowTasks;
+        break;
+      case "next7days":
+        currentTitle = "Next 7 Days";
+        displayedTasks = next7DaysTasks;
+        break;
+      case "overdue":
+        currentTitle = "Overdue";
+        displayedTasks = overdueTasks;
+        break;
+      case "inbox":
+        currentTitle = "Inbox";
+        displayedTasks = allTasks.filter((t) => !t.listId);
+        break;
+      default:
+        currentTitle = "All Tasks";
+        displayedTasks = allTasks;
+        break;
+    }
+  }
+
+  const openTasks = displayedTasks.filter((t) => t.status === "open");
+  const completedTasks = displayedTasks.filter((t) => t.status === "completed");
 
   const handleCreateTask = async (
     title: string,
@@ -66,21 +121,109 @@ export default function TasksPage() {
       prio = priority;
     }
 
+    let dueTimeMs: number | undefined = undefined;
+    if (date) {
+      dueTimeMs = Date.now();
+    }
+
     await createTask({
       title,
       priority: prio,
-      dueDate: date ? Date.now() : undefined,
+      dueDate: dueTimeMs,
+      listId: selectedListId ? (selectedListId as Id<"lists">) : undefined,
     });
   };
 
-  const selectedTask = tasks.find((t) => t._id === selectedTaskId);
+  // Map folders & lists for pre-built SidebarListTree
+  const foldersData = [
+    ...folders.map((f) => ({
+      id: f._id,
+      name: f.name,
+      icon: "📁",
+      lists: lists
+        .filter((l) => l.folderId === f._id)
+        .map((l) => ({
+          id: l._id,
+          name: l.name,
+          color: l.color,
+          icon: "📝",
+        })),
+    })),
+    // Unassigned lists folder
+    ...(lists.some((l) => !l.folderId)
+      ? [
+          {
+            id: "unassigned",
+            name: "Lists",
+            icon: "📂",
+            lists: lists
+              .filter((l) => !l.folderId)
+              .map((l) => ({
+                id: l._id,
+                name: l.name,
+                color: l.color,
+                icon: "📝",
+              })),
+          },
+        ]
+      : []),
+  ];
+
+  const handleCreateFolderPrompt = async () => {
+    const name = window.prompt("Enter new folder name:");
+    if (name?.trim()) {
+      await createFolder({ name: name.trim() });
+    }
+  };
+
+  const handleCreateListPrompt = async (folderId?: string) => {
+    const name = window.prompt("Enter new list name:");
+    if (name?.trim()) {
+      await createList({
+        name: name.trim(),
+        folderId:
+          folderId && folderId !== "unassigned"
+            ? (folderId as Id<"folders">)
+            : undefined,
+      });
+    }
+  };
+
+  const selectedListObj = lists.find((l) => l._id === selectedListId);
 
   return (
     <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
-      {/* Pre-built Primary Sidebar + Sub-Sidebar */}
-      <Sidebar activeRoute="/tasks" showTasksSubSidebar={true} />
+      {/* 1. Pre-built Sidebar with dynamic props & live handlers */}
+      <Sidebar
+        activeRoute="/tasks"
+        showTasksSubSidebar={true}
+        tasksSubSidebarProps={{
+          smartCounts: smartCounts
+            ? {
+                today: smartCounts.today,
+                tomorrow: smartCounts.tomorrow,
+                next7days: smartCounts.next7Days,
+                overdue: smartCounts.overdue,
+                inbox: smartCounts.inbox,
+              }
+            : undefined,
+          activeFilter: selectedListId ? undefined : smartFilter,
+          onSelectFilter: (f) => {
+            setSelectedListId(undefined);
+            setSmartFilter(f);
+          },
+          foldersData: foldersData.length > 0 ? foldersData : undefined,
+          activeListId: selectedListId,
+          onSelectList: (lId) => setSelectedListId(lId),
+          onCreateFolder: handleCreateFolderPrompt,
+          onCreateList: handleCreateListPrompt,
+          onDeleteFolder: (fId) =>
+            fId !== "unassigned" && removeFolder({ folderId: fId as Id<"folders"> }),
+          onDeleteList: (lId) => removeList({ listId: lId as Id<"lists"> }),
+        }}
+      />
 
-      {/* Main Content Workspace */}
+      {/* 2. Main Workspace */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         {/* Pre-built TopBar */}
         <TopBar
@@ -88,13 +231,14 @@ export default function TasksPage() {
           breadcrumbs={[
             { label: "Life OS", href: "/" },
             { label: "Tasks", href: "/tasks" },
+            { label: currentTitle },
           ]}
         />
 
-        {/* Action Header with View Switcher */}
+        {/* Section Header with View Switcher */}
         <div className="px-6 py-3 border-b border-border bg-card/40 flex items-center justify-between gap-4 shrink-0">
           <SectionHeader
-            title="All Tasks"
+            title={currentTitle}
             count={openTasks.length}
             className="border-none py-0 flex-1"
           />
@@ -144,7 +288,7 @@ export default function TasksPage() {
         {/* Scrollable Tasks Body */}
         <div className="flex-1 flex overflow-hidden">
           <main className="flex-1 p-6 overflow-y-auto custom-scrollbar space-y-6">
-            {/* Pre-built NLP Task Input Bar with floating date/priority popovers */}
+            {/* Pre-built NLP Task Input with floating date/priority popovers */}
             <div className="max-w-4xl">
               <NLPTaskInput onSubmit={handleCreateTask} />
             </div>
@@ -205,12 +349,12 @@ export default function TasksPage() {
 
                   {openTasks.length === 0 && (
                     <div className="py-12 text-center border border-dashed border-border rounded-xl text-muted-foreground text-xs">
-                      No open tasks. Use the input bar above to add tasks.
+                      No open tasks in {currentTitle}. Use the input bar above to add tasks.
                     </div>
                   )}
                 </div>
 
-                {/* Completed Tasks */}
+                {/* Completed Tasks Accordion */}
                 {completedTasks.length > 0 && (
                   <div className="pt-4 border-t border-border space-y-2">
                     <span className="text-xs font-bold text-muted-foreground">
@@ -249,11 +393,11 @@ export default function TasksPage() {
               </div>
             )}
 
-            {/* View Mode 2: Kanban View using Pre-built KanbanCard */}
+            {/* View Mode 2: Kanban View */}
             {viewMode === "kanban" && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {(["high", "medium", "low", "none"] as const).map((prio) => {
-                  const columnTasks = tasks.filter((t) => t.priority === prio);
+                  const columnTasks = displayedTasks.filter((t) => t.priority === prio);
                   return (
                     <div
                       key={prio}
@@ -294,11 +438,38 @@ export default function TasksPage() {
             )}
           </main>
 
-          {/* Pre-built TaskDetailPanel */}
-          {selectedTaskId && (
+          {/* 3. Pre-built TaskDetailPanel connected with live Convex actions */}
+          {selectedTaskId && singleTaskDetails && (
             <TaskDetailPanel
               isOpen={Boolean(selectedTaskId)}
               onClose={() => setSelectedTaskId(null)}
+              title={singleTaskDetails.title}
+              notes={singleTaskDetails.notes || ""}
+              listName={selectedListObj?.name || "Task Details"}
+              subtasks={(singleTaskDetails.checklistItems || []).map((i) => ({
+                id: i._id,
+                text: i.text,
+                done: i.done,
+              }))}
+              onToggleSubtask={(itemId) =>
+                toggleChecklistItem({ itemId: itemId as Id<"checklistItems"> })
+              }
+              onAddSubtask={(text) =>
+                addChecklistItem({ taskId: selectedTaskId, text })
+              }
+              onRemoveSubtask={(itemId) =>
+                removeChecklistItem({ itemId: itemId as Id<"checklistItems"> })
+              }
+              onTitleChange={(newTitle) =>
+                updateTask({ taskId: selectedTaskId, patch: { title: newTitle } })
+              }
+              onNotesChange={(newNotes) =>
+                updateTask({ taskId: selectedTaskId, patch: { notes: newNotes } })
+              }
+              onDeleteTask={async () => {
+                await removeTask({ taskId: selectedTaskId });
+                setSelectedTaskId(null);
+              }}
             />
           )}
         </div>
