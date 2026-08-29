@@ -52,6 +52,9 @@ export default function TasksPage() {
   const [sectionsByList, setSectionsByList] = useState<Record<string, string[]>>({
     inbox: ["No Section"],
   });
+  const [taskSectionMap, setTaskSectionMap] = useState<Record<string, string>>({});
+  const [editingSectionIdx, setEditingSectionIdx] = useState<number | null>(null);
+  const [editingSectionName, setEditingSectionName] = useState("");
   const [newSectionName, setNewSectionName] = useState("");
   const [showAddSectionInput, setShowAddSectionInput] = useState(false);
 
@@ -194,9 +197,9 @@ export default function TasksPage() {
     }
   }
 
-  // Current scope key for list-scoped sections
+  // Current scope key for list-scoped sections (Default strictly to ["No Section"])
   const currentScopeKey = selectedListId ? selectedListId : "inbox";
-  const currentSections = sectionsByList[currentScopeKey] || ["To Do", "In Progress", "Done"];
+  const currentSections = sectionsByList[currentScopeKey] || ["No Section"];
 
   // Filter tasks with Search Query if provided
   const displayedTasks = searchQuery.trim()
@@ -1073,28 +1076,125 @@ export default function TasksPage() {
                 {(smartFilter === "inbox" || Boolean(selectedListId)) && (
                   <>
                     {currentSections.map((secName, secIdx) => {
-                      const colTasks = openTasks.filter((_, idx) => idx % currentSections.length === secIdx);
+                      const colTasks = openTasks.filter(
+                        (t) => (taskSectionMap[t._id] || currentSections[0]) === secName
+                      );
+
                       return (
                         <div
-                          key={secName}
+                          key={`${secName}-${secIdx}`}
                           onDragOver={(e) => e.preventDefault()}
-                          onDrop={(e) => handleDropTask(e, "nodate")}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            const taskId = e.dataTransfer.getData("text/task-id");
+                            if (taskId) {
+                              setTaskSectionMap((prev) => ({
+                                ...prev,
+                                [taskId]: secName,
+                              }));
+                            }
+                          }}
                           className="w-72 shrink-0 space-y-3"
                         >
-                          <div className="flex items-center justify-between pb-1">
-                            <div className="flex items-center gap-2">
-                              <span className="text-xs font-bold text-white tracking-tight">{secName}</span>
-                              <span className="text-neutral-500 font-mono text-[11px]">{colTasks.length}</span>
+                          {/* Section Header with Inline Rename & Add Task */}
+                          <div className="flex items-center justify-between pb-1 group/sec">
+                            {editingSectionIdx === secIdx ? (
+                              <input
+                                autoFocus
+                                value={editingSectionName}
+                                onChange={(e) => setEditingSectionName(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" && editingSectionName.trim()) {
+                                    const oldName = currentSections[secIdx];
+                                    const updated = [...currentSections];
+                                    updated[secIdx] = editingSectionName.trim();
+                                    setSectionsByList((prev) => ({
+                                      ...prev,
+                                      [currentScopeKey]: updated,
+                                    }));
+                                    setTaskSectionMap((prev) => {
+                                      const newMap = { ...prev };
+                                      Object.keys(newMap).forEach((id) => {
+                                        if (newMap[id] === oldName) {
+                                          newMap[id] = editingSectionName.trim();
+                                        }
+                                      });
+                                      return newMap;
+                                    });
+                                    setEditingSectionIdx(null);
+                                  } else if (e.key === "Escape") {
+                                    setEditingSectionIdx(null);
+                                  }
+                                }}
+                                onBlur={() => {
+                                  if (editingSectionName.trim()) {
+                                    const oldName = currentSections[secIdx];
+                                    const updated = [...currentSections];
+                                    updated[secIdx] = editingSectionName.trim();
+                                    setSectionsByList((prev) => ({
+                                      ...prev,
+                                      [currentScopeKey]: updated,
+                                    }));
+                                    setTaskSectionMap((prev) => {
+                                      const newMap = { ...prev };
+                                      Object.keys(newMap).forEach((id) => {
+                                        if (newMap[id] === oldName) {
+                                          newMap[id] = editingSectionName.trim();
+                                        }
+                                      });
+                                      return newMap;
+                                    });
+                                  }
+                                  setEditingSectionIdx(null);
+                                }}
+                                className="bg-[#121212] border border-[#2A2A2A] text-xs font-bold text-white px-2 py-0.5 rounded outline-none focus:border-primary max-w-[140px]"
+                              />
+                            ) : (
+                              <div
+                                onClick={() => {
+                                  setEditingSectionIdx(secIdx);
+                                  setEditingSectionName(secName);
+                                }}
+                                className="flex items-center gap-2 cursor-pointer hover:text-white"
+                                title="Click to rename section"
+                              >
+                                <span className="text-xs font-bold text-white tracking-tight">{secName}</span>
+                                <span className="text-neutral-500 font-mono text-[11px]">{colTasks.length}</span>
+                              </div>
+                            )}
+
+                            <div className="flex items-center gap-1">
+                              {currentSections.length > 1 && (
+                                <button
+                                  onClick={() => {
+                                    const updated = currentSections.filter((_, idx) => idx !== secIdx);
+                                    setSectionsByList((prev) => ({
+                                      ...prev,
+                                      [currentScopeKey]: updated,
+                                    }));
+                                  }}
+                                  className="opacity-0 group-hover/sec:opacity-100 text-neutral-500 hover:text-rose-400 p-1 rounded transition-opacity cursor-pointer"
+                                  title="Delete Section"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+
+                              <button
+                                onClick={async () => {
+                                  await handleCreateTask(`Task in ${secName}`, undefined, undefined, undefined);
+                                }}
+                                className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
+                                title={`Add task to ${secName}`}
+                              >
+                                <Plus className="w-4 h-4" />
+                              </button>
                             </div>
-                            <button
-                              onClick={() => handleCreateTask(`Task in ${secName}`, undefined, undefined, undefined)}
-                              className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
-                              title={`Add task to ${secName}`}
-                            >
-                              <Plus className="w-4 h-4" />
-                            </button>
                           </div>
-                          <div className="space-y-2.5 min-h-[80px]">{colTasks.map(renderKanbanCard)}</div>
+
+                          <div className="space-y-2.5 min-h-[80px] rounded-xl border border-transparent hover:border-[#262626]/50 p-1 transition-colors">
+                            {colTasks.map(renderKanbanCard)}
+                          </div>
                         </div>
                       );
                     })}
@@ -1125,7 +1225,7 @@ export default function TasksPage() {
                                 if (newSectionName.trim()) {
                                   setSectionsByList((prev) => ({
                                     ...prev,
-                                    [currentScopeKey]: [...(prev[currentScopeKey] || []), newSectionName.trim()],
+                                    [currentScopeKey]: [...(prev[currentScopeKey] || ["No Section"]), newSectionName.trim()],
                                   }));
                                   setNewSectionName("");
                                   setShowAddSectionInput(false);
