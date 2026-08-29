@@ -202,7 +202,7 @@ export function FocusTimer() {
     let interval: any = null;
     if (isRunning && seconds > 0) {
       interval = setInterval(() => setSeconds((s) => s - 1), 1000);
-    } else if (seconds === 0) {
+    } else if (isRunning && seconds === 0) {
       setIsRunning(false);
     }
     return () => clearInterval(interval);
