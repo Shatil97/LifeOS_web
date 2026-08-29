@@ -48,9 +48,9 @@ export default function TasksPage() {
   // Collapsible section map for List groups and Kanban columns
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
 
-  // List-Scoped Sections (Each List & Inbox has its own isolated sections!)
+  // List-Scoped Sections (Each List & Inbox has its own isolated sections, defaulting to ["No Section"])
   const [sectionsByList, setSectionsByList] = useState<Record<string, string[]>>({
-    inbox: ["To Do", "In Progress", "Done"],
+    inbox: ["No Section"],
   });
   const [newSectionName, setNewSectionName] = useState("");
   const [showAddSectionInput, setShowAddSectionInput] = useState(false);

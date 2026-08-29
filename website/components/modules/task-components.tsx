@@ -166,6 +166,7 @@ export function TaskDetailPanel({
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showPriorityMenu, setShowPriorityMenu] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [showSubtasks, setShowSubtasks] = useState(subtasks.length > 0);
 
   if (title !== prevTitle) {
     setPrevTitle(title);
@@ -194,7 +195,7 @@ export function TaskDetailPanel({
 
   return (
     <div className="w-96 border-l border-[#252525] bg-[#141414] text-foreground flex flex-col shrink-0 h-screen overflow-hidden select-none animate-in slide-in-from-right duration-200">
-      {/* 1. Top Header (Square Priority Checkbox | Due Date Pill ... Priority Flag & Close) */}
+      {/* 1. Top Header (Square Checkbox | Due Date ... Priority Flag, Delete Icon, Close) */}
       <div className="px-4 py-3 border-b border-[#252525] flex items-center justify-between gap-2 shrink-0 bg-[#171717]">
         <div className="flex items-center gap-2.5">
           {/* Square Priority-Colored Checkbox */}
@@ -248,8 +249,9 @@ export function TaskDetailPanel({
           </div>
         </div>
 
-        {/* Right Action Icons: Priority Flag & Close Panel */}
+        {/* Right Action Icons: Priority Flag, Delete Icon, Close Panel */}
         <div className="flex items-center gap-1">
+          {/* Priority Menu Trigger */}
           <div className="relative">
             <button
               type="button"
@@ -285,6 +287,19 @@ export function TaskDetailPanel({
             )}
           </div>
 
+          {/* Direct Delete Icon in Header */}
+          {onDeleteTask && (
+            <button
+              type="button"
+              onClick={onDeleteTask}
+              className="p-1.5 rounded-lg text-neutral-400 hover:text-rose-400 hover:bg-[#252525] transition-colors cursor-pointer"
+              title="Delete Task"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
+
+          {/* Close Panel Button */}
           <button
             type="button"
             onClick={onClose}
@@ -298,7 +313,7 @@ export function TaskDetailPanel({
 
       {/* 2. Middle Body: Title & Clean Description Text Area */}
       <div className="flex-1 p-5 overflow-y-auto custom-scrollbar space-y-4">
-        {/* Title Input matching wireframe */}
+        {/* Title Input with Subtasks Checklist Toggle Button */}
         <div className="flex items-start justify-between gap-2">
           <input
             type="text"
@@ -308,7 +323,15 @@ export function TaskDetailPanel({
             placeholder="Task name"
             className="w-full bg-transparent text-lg font-bold text-white outline-none placeholder:text-neutral-600 tracking-tight"
           />
-          <button className="text-neutral-500 hover:text-white p-1 rounded transition-colors cursor-pointer">
+          <button
+            type="button"
+            onClick={() => setShowSubtasks(!showSubtasks)}
+            className={cn(
+              "p-1 rounded transition-colors cursor-pointer",
+              showSubtasks ? "text-primary bg-primary/10" : "text-neutral-500 hover:text-white hover:bg-[#252525]"
+            )}
+            title={showSubtasks ? "Hide Subtasks" : "Show Subtasks"}
+          >
             <ListChecks className="w-4 h-4" />
           </button>
         </div>
@@ -319,19 +342,21 @@ export function TaskDetailPanel({
           onChange={(e) => setEditNotes(e.target.value)}
           onBlur={() => onNotesChange?.(editNotes)}
           placeholder="Description"
-          rows={8}
+          rows={6}
           className="w-full bg-transparent text-xs sm:text-sm text-neutral-300 placeholder:text-neutral-600 outline-none resize-none leading-relaxed"
         />
 
-        {/* Subtask Checklist */}
-        <div className="pt-3 border-t border-[#252525]">
-          <SubtaskList
-            items={subtasks}
-            onToggle={onToggleSubtask}
-            onAdd={onAddSubtask}
-            onRemove={onRemoveSubtask}
-          />
-        </div>
+        {/* Subtask Checklist (Visible when showSubtasks is true) */}
+        {showSubtasks && (
+          <div className="pt-3 border-t border-[#252525] animate-in fade-in duration-150">
+            <SubtaskList
+              items={subtasks}
+              onToggle={onToggleSubtask}
+              onAdd={onAddSubtask}
+              onRemove={onRemoveSubtask}
+            />
+          </div>
+        )}
       </div>
 
       {/* 3. Bottom Footer matching reference screenshot */}
@@ -342,7 +367,7 @@ export function TaskDetailPanel({
           <span>{listName}</span>
         </div>
 
-        {/* Right: Format, Comments, and More Options */}
+        {/* Right: Format, Comments, and Direct Delete Action */}
         <div className="flex items-center gap-2 relative">
           <button className="p-1 hover:text-white transition-colors cursor-pointer" title="Formatting">
             <Type className="w-3.5 h-3.5" />
@@ -351,32 +376,16 @@ export function TaskDetailPanel({
             <MessageSquare className="w-3.5 h-3.5" />
           </button>
 
-          <div className="relative">
+          {onDeleteTask && (
             <button
-              onClick={() => setShowMoreMenu(!showMoreMenu)}
-              className="p-1 hover:text-white transition-colors cursor-pointer"
-              title="More Actions"
+              type="button"
+              onClick={onDeleteTask}
+              className="p-1 text-neutral-500 hover:text-rose-400 transition-colors cursor-pointer"
+              title="Delete Task"
             >
-              <MoreHorizontal className="w-3.5 h-3.5" />
+              <Trash2 className="w-3.5 h-3.5" />
             </button>
-
-            {showMoreMenu && (
-              <div className="absolute right-0 bottom-full mb-2 w-36 rounded-lg bg-[#1E1E1E] border border-[#2D2D2D] p-1 shadow-2xl z-50">
-                {onDeleteTask && (
-                  <button
-                    onClick={() => {
-                      onDeleteTask();
-                      setShowMoreMenu(false);
-                    }}
-                    className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-xs text-rose-400 hover:bg-rose-500/10 cursor-pointer text-left"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Delete Task</span>
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </div>
