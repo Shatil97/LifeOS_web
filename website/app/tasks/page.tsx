@@ -170,6 +170,7 @@ export default function TasksPage() {
   ];
 
   const handleCreateFolderPrompt = async () => {
+    if (typeof window === "undefined") return;
     const name = window.prompt("Enter new folder name:");
     if (name?.trim()) {
       await createFolder({ name: name.trim() });
@@ -177,6 +178,7 @@ export default function TasksPage() {
   };
 
   const handleCreateListPrompt = async (folderId?: string) => {
+    if (typeof window === "undefined") return;
     const name = window.prompt("Enter new list name:");
     if (name?.trim()) {
       await createList({

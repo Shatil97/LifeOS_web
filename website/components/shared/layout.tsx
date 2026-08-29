@@ -31,6 +31,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Home,
+  Trash2,
 } from "lucide-react";
 
 /* -------------------------------------------------------------------------- */
