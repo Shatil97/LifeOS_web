@@ -103,7 +103,7 @@ export default function TasksPage() {
   }, []);
 
   // Convex Live Queries with clientStartOfToday passed for 100% accurate count matching
-  const allTasksRaw = useQuery(api.tasks.listAll) || [];
+  const allTasksRaw = useQuery(api.tasks.listAll, {}) || [];
   const todayTasksRaw =
     useQuery(api.tasks.listToday, { clientStartOfToday }) || [];
   const tomorrowTasksRaw =
