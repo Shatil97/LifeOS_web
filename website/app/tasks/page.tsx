@@ -6,6 +6,7 @@ import { Sidebar } from "@/components/shared/layout";
 import { NLPTaskInput } from "@/components/shared/inputs";
 import { KanbanCard } from "@/components/shared/calendar-kanban";
 import { TaskDetailPanel } from "@/components/modules/task-components";
+import { IconPickerPopover, RenderIcon } from "@/components/shared/icon-picker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +26,9 @@ import {
   ChevronDown,
   ChevronRight,
   Calendar,
-  Tag,
+  Layers,
+  SlidersHorizontal,
+  Folder,
 } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -34,7 +37,7 @@ import { Id, Doc } from "@/convex/_generated/dataModel";
 type ViewMode = "list" | "kanban";
 
 export default function TasksPage() {
-  const [smartFilter, setSmartFilter] = useState("all");
+  const [smartFilter, setSmartFilter] = useState<string | undefined>("all");
   const [selectedListId, setSelectedListId] = useState<string | undefined>();
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [selectedTaskId, setSelectedTaskId] = useState<Id<"tasks"> | null>(null);
@@ -43,16 +46,20 @@ export default function TasksPage() {
   // Collapsible section map for "All" group view
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
 
-  // In-app Modal States with Icon and Color pickers
+  // In-app Modal States matching user screenshot 1 & 2
   const [showCreateFolderModal, setShowCreateFolderModal] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
   const [newFolderIcon, setNewFolderIcon] = useState("📁");
+  const [newFolderColor, setNewFolderColor] = useState("#3B82F6");
+  const [showFolderIconPicker, setShowFolderIconPicker] = useState(false);
 
   const [showCreateListModal, setShowCreateListModal] = useState(false);
   const [newListFolderId, setNewListFolderId] = useState<string | undefined>();
   const [newListName, setNewListName] = useState("");
-  const [newListIcon, setNewListIcon] = useState("📝");
+  const [newListIcon, setNewListIcon] = useState("💼");
   const [newListColor, setNewListColor] = useState("#3B82F6");
+  const [newListViewType, setNewListViewType] = useState<"list" | "kanban" | "timeline">("list");
+  const [showListIconPicker, setShowListIconPicker] = useState(false);
 
   const inputContainerRef = useRef<HTMLDivElement>(null);
 
@@ -126,7 +133,7 @@ export default function TasksPage() {
   const openTasks = displayedTasks.filter((t) => t.status === "open");
   const completedTasks = displayedTasks.filter((t) => t.status === "completed");
 
-  // Grouping for "All" / List view matching image 1:
+  // Grouping for "All" / List view matching image 1
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const startOfTomorrow = startOfToday + 86400000;
@@ -187,6 +194,7 @@ export default function TasksPage() {
     await createFolder({
       name: newFolderName.trim(),
       icon: newFolderIcon,
+      color: newFolderColor,
     });
     setNewFolderName("");
     setShowCreateFolderModal(false);
@@ -300,7 +308,7 @@ export default function TasksPage() {
         <div className="flex items-center gap-2 text-xs">
           {/* List badge pill */}
           <span className="text-[11px] font-medium text-neutral-400 flex items-center gap-1">
-            {taskList?.icon && <span>{taskList.icon}</span>}
+            {taskList?.icon && <RenderIcon icon={taskList.icon} color={taskList.color} className="text-xs" />}
             <span>{taskList ? taskList.name : "Inbox"}</span>
           </span>
 
@@ -344,12 +352,21 @@ export default function TasksPage() {
     );
   };
 
-  const iconOptions = ["📝", "📁", "📚", "💼", "🎓", "🌿", "🎯", "💻", "📐", "💧", "🎬", "🍔", "🛒", "✈️", "🏋️", "⭐"];
-  const colorOptions = ["#3B82F6", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#EC4899", "#14B8A6", "#6366F1"];
+  const listColorOptions = [
+    { label: "None", value: "none", color: "transparent" },
+    { label: "Red", value: "#EF4444", color: "#EF4444" },
+    { label: "Orange", value: "#F59E0B", color: "#F59E0B" },
+    { label: "Yellow", value: "#EAB308", color: "#EAB308" },
+    { label: "Lime", value: "#84CC16", color: "#84CC16" },
+    { label: "Green", value: "#10B981", color: "#10B981" },
+    { label: "Cyan", value: "#06B6D4", color: "#06B6D4" },
+    { label: "Blue", value: "#3B82F6", color: "#3B82F6" },
+    { label: "Purple", value: "#8B5CF6", color: "#8B5CF6" },
+  ];
 
   return (
-    <div className="flex h-screen w-full bg-[#121212] text-foreground overflow-hidden">
-      {/* 1. Left Sidebar with Secondary/Warm active item style and root-level standalone lists */}
+    <div className="flex h-screen w-full bg-[#121212] text-foreground overflow-hidden font-sans">
+      {/* 1. Left Sidebar with Secondary neutral active item style and root-level standalone lists */}
       <Sidebar
         activeRoute="/tasks"
         showTasksSubSidebar={showSubSidebar}
@@ -361,7 +378,7 @@ export default function TasksPage() {
             next7days: smartCounts?.next7Days ?? 0,
             inbox: smartCounts?.inbox ?? 0,
           },
-          activeFilter: selectedListId ? undefined : smartFilter,
+          activeFilter: selectedListId ? "" : smartFilter,
           onSelectFilter: (f) => {
             setSelectedListId(undefined);
             setSmartFilter(f);
@@ -369,7 +386,10 @@ export default function TasksPage() {
           foldersData: folderDataMapped,
           standaloneLists: standaloneListsMapped,
           activeListId: selectedListId,
-          onSelectList: (lId) => setSelectedListId(lId),
+          onSelectList: (lId) => {
+            setSmartFilter(undefined);
+            setSelectedListId(lId);
+          },
           onCreateFolder: () => setShowCreateFolderModal(true),
           onCreateList: (fId) => {
             setNewListFolderId(fId);
@@ -705,113 +725,145 @@ export default function TasksPage() {
         </div>
       </div>
 
-      {/* In-App Custom Modal: Create Folder with Icon Picker */}
-      {showCreateFolderModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="w-full max-w-sm rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-5 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <FolderPlus className="w-4 h-4 text-primary" />
-                <span>New Folder</span>
-              </h3>
-              <button
-                onClick={() => setShowCreateFolderModal(false)}
-                className="text-neutral-400 hover:text-white p-1"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      {/* In-App Custom Modal: Edit / New List Dialog (Matching Image 1) */}
+      {showCreateListModal && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
+          <div className="w-full max-w-[380px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-5 shadow-2xl space-y-4 select-none">
+            {/* Modal Title */}
+            <h3 className="text-center text-sm font-bold text-white tracking-wide">
+              {newListFolderId ? "New List in Folder" : "New List"}
+            </h3>
 
-            <form onSubmit={handleCreateFolderSubmit} className="space-y-4">
-              <Input
-                autoFocus
-                value={newFolderName}
-                onChange={(e) => setNewFolderName(e.target.value)}
-                placeholder="Folder name (e.g. Academic, Personal)"
-                className="bg-[#141414] border-[#2D2D2D] text-white"
-              />
+            <form onSubmit={handleCreateListSubmit} className="space-y-4">
+              {/* Top Name Row with Icon Button Trigger */}
+              <div className="relative flex items-center gap-2 p-1.5 rounded-xl bg-[#121212] border border-[#2D2D2D] focus-within:border-blue-500/80">
+                <button
+                  type="button"
+                  onClick={() => setShowListIconPicker(!showListIconPicker)}
+                  className="w-9 h-9 rounded-lg bg-[#222222] border border-[#333333] hover:bg-[#2A2A2A] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
+                  title="Pick Icon"
+                >
+                  <RenderIcon icon={newListIcon} color={newListColor} className="text-lg" />
+                </button>
 
-              {/* Icon Selector */}
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
-                  Folder Icon
-                </label>
-                <div className="flex flex-wrap gap-1.5 bg-[#141414] p-2 rounded-lg border border-[#2D2D2D]">
-                  {iconOptions.map((ic) => (
+                <input
+                  autoFocus
+                  value={newListName}
+                  onChange={(e) => setNewListName(e.target.value)}
+                  placeholder="List name (e.g. Work, Groceries)"
+                  className="w-full bg-transparent border-none outline-none text-xs sm:text-sm font-medium text-white placeholder:text-neutral-600 pr-2"
+                />
+
+                {/* Floating IconPickerPopover (Image 2) */}
+                {showListIconPicker && (
+                  <div className="absolute left-0 top-full mt-2 z-50">
+                    <IconPickerPopover
+                      selectedIcon={newListIcon}
+                      selectedColor={newListColor}
+                      onSelect={(ic) => {
+                        setNewListIcon(ic);
+                        setShowListIconPicker(false);
+                      }}
+                      onClose={() => setShowListIconPicker(false)}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* 1. List Color Row */}
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-neutral-400 font-medium shrink-0">List Color</span>
+                <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+                  {listColorOptions.map((co) => (
                     <button
-                      key={ic}
+                      key={co.value}
                       type="button"
-                      onClick={() => setNewFolderIcon(ic)}
+                      onClick={() => setNewListColor(co.value)}
                       className={cn(
-                        "w-7 h-7 rounded-md flex items-center justify-center text-sm cursor-pointer transition-all",
-                        newFolderIcon === ic
-                          ? "bg-primary/25 border border-primary scale-110"
-                          : "hover:bg-neutral-800"
+                        "w-5 h-5 rounded-full transition-transform cursor-pointer flex items-center justify-center shrink-0",
+                        newListColor === co.value && "ring-2 ring-blue-500 ring-offset-2 ring-offset-[#1A1A1A] scale-110"
                       )}
+                      style={{
+                        backgroundColor: co.value === "none" ? "#333333" : co.color,
+                      }}
+                      title={co.label}
                     >
-                      {ic}
+                      {co.value === "none" && <X className="w-3 h-3 text-neutral-500" />}
                     </button>
                   ))}
+                  {/* Rainbow Gradient Swatch */}
+                  <button
+                    type="button"
+                    onClick={() => setNewListColor("rainbow")}
+                    className={cn(
+                      "w-5 h-5 rounded-full transition-transform cursor-pointer shrink-0",
+                      newListColor === "rainbow" && "ring-2 ring-blue-500 ring-offset-2 ring-offset-[#1A1A1A] scale-110"
+                    )}
+                    style={{
+                      background: "linear-gradient(135deg, #FF6B6B, #4ECDC4, #FFE66D)",
+                    }}
+                    title="Rainbow Gradient"
+                  />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => setShowCreateFolderModal(false)}
-                  className="text-xs text-neutral-400 hover:text-white"
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm" className="text-xs">
-                  Create Folder
-                </Button>
+              {/* 2. View Type Row */}
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-neutral-400 font-medium shrink-0">View Type</span>
+                <div className="flex items-center gap-1 bg-[#121212] p-1 rounded-lg border border-[#282828]">
+                  <button
+                    type="button"
+                    onClick={() => setNewListViewType("list")}
+                    className={cn(
+                      "p-1.5 rounded-md transition-all cursor-pointer",
+                      newListViewType === "list"
+                        ? "bg-[#252525] text-blue-400 border border-blue-500/40 shadow-xs"
+                        : "text-neutral-500 hover:text-white"
+                    )}
+                    title="List View"
+                  >
+                    <List className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNewListViewType("kanban")}
+                    className={cn(
+                      "p-1.5 rounded-md transition-all cursor-pointer",
+                      newListViewType === "kanban"
+                        ? "bg-[#252525] text-blue-400 border border-blue-500/40 shadow-xs"
+                        : "text-neutral-500 hover:text-white"
+                    )}
+                    title="Kanban View"
+                  >
+                    <Kanban className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNewListViewType("timeline")}
+                    className={cn(
+                      "p-1.5 rounded-md transition-all cursor-pointer",
+                      newListViewType === "timeline"
+                        ? "bg-[#252525] text-blue-400 border border-blue-500/40 shadow-xs"
+                        : "text-neutral-500 hover:text-white"
+                    )}
+                    title="Timeline View"
+                  >
+                    <Layers className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
 
-      {/* In-App Custom Modal: Create List with Folder, Icon & Color Picker */}
-      {showCreateListModal && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="w-full max-w-sm rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-5 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <ListPlus className="w-4 h-4 text-primary" />
-                <span>New List</span>
-              </h3>
-              <button
-                onClick={() => setShowCreateListModal(false)}
-                className="text-neutral-400 hover:text-white p-1"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateListSubmit} className="space-y-4">
-              <Input
-                autoFocus
-                value={newListName}
-                onChange={(e) => setNewListName(e.target.value)}
-                placeholder="List name (e.g. Sub1, Work, Fitness)"
-                className="bg-[#141414] border-[#2D2D2D] text-white"
-              />
-
-              {/* Folder Selector (Option to create without folder / standalone!) */}
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
-                  Group into Folder (Optional)
-                </label>
+              {/* 3. Folder Row (Standalone vs Nested) */}
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-neutral-400 font-medium shrink-0">Folder</span>
                 <select
                   value={newListFolderId || "none"}
                   onChange={(e) =>
                     setNewListFolderId(e.target.value === "none" ? undefined : e.target.value)
                   }
-                  className="w-full bg-[#141414] border border-[#2D2D2D] text-neutral-200 text-xs rounded-lg p-2 outline-none cursor-pointer"
+                  className="bg-[#121212] border border-[#2D2D2D] text-neutral-200 text-xs rounded-lg px-3 py-1.5 outline-none cursor-pointer min-w-[150px] text-right"
                 >
-                  <option value="none">No Folder (Standalone List)</option>
+                  <option value="none">None (Standalone)</option>
                   {folders.map((f) => (
                     <option key={f._id} value={f._id}>
                       {f.icon || "📁"} {f.name}
@@ -820,62 +872,135 @@ export default function TasksPage() {
                 </select>
               </div>
 
-              {/* Icon Selector */}
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
-                  List Icon
-                </label>
-                <div className="flex flex-wrap gap-1.5 bg-[#141414] p-2 rounded-lg border border-[#2D2D2D]">
-                  {iconOptions.map((ic) => (
+              {/* 4. List Type Row */}
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-neutral-400 font-medium shrink-0">List Type</span>
+                <div className="text-neutral-300 bg-[#121212] border border-[#2D2D2D] px-3 py-1.5 rounded-lg text-xs">
+                  Task List
+                </div>
+              </div>
+
+              {/* 5. Show in Smart List Row */}
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-neutral-400 font-medium shrink-0">Show in Smart List</span>
+                <div className="text-neutral-300 bg-[#121212] border border-[#2D2D2D] px-3 py-1.5 rounded-lg text-xs">
+                  All tasks
+                </div>
+              </div>
+
+              {/* Footer Buttons */}
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#282828]">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setShowCreateListModal(false);
+                    setShowListIconPicker(false);
+                  }}
+                  className="text-xs text-neutral-400 hover:text-white px-4"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 rounded-lg shadow-sm"
+                >
+                  Save
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* In-App Custom Modal: Edit / New Folder Dialog */}
+      {showCreateFolderModal && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
+          <div className="w-full max-w-[360px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-5 shadow-2xl space-y-4 select-none">
+            <h3 className="text-center text-sm font-bold text-white tracking-wide">
+              New Folder
+            </h3>
+
+            <form onSubmit={handleCreateFolderSubmit} className="space-y-4">
+              {/* Folder Name Row with Icon Button */}
+              <div className="relative flex items-center gap-2 p-1.5 rounded-xl bg-[#121212] border border-[#2D2D2D] focus-within:border-blue-500/80">
+                <button
+                  type="button"
+                  onClick={() => setShowFolderIconPicker(!showFolderIconPicker)}
+                  className="w-9 h-9 rounded-lg bg-[#222222] border border-[#333333] hover:bg-[#2A2A2A] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
+                  title="Pick Icon"
+                >
+                  <RenderIcon icon={newFolderIcon} color={newFolderColor} className="text-lg" />
+                </button>
+
+                <input
+                  autoFocus
+                  value={newFolderName}
+                  onChange={(e) => setNewFolderName(e.target.value)}
+                  placeholder="Folder name (e.g. Academic, Work)"
+                  className="w-full bg-transparent border-none outline-none text-xs sm:text-sm font-medium text-white placeholder:text-neutral-600 pr-2"
+                />
+
+                {/* Floating IconPickerPopover */}
+                {showFolderIconPicker && (
+                  <div className="absolute left-0 top-full mt-2 z-50">
+                    <IconPickerPopover
+                      selectedIcon={newFolderIcon}
+                      selectedColor={newFolderColor}
+                      onSelect={(ic) => {
+                        setNewFolderIcon(ic);
+                        setShowFolderIconPicker(false);
+                      }}
+                      onClose={() => setShowFolderIconPicker(false)}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Folder Color Row */}
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-neutral-400 font-medium shrink-0">Folder Color</span>
+                <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+                  {listColorOptions.map((co) => (
                     <button
-                      key={ic}
+                      key={co.value}
                       type="button"
-                      onClick={() => setNewListIcon(ic)}
+                      onClick={() => setNewFolderColor(co.value)}
                       className={cn(
-                        "w-7 h-7 rounded-md flex items-center justify-center text-sm cursor-pointer transition-all",
-                        newListIcon === ic
-                          ? "bg-primary/25 border border-primary scale-110"
-                          : "hover:bg-neutral-800"
+                        "w-5 h-5 rounded-full transition-transform cursor-pointer flex items-center justify-center shrink-0",
+                        newFolderColor === co.value && "ring-2 ring-blue-500 ring-offset-2 ring-offset-[#1A1A1A] scale-110"
                       )}
+                      style={{
+                        backgroundColor: co.value === "none" ? "#333333" : co.color,
+                      }}
+                      title={co.label}
                     >
-                      {ic}
+                      {co.value === "none" && <X className="w-3 h-3 text-neutral-500" />}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Color Swatches */}
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
-                  List Color
-                </label>
-                <div className="flex items-center gap-2">
-                  {colorOptions.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setNewListColor(c)}
-                      className={cn(
-                        "w-6 h-6 rounded-full transition-transform cursor-pointer",
-                        newListColor === c && "ring-2 ring-white scale-110"
-                      )}
-                      style={{ backgroundColor: c }}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
+              {/* Footer Buttons */}
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#282828]">
                 <Button
                   type="button"
                   variant="ghost"
-                  onClick={() => setShowCreateListModal(false)}
-                  className="text-xs text-neutral-400 hover:text-white"
+                  onClick={() => {
+                    setShowCreateFolderModal(false);
+                    setShowFolderIconPicker(false);
+                  }}
+                  className="text-xs text-neutral-400 hover:text-white px-4"
                 >
                   Cancel
                 </Button>
-                <Button type="submit" size="sm" className="text-xs">
-                  Create List
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 rounded-lg shadow-sm"
+                >
+                  Save
                 </Button>
               </div>
             </form>

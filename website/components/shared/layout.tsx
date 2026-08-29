@@ -5,6 +5,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { RenderIcon } from "@/components/shared/icon-picker";
 import {
   CheckSquare,
   Calendar,
@@ -154,7 +155,7 @@ export function SidebarSection({
 
 export function SidebarSmartLists({
   counts,
-  activeFilter = "today",
+  activeFilter,
   onSelectFilter,
 }: {
   counts?: {
@@ -178,21 +179,21 @@ export function SidebarSmartLists({
   return (
     <div className="space-y-1">
       {smartLists.map((item) => {
-        const isActive = activeFilter === item.id;
+        const isActive = Boolean(activeFilter) && activeFilter === item.id;
         const content = (
           <div
             className={cn(
-              "flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all group cursor-pointer",
+              "flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all group cursor-pointer",
               isActive
-                ? "bg-[#F59E0B] text-neutral-950 font-bold shadow-xs"
-                : "text-neutral-300 hover:bg-neutral-800/60 hover:text-white"
+                ? "bg-[#252525] text-white font-semibold shadow-xs"
+                : "text-neutral-400 hover:bg-neutral-800/60 hover:text-neutral-200"
             )}
           >
             <div className="flex items-center gap-2.5">
               <item.icon
                 className={cn(
                   "w-4 h-4 transition-colors shrink-0",
-                  isActive ? "text-neutral-950" : "text-neutral-400 group-hover:text-white"
+                  isActive ? "text-white" : "text-neutral-400 group-hover:text-neutral-200"
                 )}
               />
               <span>{item.label}</span>
@@ -201,10 +202,10 @@ export function SidebarSmartLists({
               <Badge
                 variant="secondary"
                 className={cn(
-                  "px-2 py-0 text-xs font-mono rounded-full border-none",
+                  "px-2 py-0 text-xs font-mono rounded-md border-none",
                   isActive
-                    ? "bg-black/15 text-neutral-950 font-bold"
-                    : "bg-neutral-800/80 text-neutral-400 group-hover:text-white"
+                    ? "bg-[#333333] text-white font-bold"
+                    : "bg-neutral-800/80 text-neutral-400 group-hover:text-neutral-200"
                 )}
               >
                 {item.count}
@@ -308,7 +309,7 @@ export function SidebarListTree({
                 onClick={() => toggleFolder(folder.id)}
                 className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer text-left"
               >
-                <span className="text-sm leading-none shrink-0">{folder.icon || "📁"}</span>
+                <RenderIcon icon={folder.icon || "📁"} color={folder.color} className="text-sm shrink-0" />
                 <span className="truncate">{folder.name}</span>
               </button>
               <div className="flex items-center gap-1">
@@ -359,7 +360,7 @@ export function SidebarListTree({
                     >
                       <div className="flex items-center gap-2 min-w-0 flex-1 truncate">
                         {list.icon ? (
-                          <span className="text-xs leading-none shrink-0">{list.icon}</span>
+                          <RenderIcon icon={list.icon} color={list.color} className="text-xs shrink-0" />
                         ) : (
                           <span
                             className="w-2 h-2 rounded-full shrink-0"
@@ -405,7 +406,7 @@ export function SidebarListTree({
           >
             <div className="flex items-center gap-2.5 min-w-0 flex-1 truncate">
               {list.icon ? (
-                <span className="text-sm leading-none shrink-0">{list.icon}</span>
+                <RenderIcon icon={list.icon} color={list.color} className="text-sm shrink-0" />
               ) : (
                 <span
                   className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -551,7 +552,8 @@ export function Sidebar({
     { label: "Content", icon: Share2, href: "/content" },
   ];
 
-  const isTasksScreen = activeRoute === "/tasks" || showTasksSubSidebar;
+  const isTasksScreen =
+    showTasksSubSidebar !== undefined ? showTasksSubSidebar : activeRoute === "/tasks";
 
   return (
     <div className={cn("flex h-full shrink-0 overflow-hidden", className)}>
