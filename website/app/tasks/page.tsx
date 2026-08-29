@@ -4,7 +4,6 @@ import React, { useState, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Sidebar } from "@/components/shared/layout";
 import { NLPTaskInput } from "@/components/shared/inputs";
-import { KanbanCard } from "@/components/shared/calendar-kanban";
 import { TaskDetailPanel } from "@/components/modules/task-components";
 import { IconPickerPopover, RenderIcon } from "@/components/shared/icon-picker";
 import { Badge } from "@/components/ui/badge";
@@ -27,8 +26,7 @@ import {
   ChevronRight,
   Calendar,
   Layers,
-  SlidersHorizontal,
-  Folder,
+  Plus,
 } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -43,7 +41,7 @@ export default function TasksPage() {
   const [selectedTaskId, setSelectedTaskId] = useState<Id<"tasks"> | null>(null);
   const [showSubSidebar, setShowSubSidebar] = useState(true);
 
-  // Collapsible section map for "All" group view
+  // Collapsible section map for "All" group view and Kanban columns
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
 
   // In-app Modal States matching user screenshot 1 & 2
@@ -133,7 +131,7 @@ export default function TasksPage() {
   const openTasks = displayedTasks.filter((t) => t.status === "open");
   const completedTasks = displayedTasks.filter((t) => t.status === "completed");
 
-  // Grouping for "All" / List view matching image 1
+  // Grouping for "All" / Kanban columns matching image 1 & 2
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const startOfTomorrow = startOfToday + 86400000;
@@ -150,6 +148,18 @@ export default function TasksPage() {
   );
   const noDateGroupTasks = openTasks.filter((t) => !t.dueDate);
 
+  // Completed groups by section
+  const todayCompletedTasks = completedTasks.filter(
+    (t) => t.dueDate && t.dueDate >= startOfToday && t.dueDate < startOfTomorrow
+  );
+  const noDateCompletedTasks = completedTasks.filter((t) => !t.dueDate);
+  const tomorrowCompletedTasks = completedTasks.filter(
+    (t) => t.dueDate && t.dueDate >= startOfTomorrow && t.dueDate < startOfDayAfterTomorrow
+  );
+  const upcomingCompletedTasks = completedTasks.filter(
+    (t) => t.dueDate && t.dueDate >= startOfDayAfterTomorrow
+  );
+
   const todayFormatted = now.toLocaleDateString("en-US", {
     weekday: "long",
   }) + ", Today";
@@ -164,20 +174,23 @@ export default function TasksPage() {
   const handleCreateTask = async (
     title: string,
     date?: string,
-    priority?: string
+    priority?: string,
+    specificDueDate?: number
   ) => {
     let prio: "high" | "medium" | "low" | "none" = "none";
     if (priority === "high" || priority === "medium" || priority === "low") {
       prio = priority;
     }
 
-    let dueTimeMs: number | undefined = undefined;
-    if (date) {
-      dueTimeMs = Date.now();
-    } else if (smartFilter === "today") {
-      dueTimeMs = Date.now();
-    } else if (smartFilter === "tomorrow") {
-      dueTimeMs = Date.now() + 86400000;
+    let dueTimeMs: number | undefined = specificDueDate;
+    if (dueTimeMs === undefined) {
+      if (date) {
+        dueTimeMs = Date.now();
+      } else if (smartFilter === "today") {
+        dueTimeMs = Date.now();
+      } else if (smartFilter === "tomorrow") {
+        dueTimeMs = Date.now() + 86400000;
+      }
     }
 
     await createTask({
@@ -257,7 +270,7 @@ export default function TasksPage() {
     none: "border-neutral-600 hover:border-neutral-400",
   };
 
-  // Helper to render individual task row matching images 1, 3, 5
+  // Helper to render individual task row matching list images
   const renderTaskRow = (task: Doc<"tasks">) => {
     const taskList = lists.find((l) => l._id === task.listId);
     const isCompleted = task.status === "completed";
@@ -347,6 +360,73 @@ export default function TasksPage() {
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
+        </div>
+      </div>
+    );
+  };
+
+  // Helper to render Kanban Card matching user screenshot 2
+  const renderKanbanCard = (task: Doc<"tasks">) => {
+    const taskList = lists.find((l) => l._id === task.listId);
+    const isCompleted = task.status === "completed";
+
+    return (
+      <div
+        key={task._id}
+        onClick={() => setSelectedTaskId(task._id)}
+        className={cn(
+          "group rounded-2xl bg-[#1A1A1A] border border-[#262626] p-3.5 space-y-2 hover:border-primary/50 transition-all cursor-pointer select-none",
+          selectedTaskId === task._id && "border-primary ring-1 ring-primary/40",
+          isCompleted && "opacity-50 bg-[#141414] border-[#222222]"
+        )}
+      >
+        <div className="flex items-start gap-2.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isCompleted) {
+                uncompleteTask({ taskId: task._id });
+              } else {
+                completeTask({ taskId: task._id });
+              }
+            }}
+            className={cn(
+              "w-4.5 h-4.5 rounded-[4px] border-2 flex items-center justify-center transition-all shrink-0 cursor-pointer mt-0.5",
+              isCompleted
+                ? "bg-neutral-800 border-neutral-700 text-neutral-400"
+                : priorityCheckboxBorders[task.priority] || priorityCheckboxBorders.none
+            )}
+          >
+            {isCompleted && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+          </button>
+
+          <div className="min-w-0 flex-1">
+            <h4
+              className={cn(
+                "text-xs sm:text-sm font-semibold tracking-tight leading-snug truncate",
+                isCompleted ? "line-through text-neutral-500" : "text-white"
+              )}
+            >
+              {task.title}
+            </h4>
+
+            <div className="flex items-center gap-2 pt-1 text-[11px] text-neutral-400">
+              {task.dueDate && (
+                <span className="text-blue-400 font-medium">
+                  {task.dueDate < startOfTomorrow
+                    ? "Today"
+                    : task.dueDate < startOfDayAfterTomorrow
+                    ? "Tomorrow"
+                    : new Date(task.dueDate).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                      })}
+                </span>
+              )}
+              <span className="text-neutral-500">{taskList ? taskList.name : "Inbox"}</span>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -629,50 +709,221 @@ export default function TasksPage() {
               </div>
             )}
 
-            {/* View Mode 2: Kanban View */}
+            {/* View Mode 2: Kanban View (Matching User Screenshot 2) */}
             {viewMode === "kanban" && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl">
-                {(["high", "medium", "low", "none"] as const).map((prio) => {
-                  const columnTasks = displayedTasks.filter((t) => t.priority === prio);
-                  return (
-                    <div
-                      key={prio}
-                      className="rounded-xl border border-[#282828] bg-[#1E1E1E] p-3 space-y-3 min-h-[320px]"
+              <div className="flex items-start gap-4 overflow-x-auto custom-scrollbar pb-6">
+                {/* Column 1: Saturday, Today */}
+                <div className="w-72 shrink-0 space-y-3">
+                  <div className="flex items-center justify-between pb-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-white tracking-tight">
+                        {todayFormatted}
+                      </span>
+                      <span className="text-neutral-500 font-mono text-[11px]">
+                        {todayGroupTasks.length}
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => handleCreateTask("New Task", undefined, undefined, Date.now())}
+                      className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] transition-colors cursor-pointer"
+                      title="Add task to Today"
                     >
-                      <div className="flex items-center justify-between pb-2 border-b border-[#2D2D2D]">
-                        <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                          {prio} Priority
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Active Cards */}
+                  <div className="space-y-2.5">
+                    {todayGroupTasks.map(renderKanbanCard)}
+                  </div>
+
+                  {/* Collapsible Completed in Today column */}
+                  {todayCompletedTasks.length > 0 && (
+                    <div className="pt-2 space-y-2">
+                      <button
+                        onClick={() => toggleSection("kanban-today-completed")}
+                        className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 hover:text-white cursor-pointer select-none"
+                      >
+                        {collapsedSections["kanban-today-completed"] ? (
+                          <ChevronRight className="w-3 h-3 text-neutral-500" />
+                        ) : (
+                          <ChevronDown className="w-3 h-3 text-neutral-500" />
+                        )}
+                        <span>Completed</span>
+                        <span className="text-neutral-500 font-mono text-[10px]">
+                          {todayCompletedTasks.length}
                         </span>
-                        <Badge variant="secondary" className="text-[10px] font-mono">
-                          {columnTasks.length}
-                        </Badge>
+                      </button>
+
+                      {!collapsedSections["kanban-today-completed"] && (
+                        <div className="space-y-2">
+                          {todayCompletedTasks.map(renderKanbanCard)}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Column 2: No Date (Inbox) */}
+                <div className="w-72 shrink-0 space-y-3">
+                  <div className="flex items-center justify-between pb-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-white tracking-tight">
+                        No Date
+                      </span>
+                      <span className="text-neutral-500 font-mono text-[11px]">
+                        {noDateGroupTasks.length}
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => handleCreateTask("New Task", undefined, undefined, undefined)}
+                      className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] transition-colors cursor-pointer"
+                      title="Add task with No Date"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Active Cards */}
+                  <div className="space-y-2.5">
+                    {noDateGroupTasks.map(renderKanbanCard)}
+                  </div>
+
+                  {/* Collapsible Completed in No Date column */}
+                  {noDateCompletedTasks.length > 0 && (
+                    <div className="pt-2 space-y-2">
+                      <button
+                        onClick={() => toggleSection("kanban-nodate-completed")}
+                        className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 hover:text-white cursor-pointer select-none"
+                      >
+                        {collapsedSections["kanban-nodate-completed"] ? (
+                          <ChevronRight className="w-3 h-3 text-neutral-500" />
+                        ) : (
+                          <ChevronDown className="w-3 h-3 text-neutral-500" />
+                        )}
+                        <span>Completed</span>
+                        <span className="text-neutral-500 font-mono text-[10px]">
+                          {noDateCompletedTasks.length}
+                        </span>
+                      </button>
+
+                      {!collapsedSections["kanban-nodate-completed"] && (
+                        <div className="space-y-2">
+                          {noDateCompletedTasks.map(renderKanbanCard)}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Column 3: Tomorrow (if any) */}
+                {(tomorrowGroupTasks.length > 0 || tomorrowCompletedTasks.length > 0) && (
+                  <div className="w-72 shrink-0 space-y-3">
+                    <div className="flex items-center justify-between pb-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-white tracking-tight">
+                          Tomorrow
+                        </span>
+                        <span className="text-neutral-500 font-mono text-[11px]">
+                          {tomorrowGroupTasks.length}
+                        </span>
                       </div>
+                      <button
+                        onClick={() => handleCreateTask("New Task", undefined, undefined, Date.now() + 86400000)}
+                        className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] transition-colors cursor-pointer"
+                        title="Add task to Tomorrow"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
 
-                      <div className="space-y-2">
-                        {columnTasks.map((t) => (
-                          <div key={t._id} onClick={() => setSelectedTaskId(t._id)}>
-                            <KanbanCard
-                              title={t.title}
-                              priority={t.priority}
-                              completed={t.status === "completed"}
-                            />
-                          </div>
-                        ))}
+                    <div className="space-y-2.5">
+                      {tomorrowGroupTasks.map(renderKanbanCard)}
+                    </div>
 
-                        {columnTasks.length === 0 && (
-                          <div className="py-8 text-center text-neutral-500 text-xs border border-dashed border-[#2D2D2D] rounded-lg">
-                            No {prio} tasks
+                    {tomorrowCompletedTasks.length > 0 && (
+                      <div className="pt-2 space-y-2">
+                        <button
+                          onClick={() => toggleSection("kanban-tomorrow-completed")}
+                          className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 hover:text-white cursor-pointer select-none"
+                        >
+                          {collapsedSections["kanban-tomorrow-completed"] ? (
+                            <ChevronRight className="w-3 h-3 text-neutral-500" />
+                          ) : (
+                            <ChevronDown className="w-3 h-3 text-neutral-500" />
+                          )}
+                          <span>Completed</span>
+                          <span className="text-neutral-500 font-mono text-[10px]">
+                            {tomorrowCompletedTasks.length}
+                          </span>
+                        </button>
+
+                        {!collapsedSections["kanban-tomorrow-completed"] && (
+                          <div className="space-y-2">
+                            {tomorrowCompletedTasks.map(renderKanbanCard)}
                           </div>
                         )}
                       </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Column 4: Upcoming (if any) */}
+                {(upcomingGroupTasks.length > 0 || upcomingCompletedTasks.length > 0) && (
+                  <div className="w-72 shrink-0 space-y-3">
+                    <div className="flex items-center justify-between pb-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-white tracking-tight">
+                          Upcoming
+                        </span>
+                        <span className="text-neutral-500 font-mono text-[11px]">
+                          {upcomingGroupTasks.length}
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => handleCreateTask("New Task", undefined, undefined, Date.now() + 2 * 86400000)}
+                        className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] transition-colors cursor-pointer"
+                        title="Add task to Upcoming"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
                     </div>
-                  );
-                })}
+
+                    <div className="space-y-2.5">
+                      {upcomingGroupTasks.map(renderKanbanCard)}
+                    </div>
+
+                    {upcomingCompletedTasks.length > 0 && (
+                      <div className="pt-2 space-y-2">
+                        <button
+                          onClick={() => toggleSection("kanban-upcoming-completed")}
+                          className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 hover:text-white cursor-pointer select-none"
+                        >
+                          {collapsedSections["kanban-upcoming-completed"] ? (
+                            <ChevronRight className="w-3 h-3 text-neutral-500" />
+                          ) : (
+                            <ChevronDown className="w-3 h-3 text-neutral-500" />
+                          )}
+                          <span>Completed</span>
+                          <span className="text-neutral-500 font-mono text-[10px]">
+                            {upcomingCompletedTasks.length}
+                          </span>
+                        </button>
+
+                        {!collapsedSections["kanban-upcoming-completed"] && (
+                          <div className="space-y-2">
+                            {upcomingCompletedTasks.map(renderKanbanCard)}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </main>
 
-          {/* 3. TaskDetailPanel Matching User Screenshot */}
+          {/* 3. TaskDetailPanel Matching User Screenshot 1 (Appears in both List and Kanban view) */}
           {selectedTaskId && singleTaskDetails && (
             <TaskDetailPanel
               isOpen={Boolean(selectedTaskId)}
@@ -729,7 +980,6 @@ export default function TasksPage() {
       {showCreateListModal && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
           <div className="w-full max-w-[380px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-5 shadow-2xl space-y-4 select-none">
-            {/* Modal Title */}
             <h3 className="text-center text-sm font-bold text-white tracking-wide">
               {newListFolderId ? "New List in Folder" : "New List"}
             </h3>
@@ -754,7 +1004,7 @@ export default function TasksPage() {
                   className="w-full bg-transparent border-none outline-none text-xs sm:text-sm font-medium text-white placeholder:text-neutral-600 pr-2"
                 />
 
-                {/* Floating IconPickerPopover (Image 2) */}
+                {/* Floating IconPickerPopover */}
                 {showListIconPicker && (
                   <div className="absolute left-0 top-full mt-2 z-50">
                     <IconPickerPopover
