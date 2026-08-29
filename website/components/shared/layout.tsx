@@ -176,33 +176,35 @@ export function SidebarSmartLists({
   ];
 
   return (
-    <div className="space-y-0.5">
+    <div className="space-y-1">
       {smartLists.map((item) => {
         const isActive = activeFilter === item.id;
         const content = (
           <div
             className={cn(
-              "flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all group cursor-pointer",
+              "flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all group cursor-pointer",
               isActive
-                ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                ? "bg-[#F59E0B] text-neutral-950 font-bold shadow-xs"
+                : "text-neutral-300 hover:bg-neutral-800/60 hover:text-white"
             )}
           >
             <div className="flex items-center gap-2.5">
               <item.icon
                 className={cn(
                   "w-4 h-4 transition-colors shrink-0",
-                  isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-primary"
+                  isActive ? "text-neutral-950" : "text-neutral-400 group-hover:text-white"
                 )}
               />
               <span>{item.label}</span>
             </div>
             {item.count !== undefined && item.count > 0 && (
               <Badge
-                variant={isActive ? "outline" : "secondary"}
+                variant="secondary"
                 className={cn(
-                  "px-1.5 py-0 text-xs font-mono rounded-md",
-                  isActive ? "border-primary-foreground text-primary-foreground" : "group-hover:bg-primary/20 group-hover:text-primary"
+                  "px-2 py-0 text-xs font-mono rounded-full border-none",
+                  isActive
+                    ? "bg-black/15 text-neutral-950 font-bold"
+                    : "bg-neutral-800/80 text-neutral-400 group-hover:text-white"
                 )}
               >
                 {item.count}
@@ -231,6 +233,7 @@ export function SidebarSmartLists({
 
 export function SidebarListTree({
   foldersData = [],
+  standaloneLists = [],
   activeListId,
   onSelectList,
   onCreateFolder,
@@ -242,9 +245,11 @@ export function SidebarListTree({
     id: string;
     name: string;
     icon?: string;
+    color?: string;
     open?: boolean;
     lists: { id: string; name: string; color?: string; icon?: string }[];
   }[];
+  standaloneLists?: { id: string; name: string; color?: string; icon?: string }[];
   activeListId?: string;
   onSelectList?: (listId: string) => void;
   onCreateFolder?: () => void;
@@ -261,27 +266,29 @@ export function SidebarListTree({
     }));
   };
 
-  if (!foldersData || foldersData.length === 0) {
+  const hasItems = foldersData.length > 0 || standaloneLists.length > 0;
+
+  if (!hasItems) {
     return (
-      <div className="py-3 px-2 text-center text-xs text-muted-foreground border border-dashed border-border/50 rounded-lg">
+      <div className="py-4 px-2 text-center text-xs text-neutral-500 border border-dashed border-[#2D2D2D] rounded-xl space-y-2">
         <p className="text-[11px]">No lists or folders yet</p>
-        <div className="flex items-center justify-center gap-2 mt-2">
+        <div className="flex items-center justify-center gap-2">
           {onCreateList && (
             <button
               type="button"
               onClick={() => onCreateList()}
               className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
             >
-              + Add List
+              + List
             </button>
           )}
           {onCreateFolder && (
             <button
               type="button"
               onClick={onCreateFolder}
-              className="text-[11px] font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+              className="text-[11px] font-semibold text-neutral-400 hover:text-white cursor-pointer"
             >
-              + Add Folder
+              + Folder
             </button>
           )}
         </div>
@@ -291,11 +298,12 @@ export function SidebarListTree({
 
   return (
     <div className="space-y-1">
+      {/* 1. Folders with nested child lists */}
       {foldersData.map((folder) => {
         const isOpen = openMap[folder.id] ?? (folder.open ?? true);
         return (
           <div key={folder.id} className="space-y-0.5">
-            <div className="group flex items-center justify-between px-2 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-all">
+            <div className="group flex items-center justify-between px-2 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-neutral-300 hover:bg-neutral-800/50 hover:text-white transition-all">
               <button
                 onClick={() => toggleFolder(folder.id)}
                 className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer text-left"
@@ -310,8 +318,8 @@ export function SidebarListTree({
                       e.stopPropagation();
                       onCreateList(folder.id);
                     }}
-                    className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground p-0.5 cursor-pointer"
-                    title="Add List"
+                    className="opacity-0 group-hover:opacity-100 text-neutral-400 hover:text-white p-0.5 cursor-pointer"
+                    title="Add List to Folder"
                   >
                     <Plus className="w-3 h-3" />
                   </button>
@@ -322,20 +330,20 @@ export function SidebarListTree({
                       e.stopPropagation();
                       onDeleteFolder(folder.id);
                     }}
-                    className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-rose-400 p-0.5 cursor-pointer"
+                    className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-0.5 cursor-pointer"
                     title="Delete Folder"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
                 )}
-                <button onClick={() => toggleFolder(folder.id)} className="cursor-pointer">
+                <button onClick={() => toggleFolder(folder.id)} className="cursor-pointer text-neutral-400 hover:text-white">
                   {isOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </div>
 
             {isOpen && (
-              <div className="pl-3.5 space-y-0.5 border-l border-border/50 ml-3 my-0.5">
+              <div className="pl-3.5 space-y-0.5 border-l border-[#2D2D2D] ml-3 my-0.5">
                 {folder.lists.map((list) => {
                   const isActive = activeListId === list.id;
                   return (
@@ -343,10 +351,10 @@ export function SidebarListTree({
                       key={list.id}
                       onClick={() => onSelectList?.(list.id)}
                       className={cn(
-                        "group flex items-center justify-between px-2 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all cursor-pointer",
+                        "group flex items-center justify-between px-2 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer",
                         isActive
-                          ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                          : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                          ? "bg-neutral-800 text-white font-semibold shadow-xs"
+                          : "text-neutral-400 hover:bg-neutral-800/60 hover:text-white"
                       )}
                     >
                       <div className="flex items-center gap-2 min-w-0 flex-1 truncate">
@@ -366,7 +374,7 @@ export function SidebarListTree({
                             e.stopPropagation();
                             onDeleteList(list.id);
                           }}
-                          className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-rose-400 p-0.5 cursor-pointer"
+                          className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-0.5 cursor-pointer"
                           title="Delete List"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -380,6 +388,47 @@ export function SidebarListTree({
           </div>
         );
       })}
+
+      {/* 2. Standalone Lists directly at root level */}
+      {standaloneLists.map((list) => {
+        const isActive = activeListId === list.id;
+        return (
+          <div
+            key={list.id}
+            onClick={() => onSelectList?.(list.id)}
+            className={cn(
+              "group flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              isActive
+                ? "bg-neutral-800 text-white font-semibold shadow-xs"
+                : "text-neutral-400 hover:bg-neutral-800/60 hover:text-white"
+            )}
+          >
+            <div className="flex items-center gap-2.5 min-w-0 flex-1 truncate">
+              {list.icon ? (
+                <span className="text-sm leading-none shrink-0">{list.icon}</span>
+              ) : (
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  style={{ backgroundColor: list.color ?? "#3B82F6" }}
+                />
+              )}
+              <span className="truncate">{list.name}</span>
+            </div>
+            {onDeleteList && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDeleteList(list.id);
+                }}
+                className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-0.5 cursor-pointer"
+                title="Delete List"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -389,6 +438,7 @@ export function TasksSubSidebar({
   activeFilter,
   onSelectFilter,
   foldersData,
+  standaloneLists,
   activeListId,
   onSelectList,
   onCreateFolder,
@@ -409,9 +459,11 @@ export function TasksSubSidebar({
     id: string;
     name: string;
     icon?: string;
+    color?: string;
     open?: boolean;
     lists: { id: string; name: string; color?: string; icon?: string }[];
   }[];
+  standaloneLists?: { id: string; name: string; color?: string; icon?: string }[];
   activeListId?: string;
   onSelectList?: (listId: string) => void;
   onCreateFolder?: () => void;
@@ -420,8 +472,8 @@ export function TasksSubSidebar({
   onDeleteList?: (listId: string) => void;
 }) {
   return (
-    <div className="w-56 border-r border-border bg-card/30 p-3 space-y-4 h-full overflow-y-auto custom-scrollbar flex flex-col shrink-0 select-none">
-      {/* Smart Lists at the top without SMART LISTS header */}
+    <div className="w-60 border-r border-[#222222] bg-[#141414] p-3 space-y-5 h-full overflow-y-auto custom-scrollbar flex flex-col shrink-0 select-none">
+      {/* Smart Lists at the top */}
       <div className="space-y-1">
         <SidebarSmartLists
           counts={smartCounts}
@@ -430,16 +482,17 @@ export function TasksSubSidebar({
         />
       </div>
 
-      <div className="space-y-1.5 pt-2 border-t border-border/40">
+      {/* LISTS Section */}
+      <div className="space-y-2 pt-2 border-t border-[#222222]">
         <div className="flex items-center justify-between px-1">
-          <div className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-            Lists
+          <div className="text-[11px] font-bold tracking-wider text-neutral-400 uppercase">
+            LISTS
           </div>
           <div className="flex items-center gap-1">
             {onCreateList && (
               <button
                 onClick={() => onCreateList()}
-                className="text-muted-foreground hover:text-foreground p-0.5 rounded cursor-pointer"
+                className="text-neutral-400 hover:text-white p-1 rounded hover:bg-neutral-800 transition-colors cursor-pointer"
                 title="Add List"
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -448,7 +501,7 @@ export function TasksSubSidebar({
             {onCreateFolder && (
               <button
                 onClick={onCreateFolder}
-                className="text-muted-foreground hover:text-foreground p-0.5 rounded cursor-pointer"
+                className="text-neutral-400 hover:text-white p-1 rounded hover:bg-neutral-800 transition-colors cursor-pointer"
                 title="Add Folder"
               >
                 <Folder className="w-3.5 h-3.5" />
@@ -458,6 +511,7 @@ export function TasksSubSidebar({
         </div>
         <SidebarListTree
           foldersData={foldersData}
+          standaloneLists={standaloneLists}
           activeListId={activeListId}
           onSelectList={onSelectList}
           onCreateFolder={onCreateFolder}

@@ -16,6 +16,8 @@ export const listFolders = query({
 export const createFolder = mutation({
   args: {
     name: v.string(),
+    icon: v.optional(v.string()),
+    color: v.optional(v.string()),
     order: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
@@ -33,6 +35,8 @@ export const createFolder = mutation({
     return await ctx.db.insert("folders", {
       userId,
       name: args.name,
+      icon: args.icon,
+      color: args.color,
       order,
     });
   },

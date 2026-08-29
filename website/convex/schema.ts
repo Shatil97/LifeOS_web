@@ -13,6 +13,8 @@ export default defineSchema({
   folders: defineTable({
     userId: v.id("users"),
     name: v.string(),
+    icon: v.optional(v.string()),
+    color: v.optional(v.string()),
     order: v.number(),
   }).index("by_user", ["userId"]),
 
@@ -20,6 +22,7 @@ export default defineSchema({
     userId: v.id("users"),
     folderId: v.optional(v.id("folders")),
     name: v.string(),
+    icon: v.optional(v.string()),
     color: v.optional(v.string()),
     order: v.number(),
   })

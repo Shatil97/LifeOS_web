@@ -17,6 +17,7 @@ export const createList = mutation({
   args: {
     name: v.string(),
     folderId: v.optional(v.id("folders")),
+    icon: v.optional(v.string()),
     color: v.optional(v.string()),
     order: v.optional(v.number()),
   },
@@ -36,6 +37,7 @@ export const createList = mutation({
       userId,
       name: args.name,
       folderId: args.folderId,
+      icon: args.icon,
       color: args.color ?? "#FF9E43",
       order,
     });
@@ -46,6 +48,7 @@ export const updateList = mutation({
   args: {
     listId: v.id("lists"),
     name: v.optional(v.string()),
+    icon: v.optional(v.string()),
     color: v.optional(v.string()),
     folderId: v.optional(v.union(v.id("folders"), v.null())),
   },

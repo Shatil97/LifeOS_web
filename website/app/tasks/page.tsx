@@ -22,6 +22,10 @@ import {
   FolderPlus,
   ListPlus,
   X,
+  ChevronDown,
+  ChevronRight,
+  Calendar,
+  Tag,
 } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -30,18 +34,24 @@ import { Id, Doc } from "@/convex/_generated/dataModel";
 type ViewMode = "list" | "kanban";
 
 export default function TasksPage() {
-  const [smartFilter, setSmartFilter] = useState("today");
+  const [smartFilter, setSmartFilter] = useState("all");
   const [selectedListId, setSelectedListId] = useState<string | undefined>();
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [selectedTaskId, setSelectedTaskId] = useState<Id<"tasks"> | null>(null);
   const [showSubSidebar, setShowSubSidebar] = useState(true);
 
-  // In-app Modal States
+  // Collapsible section map for "All" group view
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+
+  // In-app Modal States with Icon and Color pickers
   const [showCreateFolderModal, setShowCreateFolderModal] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
+  const [newFolderIcon, setNewFolderIcon] = useState("📁");
+
   const [showCreateListModal, setShowCreateListModal] = useState(false);
   const [newListFolderId, setNewListFolderId] = useState<string | undefined>();
   const [newListName, setNewListName] = useState("");
+  const [newListIcon, setNewListIcon] = useState("📝");
   const [newListColor, setNewListColor] = useState("#3B82F6");
 
   const inputContainerRef = useRef<HTMLDivElement>(null);
@@ -78,7 +88,7 @@ export default function TasksPage() {
 
   // Determine displayed tasks based on filter / list
   let displayedTasks: Doc<"tasks">[] = [];
-  let currentTitle = "Today";
+  let currentTitle = "All";
 
   if (selectedListId) {
     const list = lists.find((l) => l._id === selectedListId);
@@ -107,14 +117,42 @@ export default function TasksPage() {
         displayedTasks = allTasks.filter((t) => !t.listId);
         break;
       default:
-        currentTitle = "Today";
-        displayedTasks = todayTasks;
+        currentTitle = "All";
+        displayedTasks = allTasks;
         break;
     }
   }
 
   const openTasks = displayedTasks.filter((t) => t.status === "open");
   const completedTasks = displayedTasks.filter((t) => t.status === "completed");
+
+  // Grouping for "All" / List view matching image 1:
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfTomorrow = startOfToday + 86400000;
+  const startOfDayAfterTomorrow = startOfTomorrow + 86400000;
+
+  const todayGroupTasks = openTasks.filter(
+    (t) => t.dueDate && t.dueDate >= startOfToday && t.dueDate < startOfTomorrow
+  );
+  const tomorrowGroupTasks = openTasks.filter(
+    (t) => t.dueDate && t.dueDate >= startOfTomorrow && t.dueDate < startOfDayAfterTomorrow
+  );
+  const upcomingGroupTasks = openTasks.filter(
+    (t) => t.dueDate && t.dueDate >= startOfDayAfterTomorrow
+  );
+  const noDateGroupTasks = openTasks.filter((t) => !t.dueDate);
+
+  const todayFormatted = now.toLocaleDateString("en-US", {
+    weekday: "long",
+  }) + ", Today";
+
+  const toggleSection = (sectionKey: string) => {
+    setCollapsedSections((prev) => ({
+      ...prev,
+      [sectionKey]: !prev[sectionKey],
+    }));
+  };
 
   const handleCreateTask = async (
     title: string,
@@ -132,7 +170,7 @@ export default function TasksPage() {
     } else if (smartFilter === "today") {
       dueTimeMs = Date.now();
     } else if (smartFilter === "tomorrow") {
-      dueTimeMs = Date.now() + 24 * 60 * 60 * 1000;
+      dueTimeMs = Date.now() + 86400000;
     }
 
     await createTask({
@@ -146,7 +184,10 @@ export default function TasksPage() {
   const handleCreateFolderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newFolderName.trim()) return;
-    await createFolder({ name: newFolderName.trim() });
+    await createFolder({
+      name: newFolderName.trim(),
+      icon: newFolderIcon,
+    });
     setNewFolderName("");
     setShowCreateFolderModal(false);
   };
@@ -156,9 +197,10 @@ export default function TasksPage() {
     if (!newListName.trim()) return;
     await createList({
       name: newListName.trim(),
+      icon: newListIcon,
       color: newListColor,
       folderId:
-        newListFolderId && newListFolderId !== "unassigned"
+        newListFolderId && newListFolderId !== "none"
           ? (newListFolderId as Id<"folders">)
           : undefined,
     });
@@ -166,39 +208,30 @@ export default function TasksPage() {
     setShowCreateListModal(false);
   };
 
-  // Real folders & lists mapped for SidebarListTree (no dummy items)
-  const foldersData = [
-    ...folders.map((f) => ({
-      id: f._id,
-      name: f.name,
-      icon: "📁",
-      lists: lists
-        .filter((l) => l.folderId === f._id)
-        .map((l) => ({
-          id: l._id,
-          name: l.name,
-          color: l.color,
-          icon: "📝",
-        })),
-    })),
-    ...(lists.some((l) => !l.folderId)
-      ? [
-          {
-            id: "unassigned",
-            name: "My Lists",
-            icon: "📂",
-            lists: lists
-              .filter((l) => !l.folderId)
-              .map((l) => ({
-                id: l._id,
-                name: l.name,
-                color: l.color,
-                icon: "📝",
-              })),
-          },
-        ]
-      : []),
-  ];
+  // Split lists into folder-nested lists vs root standalone lists (Requirement 6)
+  const folderDataMapped = folders.map((f) => ({
+    id: f._id,
+    name: f.name,
+    icon: f.icon || "📁",
+    color: f.color,
+    lists: lists
+      .filter((l) => l.folderId === f._id)
+      .map((l) => ({
+        id: l._id,
+        name: l.name,
+        color: l.color,
+        icon: l.icon || "📝",
+      })),
+  }));
+
+  const standaloneListsMapped = lists
+    .filter((l) => !l.folderId)
+    .map((l) => ({
+      id: l._id,
+      name: l.name,
+      color: l.color,
+      icon: l.icon || "📝",
+    }));
 
   const selectedListObj = lists.find((l) => l._id === selectedListId);
 
@@ -216,9 +249,107 @@ export default function TasksPage() {
     none: "border-neutral-600 hover:border-neutral-400",
   };
 
+  // Helper to render individual task row matching images 1, 3, 5
+  const renderTaskRow = (task: Doc<"tasks">) => {
+    const taskList = lists.find((l) => l._id === task.listId);
+    const isCompleted = task.status === "completed";
+
+    return (
+      <div
+        key={task._id}
+        onClick={() => setSelectedTaskId(task._id)}
+        className={cn(
+          "group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border bg-[#1E1E1E] border-[#262626] hover:border-primary/50 transition-all cursor-pointer select-none",
+          selectedTaskId === task._id && "border-primary ring-1 ring-primary/40",
+          isCompleted && "opacity-60 bg-[#171717] border-[#222222]"
+        )}
+      >
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          {/* Square Priority-Colored Checkbox */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isCompleted) {
+                uncompleteTask({ taskId: task._id });
+              } else {
+                completeTask({ taskId: task._id });
+              }
+            }}
+            className={cn(
+              "w-4.5 h-4.5 rounded-[4px] border-2 flex items-center justify-center transition-all shrink-0 cursor-pointer",
+              isCompleted
+                ? "bg-neutral-800 border-neutral-700 text-neutral-400"
+                : priorityCheckboxBorders[task.priority] || priorityCheckboxBorders.none
+            )}
+          >
+            {isCompleted && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+          </button>
+
+          <span
+            className={cn(
+              "text-xs sm:text-sm font-medium truncate",
+              isCompleted ? "line-through text-neutral-500" : "text-neutral-200"
+            )}
+          >
+            {task.title}
+          </span>
+        </div>
+
+        {/* Right side: List Tag & Due Date badge */}
+        <div className="flex items-center gap-2 text-xs">
+          {/* List badge pill */}
+          <span className="text-[11px] font-medium text-neutral-400 flex items-center gap-1">
+            {taskList?.icon && <span>{taskList.icon}</span>}
+            <span>{taskList ? taskList.name : "Inbox"}</span>
+          </span>
+
+          {/* Due date indicator */}
+          {task.dueDate && !isCompleted && (
+            <span
+              className={cn(
+                "text-[11px] font-medium px-1.5 py-0.5 rounded flex items-center gap-1 font-sans",
+                task.dueDate < startOfTomorrow
+                  ? "text-blue-400"
+                  : "text-amber-400"
+              )}
+            >
+              <Calendar className="w-3 h-3" />
+              <span>
+                {task.dueDate < startOfTomorrow
+                  ? "Today"
+                  : task.dueDate < startOfDayAfterTomorrow
+                  ? "Tomorrow"
+                  : new Date(task.dueDate).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                    })}
+              </span>
+            </span>
+          )}
+
+          {/* Quick delete button on hover */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              removeTask({ taskId: task._id });
+            }}
+            className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-1 rounded transition-all cursor-pointer"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const iconOptions = ["📝", "📁", "📚", "💼", "🎓", "🌿", "🎯", "💻", "📐", "💧", "🎬", "🍔", "🛒", "✈️", "🏋️", "⭐"];
+  const colorOptions = ["#3B82F6", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#EC4899", "#14B8A6", "#6366F1"];
+
   return (
     <div className="flex h-screen w-full bg-[#121212] text-foreground overflow-hidden">
-      {/* 1. Left Sidebar with Clean Smart Lists & Real Lists */}
+      {/* 1. Left Sidebar with Secondary/Warm active item style and root-level standalone lists */}
       <Sidebar
         activeRoute="/tasks"
         showTasksSubSidebar={showSubSidebar}
@@ -235,7 +366,8 @@ export default function TasksPage() {
             setSelectedListId(undefined);
             setSmartFilter(f);
           },
-          foldersData: foldersData,
+          foldersData: folderDataMapped,
+          standaloneLists: standaloneListsMapped,
           activeListId: selectedListId,
           onSelectList: (lId) => setSelectedListId(lId),
           onCreateFolder: () => setShowCreateFolderModal(true),
@@ -243,18 +375,17 @@ export default function TasksPage() {
             setNewListFolderId(fId);
             setShowCreateListModal(true);
           },
-          onDeleteFolder: (fId) =>
-            fId !== "unassigned" && removeFolder({ folderId: fId as Id<"folders"> }),
+          onDeleteFolder: (fId) => removeFolder({ folderId: fId as Id<"folders"> }),
           onDeleteList: (lId) => removeList({ listId: lId as Id<"lists"> }),
         }}
       />
 
       {/* 2. Main Tasks Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#181818]">
-        {/* Clean Header with Sidebar Expand/Collapse Icon */}
+        {/* Header with Sidebar Expand/Collapse Icon */}
         <header className="px-6 py-4 border-b border-[#252525] flex items-center justify-between gap-4 shrink-0 bg-[#181818]">
           <div className="flex items-center gap-3">
-            {/* Expand / Collapse Icon beside the title */}
+            {/* Sidebar toggle icon matching image 2 [ |> ] */}
             <button
               onClick={() => setShowSubSidebar(!showSubSidebar)}
               className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#252525] transition-colors cursor-pointer"
@@ -278,7 +409,7 @@ export default function TasksPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            {/* View Switcher: List vs Kanban only */}
+            {/* View Switcher: List vs Kanban */}
             <div className="inline-flex rounded-lg border border-[#2D2D2D] bg-[#1E1E1E] p-0.5">
               <button
                 onClick={() => setViewMode("list")}
@@ -311,140 +442,168 @@ export default function TasksPage() {
         {/* Scrollable Tasks Body */}
         <div className="flex-1 flex overflow-hidden">
           <main className="flex-1 p-6 overflow-y-auto custom-scrollbar space-y-6">
-            {/* Pre-built NLP Task Input Bar */}
+            {/* Quick Add Bar */}
             <div className="max-w-3xl" ref={inputContainerRef}>
               <NLPTaskInput onSubmit={handleCreateTask} />
             </div>
 
-            {/* View Mode 1: List View */}
+            {/* View Mode 1: List View with Collapsible Groups (Matching Image 1) */}
             {viewMode === "list" && (
-              <div className="max-w-3xl space-y-4">
-                {/* Active Open Tasks */}
-                <div className="space-y-1.5">
-                  {openTasks.map((task) => (
-                    <div
-                      key={task._id}
-                      onClick={() => setSelectedTaskId(task._id)}
-                      className={cn(
-                        "group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border bg-[#1E1E1E] border-[#2A2A2A] hover:border-primary/50 transition-all cursor-pointer select-none",
-                        selectedTaskId === task._id && "border-primary ring-1 ring-primary/40"
-                      )}
+              <div className="max-w-3xl space-y-5">
+                {/* 1. Today Group Section */}
+                {todayGroupTasks.length > 0 && (
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => toggleSection("today")}
+                      className="flex items-center gap-2 text-xs font-bold text-neutral-300 hover:text-white cursor-pointer select-none"
                     >
-                      <div className="flex items-center gap-3 min-w-0 flex-1">
-                        {/* Square Checkbox with Priority Border */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            completeTask({ taskId: task._id });
-                          }}
-                          className={cn(
-                            "w-4.5 h-4.5 rounded-[4px] border-2 flex items-center justify-center transition-all shrink-0 cursor-pointer",
-                            priorityCheckboxBorders[task.priority] || priorityCheckboxBorders.none
-                          )}
-                        />
-                        <span className="text-xs sm:text-sm font-medium text-neutral-200 truncate">
-                          {task.title}
-                        </span>
-                      </div>
+                      {collapsedSections["today"] ? (
+                        <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                      )}
+                      <span>{todayFormatted}</span>
+                      <span className="text-neutral-500 font-mono text-[11px] font-normal">
+                        {todayGroupTasks.length}
+                      </span>
+                    </button>
 
-                      <div className="flex items-center gap-2">
-                        {task.dueDate && (
-                          <span className="text-[11px] font-mono text-neutral-500">
-                            {new Date(task.dueDate).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "numeric",
-                            })}
-                          </span>
-                        )}
-                        {task.priority !== "none" && (
-                          <Flag
-                            className={cn(
-                              "w-3.5 h-3.5",
-                              task.priority === "high"
-                                ? "text-rose-500 fill-rose-500"
-                                : task.priority === "medium"
-                                ? "text-amber-500 fill-amber-500"
-                                : "text-blue-500 fill-blue-500"
-                            )}
-                          />
-                        )}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            removeTask({ taskId: task._id });
-                          }}
-                          className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-1 rounded transition-all cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                    {!collapsedSections["today"] && (
+                      <div className="space-y-1.5 pl-1">
+                        {todayGroupTasks.map(renderTaskRow)}
                       </div>
+                    )}
+                  </div>
+                )}
+
+                {/* 2. Tomorrow Group Section */}
+                {tomorrowGroupTasks.length > 0 && (
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => toggleSection("tomorrow")}
+                      className="flex items-center gap-2 text-xs font-bold text-neutral-300 hover:text-white cursor-pointer select-none"
+                    >
+                      {collapsedSections["tomorrow"] ? (
+                        <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                      )}
+                      <span>Tomorrow</span>
+                      <span className="text-neutral-500 font-mono text-[11px] font-normal">
+                        {tomorrowGroupTasks.length}
+                      </span>
+                    </button>
+
+                    {!collapsedSections["tomorrow"] && (
+                      <div className="space-y-1.5 pl-1">
+                        {tomorrowGroupTasks.map(renderTaskRow)}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* 3. Upcoming Group Section */}
+                {upcomingGroupTasks.length > 0 && (
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => toggleSection("upcoming")}
+                      className="flex items-center gap-2 text-xs font-bold text-neutral-300 hover:text-white cursor-pointer select-none"
+                    >
+                      {collapsedSections["upcoming"] ? (
+                        <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                      )}
+                      <span>Upcoming</span>
+                      <span className="text-neutral-500 font-mono text-[11px] font-normal">
+                        {upcomingGroupTasks.length}
+                      </span>
+                    </button>
+
+                    {!collapsedSections["upcoming"] && (
+                      <div className="space-y-1.5 pl-1">
+                        {upcomingGroupTasks.map(renderTaskRow)}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* 4. No Date Group Section (Inbox tasks) */}
+                {noDateGroupTasks.length > 0 && (
+                  <div className="space-y-2">
+                    <button
+                      onClick={() => toggleSection("nodate")}
+                      className="flex items-center gap-2 text-xs font-bold text-neutral-300 hover:text-white cursor-pointer select-none"
+                    >
+                      {collapsedSections["nodate"] ? (
+                        <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                      )}
+                      <span>No Date</span>
+                      <span className="text-neutral-500 font-mono text-[11px] font-normal">
+                        {noDateGroupTasks.length}
+                      </span>
+                    </button>
+
+                    {!collapsedSections["nodate"] && (
+                      <div className="space-y-1.5 pl-1">
+                        {noDateGroupTasks.map(renderTaskRow)}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Empty State */}
+                {openTasks.length === 0 && completedTasks.length === 0 && (
+                  <div className="py-20 flex flex-col items-center justify-center text-center space-y-4 select-none">
+                    <div className="w-24 h-24 rounded-full bg-[#1E1E1E] border border-[#2D2D2D] flex items-center justify-center shadow-inner relative">
+                      <Moon className="w-10 h-10 text-primary/80" />
+                      <Sparkles className="w-4 h-4 text-amber-400 absolute top-4 right-4 animate-pulse" />
                     </div>
-                  ))}
-
-                  {/* Clean Centered Empty State matching user reference */}
-                  {openTasks.length === 0 && completedTasks.length === 0 && (
-                    <div className="py-20 flex flex-col items-center justify-center text-center space-y-4 select-none">
-                      <div className="w-24 h-24 rounded-full bg-[#1E1E1E] border border-[#2D2D2D] flex items-center justify-center shadow-inner relative">
-                        <Moon className="w-10 h-10 text-primary/80" />
-                        <Sparkles className="w-4 h-4 text-amber-400 absolute top-4 right-4 animate-pulse" />
-                      </div>
-                      <div className="space-y-1">
-                        <h3 className="text-base font-bold text-white">
-                          No tasks {smartFilter === "today" ? "today" : `in ${currentTitle}`}
-                        </h3>
-                        <p className="text-xs text-neutral-400">
-                          {smartFilter === "today"
-                            ? "Enjoy your evening"
-                            : "You're all caught up"}
-                        </p>
-                      </div>
-                      <Button
-                        variant="link"
-                        onClick={focusInput}
-                        className="text-primary text-xs font-semibold hover:underline cursor-pointer"
-                      >
-                        + Add task
-                      </Button>
+                    <div className="space-y-1">
+                      <h3 className="text-base font-bold text-white">
+                        No tasks {smartFilter === "today" ? "today" : `in ${currentTitle}`}
+                      </h3>
+                      <p className="text-xs text-neutral-400">
+                        {smartFilter === "today"
+                          ? "Enjoy your evening"
+                          : "You're all caught up"}
+                      </p>
                     </div>
-                  )}
-                </div>
+                    <Button
+                      variant="link"
+                      onClick={focusInput}
+                      className="text-primary text-xs font-semibold hover:underline cursor-pointer"
+                    >
+                      + Add task
+                    </Button>
+                  </div>
+                )}
 
-                {/* Completed Tasks Accordion */}
+                {/* 5. Completed Tasks Section (Collapsible) */}
                 {completedTasks.length > 0 && (
                   <div className="pt-4 border-t border-[#252525] space-y-2">
-                    <span className="text-xs font-bold text-neutral-400">
-                      Completed ({completedTasks.length})
-                    </span>
-                    <div className="space-y-1 opacity-60">
-                      {completedTasks.map((task) => (
-                        <div
-                          key={task._id}
-                          className="flex items-center justify-between gap-3 px-3.5 py-2 rounded-lg border border-[#252525] bg-[#1A1A1A] text-xs"
-                        >
-                          <div className="flex items-center gap-3">
-                            <button
-                              type="button"
-                              onClick={() => uncompleteTask({ taskId: task._id })}
-                              className="w-4 h-4 rounded-[4px] bg-primary text-primary-foreground flex items-center justify-center cursor-pointer"
-                            >
-                              <Check className="w-2.5 h-2.5 stroke-[3]" />
-                            </button>
-                            <span className="line-through text-neutral-400">
-                              {task.title}
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => removeTask({ taskId: task._id })}
-                            className="text-neutral-500 hover:text-rose-400 cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
+                    <button
+                      onClick={() => toggleSection("completed")}
+                      className="flex items-center gap-2 text-xs font-bold text-neutral-400 hover:text-white cursor-pointer select-none"
+                    >
+                      {collapsedSections["completed"] ? (
+                        <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                      )}
+                      <span>Completed</span>
+                      <span className="text-neutral-500 font-mono text-[11px] font-normal">
+                        {completedTasks.length}
+                      </span>
+                    </button>
+
+                    {!collapsedSections["completed"] && (
+                      <div className="space-y-1.5 pl-1">
+                        {completedTasks.map(renderTaskRow)}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -546,7 +705,7 @@ export default function TasksPage() {
         </div>
       </div>
 
-      {/* In-App Custom Modal: Create Folder */}
+      {/* In-App Custom Modal: Create Folder with Icon Picker */}
       {showCreateFolderModal && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="w-full max-w-sm rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-5 shadow-2xl space-y-4">
@@ -568,9 +727,33 @@ export default function TasksPage() {
                 autoFocus
                 value={newFolderName}
                 onChange={(e) => setNewFolderName(e.target.value)}
-                placeholder="Folder name (e.g. Work, Study)"
+                placeholder="Folder name (e.g. Academic, Personal)"
                 className="bg-[#141414] border-[#2D2D2D] text-white"
               />
+
+              {/* Icon Selector */}
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
+                  Folder Icon
+                </label>
+                <div className="flex flex-wrap gap-1.5 bg-[#141414] p-2 rounded-lg border border-[#2D2D2D]">
+                  {iconOptions.map((ic) => (
+                    <button
+                      key={ic}
+                      type="button"
+                      onClick={() => setNewFolderIcon(ic)}
+                      className={cn(
+                        "w-7 h-7 rounded-md flex items-center justify-center text-sm cursor-pointer transition-all",
+                        newFolderIcon === ic
+                          ? "bg-primary/25 border border-primary scale-110"
+                          : "hover:bg-neutral-800"
+                      )}
+                    >
+                      {ic}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               <div className="flex items-center justify-end gap-2">
                 <Button
@@ -590,7 +773,7 @@ export default function TasksPage() {
         </div>
       )}
 
-      {/* In-App Custom Modal: Create List */}
+      {/* In-App Custom Modal: Create List with Folder, Icon & Color Picker */}
       {showCreateListModal && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="w-full max-w-sm rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-5 shadow-2xl space-y-4">
@@ -612,23 +795,62 @@ export default function TasksPage() {
                 autoFocus
                 value={newListName}
                 onChange={(e) => setNewListName(e.target.value)}
-                placeholder="List name (e.g. Groceries, Sprint 1)"
+                placeholder="List name (e.g. Sub1, Work, Fitness)"
                 className="bg-[#141414] border-[#2D2D2D] text-white"
               />
 
+              {/* Folder Selector (Option to create without folder / standalone!) */}
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
+                  Group into Folder (Optional)
+                </label>
+                <select
+                  value={newListFolderId || "none"}
+                  onChange={(e) =>
+                    setNewListFolderId(e.target.value === "none" ? undefined : e.target.value)
+                  }
+                  className="w-full bg-[#141414] border border-[#2D2D2D] text-neutral-200 text-xs rounded-lg p-2 outline-none cursor-pointer"
+                >
+                  <option value="none">No Folder (Standalone List)</option>
+                  {folders.map((f) => (
+                    <option key={f._id} value={f._id}>
+                      {f.icon || "📁"} {f.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Icon Selector */}
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
+                  List Icon
+                </label>
+                <div className="flex flex-wrap gap-1.5 bg-[#141414] p-2 rounded-lg border border-[#2D2D2D]">
+                  {iconOptions.map((ic) => (
+                    <button
+                      key={ic}
+                      type="button"
+                      onClick={() => setNewListIcon(ic)}
+                      className={cn(
+                        "w-7 h-7 rounded-md flex items-center justify-center text-sm cursor-pointer transition-all",
+                        newListIcon === ic
+                          ? "bg-primary/25 border border-primary scale-110"
+                          : "hover:bg-neutral-800"
+                      )}
+                    >
+                      {ic}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Color Swatches */}
               <div className="space-y-1.5">
                 <label className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
                   List Color
                 </label>
                 <div className="flex items-center gap-2">
-                  {[
-                    "#3B82F6",
-                    "#10B981",
-                    "#F59E0B",
-                    "#EF4444",
-                    "#8B5CF6",
-                    "#EC4899",
-                  ].map((c) => (
+                  {colorOptions.map((c) => (
                     <button
                       key={c}
                       type="button"
