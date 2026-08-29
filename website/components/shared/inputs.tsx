@@ -414,7 +414,7 @@ export function TaskDatePickerDialog({
   ];
 
   return (
-    <div className="w-[270px] rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] shadow-2xl p-3.5 space-y-3.5 text-foreground select-none animate-in fade-in zoom-in-95 font-sans">
+    <div className="w-[270px] max-h-[85vh] overflow-y-auto custom-scrollbar rounded-2xl bg-[#1E1E1E] border border-[#2D2D2D] shadow-2xl p-3 space-y-2.5 text-foreground select-none animate-in fade-in zoom-in-95 font-sans z-[9999]">
       {/* 1. Date | Duration Segmented Tab Switcher */}
       <div className="flex rounded-lg bg-[#282828] p-1 text-xs">
         <button
@@ -449,9 +449,9 @@ export function TaskDatePickerDialog({
             setActivePreset("today");
           }}
           title="Today"
-          className={cn("p-1.5 rounded-lg hover:text-white hover:bg-[#2A2A2A] transition-colors cursor-pointer", activePreset === "today" && "text-amber-400")}
+          className={cn("p-1 rounded-lg hover:text-white hover:bg-[#2A2A2A] transition-colors cursor-pointer", activePreset === "today" && "text-amber-400")}
         >
-          <Sun className="w-5 h-5" />
+          <Sun className="w-4.5 h-4.5" />
         </button>
         <button
           onClick={() => {
@@ -459,9 +459,9 @@ export function TaskDatePickerDialog({
             setActivePreset("tomorrow");
           }}
           title="Tomorrow"
-          className={cn("p-1.5 rounded-lg hover:text-white hover:bg-[#2A2A2A] transition-colors cursor-pointer", activePreset === "tomorrow" && "text-primary")}
+          className={cn("p-1 rounded-lg hover:text-white hover:bg-[#2A2A2A] transition-colors cursor-pointer", activePreset === "tomorrow" && "text-primary")}
         >
-          <Sunrise className="w-5 h-5" />
+          <Sunrise className="w-4.5 h-4.5" />
         </button>
         <button
           onClick={() => {
@@ -469,10 +469,10 @@ export function TaskDatePickerDialog({
             setActivePreset("nextWeek");
           }}
           title="Next 7 Days (+7)"
-          className={cn("relative p-1.5 rounded-lg hover:text-white hover:bg-[#2A2A2A] transition-colors cursor-pointer flex items-center justify-center", activePreset === "nextWeek" && "text-primary")}
+          className={cn("relative p-1 rounded-lg hover:text-white hover:bg-[#2A2A2A] transition-colors cursor-pointer flex items-center justify-center", activePreset === "nextWeek" && "text-primary")}
         >
-          <CalendarDays className="w-5 h-5" />
-          <span className="absolute text-[8px] font-bold top-2.5 font-mono">+7</span>
+          <CalendarDays className="w-4.5 h-4.5" />
+          <span className="absolute text-[8px] font-bold top-2 font-mono">+7</span>
         </button>
         <button
           onClick={() => {
@@ -480,9 +480,9 @@ export function TaskDatePickerDialog({
             setActivePreset("evening");
           }}
           title="Evening / Someday"
-          className={cn("p-1.5 rounded-lg hover:text-white hover:bg-[#2A2A2A] transition-colors cursor-pointer", activePreset === "evening" && "text-purple-400")}
+          className={cn("p-1 rounded-lg hover:text-white hover:bg-[#2A2A2A] transition-colors cursor-pointer", activePreset === "evening" && "text-purple-400")}
         >
-          <Moon className="w-5 h-5" />
+          <Moon className="w-4.5 h-4.5" />
         </button>
       </div>
 
@@ -502,7 +502,7 @@ export function TaskDatePickerDialog({
       </div>
 
       {/* 5. Calendar Days Grid */}
-      <div className="grid grid-cols-7 gap-y-1 text-center text-xs">
+      <div className="grid grid-cols-7 gap-y-0.5 text-center text-xs">
         {calendarDays.map((item, idx) => {
           const isSelected = item.isCurrent && selectedDay !== null && item.d === selectedDay;
           return (
@@ -515,7 +515,7 @@ export function TaskDatePickerDialog({
                 }
               }}
               className={cn(
-                "h-7 w-7 mx-auto rounded-full flex items-center justify-center transition-all text-xs cursor-pointer font-medium",
+                "h-6.5 w-6.5 mx-auto rounded-full flex items-center justify-center transition-all text-xs cursor-pointer font-medium",
                 isSelected
                   ? "bg-primary text-primary-foreground font-bold shadow-xs scale-105"
                   : item.isCurrent
@@ -538,19 +538,19 @@ export function TaskDatePickerDialog({
         ].map((opt) => (
           <button
             key={opt.label}
-            className="w-full flex items-center justify-between px-1.5 py-1.5 rounded-lg text-neutral-300 hover:bg-[#2A2A2A] transition-colors cursor-pointer text-left"
+            className="w-full flex items-center justify-between px-1.5 py-1 rounded-lg text-neutral-300 hover:bg-[#2A2A2A] transition-colors cursor-pointer text-left"
           >
-            <div className="flex items-center gap-2.5">
-              <opt.icon className="w-3.5 h-3.5 text-neutral-400" />
-              <span>{opt.label}</span>
+            <div className="flex items-center gap-2">
+              <opt.icon className="w-3 h-3 text-neutral-400" />
+              <span className="text-xs">{opt.label}</span>
             </div>
-            <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
+            <ChevronRight className="w-3 h-3 text-neutral-500" />
           </button>
         ))}
       </div>
 
       {/* 7. Footer Action Buttons (Clear & OK) */}
-      <div className="flex items-center gap-2 pt-1">
+      <div className="flex items-center gap-2 pt-1 border-t border-[#2D2D2D]">
         <button
           type="button"
           onClick={() => {
