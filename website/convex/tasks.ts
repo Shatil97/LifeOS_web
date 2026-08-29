@@ -108,10 +108,13 @@ export const listAll = query({
 });
 
 export const listToday = query({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    clientStartOfToday: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
-    const endToday = getEndOfToday();
+    const startToday = args.clientStartOfToday ?? getStartOfToday();
+    const endToday = startToday + 86400000 - 1;
 
     const tasks = await ctx.db
       .query("tasks")
@@ -125,11 +128,14 @@ export const listToday = query({
 });
 
 export const listTomorrow = query({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    clientStartOfToday: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
-    const startTomorrow = getStartOfToday() + 24 * 60 * 60 * 1000;
-    const endTomorrow = getEndOfToday() + 24 * 60 * 60 * 1000;
+    const startToday = args.clientStartOfToday ?? getStartOfToday();
+    const startTomorrow = startToday + 86400000;
+    const endTomorrow = startToday + 2 * 86400000 - 1;
 
     const tasks = await ctx.db
       .query("tasks")
@@ -147,11 +153,13 @@ export const listTomorrow = query({
 });
 
 export const listNext7Days = query({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    clientStartOfToday: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
-    const startToday = getStartOfToday();
-    const end7Days = startToday + 7 * 24 * 60 * 60 * 1000;
+    const startToday = args.clientStartOfToday ?? getStartOfToday();
+    const end7Days = startToday + 7 * 86400000 - 1;
 
     const tasks = await ctx.db
       .query("tasks")
@@ -169,10 +177,12 @@ export const listNext7Days = query({
 });
 
 export const listOverdue = query({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    clientStartOfToday: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
-    const startToday = getStartOfToday();
+    const startToday = args.clientStartOfToday ?? getStartOfToday();
 
     const tasks = await ctx.db
       .query("tasks")
@@ -236,41 +246,48 @@ export const search = query({
 });
 
 export const getSmartCounts = query({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    clientStartOfToday: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
-    const startToday = getStartOfToday();
-    const endToday = getEndOfToday();
-    const startTomorrow = startToday + 24 * 60 * 60 * 1000;
-    const endTomorrow = endToday + 24 * 60 * 60 * 1000;
-    const end7Days = startToday + 7 * 24 * 60 * 60 * 1000;
+    const startToday = args.clientStartOfToday ?? getStartOfToday();
+    const endToday = startToday + 86400000 - 1;
+    const startTomorrow = startToday + 86400000;
+    const endTomorrow = startToday + 2 * 86400000 - 1;
+    const end7Days = startToday + 7 * 86400000 - 1;
 
     const tasks = await ctx.db
       .query("tasks")
       .withIndex("by_user", (q) => q.eq("userId", userId))
+      .filter((q) => q.eq(q.field("status"), "open"))
       .collect();
 
-    const openTasks = tasks.filter((t) => t.status === "open");
+    const all = tasks.length;
+    const today = tasks.filter(
+      (t) => t.dueDate !== undefined && t.dueDate <= endToday
+    ).length;
+    const tomorrow = tasks.filter(
+      (t) =>
+        t.dueDate !== undefined &&
+        t.dueDate >= startTomorrow &&
+        t.dueDate <= endTomorrow
+    ).length;
+    const next7Days = tasks.filter(
+      (t) =>
+        t.dueDate !== undefined &&
+        t.dueDate >= startToday &&
+        t.dueDate <= end7Days
+    ).length;
+    const inbox = tasks.filter((t) => !t.listId && !t.dueDate).length;
 
-    let today = 0;
-    let tomorrow = 0;
-    let next7Days = 0;
-    let overdue = 0;
-    let inbox = 0;
-
-    for (const t of openTasks) {
-      if (t.listId === undefined) {
-        inbox++;
-      }
-      if (t.dueDate !== undefined) {
-        if (t.dueDate <= endToday) today++;
-        if (t.dueDate >= startTomorrow && t.dueDate <= endTomorrow) tomorrow++;
-        if (t.dueDate >= startToday && t.dueDate <= end7Days) next7Days++;
-        if (t.dueDate < startToday) overdue++;
-      }
-    }
-
-    return { today, tomorrow, next7Days, overdue, inbox, totalOpen: openTasks.length };
+    return {
+      all,
+      today,
+      tomorrow,
+      next7Days,
+      inbox,
+    };
   },
 });
 

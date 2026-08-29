@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useOptimistic, startTransition } from "react";
+import React, { useState, useRef, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { Sidebar } from "@/components/shared/layout";
 import { NLPTaskInput } from "@/components/shared/inputs";
@@ -48,8 +48,10 @@ export default function TasksPage() {
   // Collapsible section map for List groups and Kanban columns
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
 
-  // Custom User Sections for Inbox & Custom Lists (Kanban sub-sections)
-  const [customSections, setCustomSections] = useState<string[]>(["To Do", "In Progress", "Done"]);
+  // List-Scoped Sections (Each List & Inbox has its own isolated sections!)
+  const [sectionsByList, setSectionsByList] = useState<Record<string, string[]>>({
+    inbox: ["To Do", "In Progress", "Done"],
+  });
   const [newSectionName, setNewSectionName] = useState("");
   const [showAddSectionInput, setShowAddSectionInput] = useState(false);
 
@@ -70,7 +72,7 @@ export default function TasksPage() {
   const [newListViewType, setNewListViewType] = useState<"list" | "kanban" | "timeline">("list");
   const [showListIconPicker, setShowListIconPicker] = useState(false);
 
-  // Drag-to-Group Modal with Icon Picker (Problem 1)
+  // Drag-to-Group Modal with Icon Picker
   const [groupModalState, setGroupModalState] = useState<{
     isOpen: boolean;
     draggedListId?: string;
@@ -89,12 +91,23 @@ export default function TasksPage() {
 
   const inputContainerRef = useRef<HTMLDivElement>(null);
 
-  // Convex Live Queries
+  // Client-side exact midnight calculation for timezone synchronization
+  const now = new Date();
+  const clientStartOfToday = useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  }, []);
+
+  // Convex Live Queries with clientStartOfToday passed for 100% accurate count matching
   const allTasksRaw = useQuery(api.tasks.listAll) || [];
-  const todayTasksRaw = useQuery(api.tasks.listToday) || [];
-  const tomorrowTasksRaw = useQuery(api.tasks.listTomorrow) || [];
-  const next7DaysTasksRaw = useQuery(api.tasks.listNext7Days) || [];
-  const smartCounts = useQuery(api.tasks.getSmartCounts);
+  const todayTasksRaw =
+    useQuery(api.tasks.listToday, { clientStartOfToday }) || [];
+  const tomorrowTasksRaw =
+    useQuery(api.tasks.listTomorrow, { clientStartOfToday }) || [];
+  const next7DaysTasksRaw =
+    useQuery(api.tasks.listNext7Days, { clientStartOfToday }) || [];
+  const smartCounts = useQuery(api.tasks.getSmartCounts, { clientStartOfToday });
 
   const folders = useQuery(api.folders.listFolders) || [];
   const lists = useQuery(api.lists.listLists) || [];
@@ -172,7 +185,6 @@ export default function TasksPage() {
         break;
       case "inbox":
         currentTitle = "Inbox";
-        // Inbox strictly has tasks with no due date and no list
         rawTasks = allTasks.filter((t) => !t.listId && !t.dueDate);
         break;
       default:
@@ -181,6 +193,10 @@ export default function TasksPage() {
         break;
     }
   }
+
+  // Current scope key for list-scoped sections
+  const currentScopeKey = selectedListId ? selectedListId : "inbox";
+  const currentSections = sectionsByList[currentScopeKey] || ["To Do", "In Progress", "Done"];
 
   // Filter tasks with Search Query if provided
   const displayedTasks = searchQuery.trim()
@@ -195,8 +211,7 @@ export default function TasksPage() {
   const completedTasks = displayedTasks.filter((t) => t.status === "completed");
 
   // Date boundaries
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfToday = clientStartOfToday;
   const startOfTomorrow = startOfToday + 86400000;
   const startOfDayAfterTomorrow = startOfTomorrow + 86400000;
 
@@ -263,16 +278,16 @@ export default function TasksPage() {
     if (dueTimeMs === undefined) {
       if (date) {
         if (date.toLowerCase().includes("today")) {
-          dueTimeMs = Date.now();
+          dueTimeMs = clientStartOfToday + 12 * 3600 * 1000;
         } else if (date.toLowerCase().includes("tomorrow")) {
-          dueTimeMs = Date.now() + 86400000;
+          dueTimeMs = clientStartOfToday + 86400000 + 12 * 3600 * 1000;
         } else {
-          dueTimeMs = Date.now();
+          dueTimeMs = clientStartOfToday + 12 * 3600 * 1000;
         }
       } else if (smartFilter === "today") {
-        dueTimeMs = Date.now();
+        dueTimeMs = clientStartOfToday + 12 * 3600 * 1000;
       } else if (smartFilter === "tomorrow") {
-        dueTimeMs = Date.now() + 86400000;
+        dueTimeMs = clientStartOfToday + 86400000 + 12 * 3600 * 1000;
       }
     }
 
@@ -378,9 +393,9 @@ export default function TasksPage() {
     let newDueDate: number | undefined = undefined;
 
     if (targetType === "today") {
-      newDueDate = Date.now();
+      newDueDate = clientStartOfToday + 12 * 3600 * 1000;
     } else if (targetType === "tomorrow") {
-      newDueDate = Date.now() + 86400000;
+      newDueDate = clientStartOfToday + 86400000 + 12 * 3600 * 1000;
     } else if (targetType === "specific") {
       newDueDate = specificTimestamp;
     } else if (targetType === "nodate") {
@@ -693,7 +708,7 @@ export default function TasksPage() {
 
       {/* 2. Main Tasks Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#181818]">
-        {/* Header with Search Bar on the Right side beside View Switcher (Problem 3) */}
+        {/* Header with Search Bar on the Right side beside View Switcher */}
         <header className="px-6 py-3.5 border-b border-[#252525] flex items-center justify-between gap-4 shrink-0 bg-[#181818]">
           <div className="flex items-center gap-3">
             <button
@@ -739,14 +754,14 @@ export default function TasksPage() {
               )}
             </div>
 
-            {/* View Switcher: List vs Kanban */}
+            {/* View Switcher: List vs Kanban (Neutral Gray theme, no blue) */}
             <div className="inline-flex rounded-lg border border-[#2D2D2D] bg-[#1E1E1E] p-0.5 shrink-0">
               <button
                 onClick={() => setViewMode("list")}
                 className={cn(
                   "p-1.5 rounded-md text-xs transition-all cursor-pointer",
                   viewMode === "list"
-                    ? "bg-[#2E3440] text-white shadow-xs"
+                    ? "bg-[#2A2A2A] text-white shadow-xs"
                     : "text-neutral-400 hover:text-white"
                 )}
                 title="List View"
@@ -758,7 +773,7 @@ export default function TasksPage() {
                 className={cn(
                   "p-1.5 rounded-md text-xs transition-all cursor-pointer",
                   viewMode === "kanban"
-                    ? "bg-[#2E3440] text-white shadow-xs"
+                    ? "bg-[#2A2A2A] text-white shadow-xs"
                     : "text-neutral-400 hover:text-white"
                 )}
                 title="Kanban View"
@@ -780,7 +795,7 @@ export default function TasksPage() {
             {/* View Mode 1: List View with Collapsible Groups */}
             {viewMode === "list" && (
               <div className="max-w-3xl space-y-5">
-                {/* Special Case: Next 7 Days in List View (Problem 5) */}
+                {/* Special Case: Next 7 Days in List View */}
                 {smartFilter === "next7days" ? (
                   next7DaysArray.map((dayItem) => {
                     const isCollapsed = Boolean(collapsedSections[`list-n7d-${dayItem.index}`]);
@@ -992,7 +1007,7 @@ export default function TasksPage() {
                         <span className="text-neutral-500 font-mono text-[11px]">{todayGroupTasks.length}</span>
                       </div>
                       <button
-                        onClick={() => handleCreateTask("New Task", undefined, undefined, Date.now())}
+                        onClick={() => handleCreateTask("New Task", undefined, undefined, clientStartOfToday + 12 * 3600 * 1000)}
                         className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
                         title="Add task to Today"
                       >
@@ -1016,7 +1031,7 @@ export default function TasksPage() {
                         <span className="text-neutral-500 font-mono text-[11px]">{tomorrowGroupTasks.length}</span>
                       </div>
                       <button
-                        onClick={() => handleCreateTask("New Task", undefined, undefined, Date.now() + 86400000)}
+                        onClick={() => handleCreateTask("New Task", undefined, undefined, clientStartOfToday + 86400000 + 12 * 3600 * 1000)}
                         className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
                         title="Add task to Tomorrow"
                       >
@@ -1027,13 +1042,13 @@ export default function TasksPage() {
                   </div>
                 )}
 
-                {/* Mode C: Next 7 Days View -> 7 Day Columns (Problem 5) */}
+                {/* Mode C: Next 7 Days View -> 7 Day Columns */}
                 {smartFilter === "next7days" &&
                   next7DaysArray.map((dayCol) => (
                     <div
                       key={dayCol.index}
                       onDragOver={(e) => e.preventDefault()}
-                      onDrop={(e) => handleDropTask(e, "specific", dayCol.timestamp)}
+                      onDrop={(e) => handleDropTask(e, "specific", dayCol.timestamp + 12 * 3600 * 1000)}
                       className="w-72 shrink-0 space-y-3"
                     >
                       <div className="flex items-center justify-between pb-1">
@@ -1042,7 +1057,7 @@ export default function TasksPage() {
                           <span className="text-neutral-500 font-mono text-[11px]">{dayCol.openTasks.length}</span>
                         </div>
                         <button
-                          onClick={() => handleCreateTask("New Task", undefined, undefined, dayCol.timestamp)}
+                          onClick={() => handleCreateTask("New Task", undefined, undefined, dayCol.timestamp + 12 * 3600 * 1000)}
                           className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
                           title={`Add task for ${dayCol.label}`}
                         >
@@ -1053,11 +1068,11 @@ export default function TasksPage() {
                     </div>
                   ))}
 
-                {/* Mode D: Inbox View & Custom List View -> Section-Based Kanban (Problem 2 & 4) */}
+                {/* Mode D: Inbox View & Custom List View -> List-Scoped Section-Based Kanban */}
                 {(smartFilter === "inbox" || Boolean(selectedListId)) && (
                   <>
-                    {customSections.map((secName, secIdx) => {
-                      const colTasks = openTasks.filter((_, idx) => idx % customSections.length === secIdx);
+                    {currentSections.map((secName, secIdx) => {
+                      const colTasks = openTasks.filter((_, idx) => idx % currentSections.length === secIdx);
                       return (
                         <div
                           key={secName}
@@ -1083,7 +1098,7 @@ export default function TasksPage() {
                       );
                     })}
 
-                    {/* Add Section Button */}
+                    {/* Add Section Button (Scoped to this specific list / inbox) */}
                     <div className="w-60 shrink-0 pt-1">
                       {showAddSectionInput ? (
                         <div className="space-y-2 p-3 rounded-xl bg-[#1E1E1E] border border-[#2D2D2D]">
@@ -1107,7 +1122,10 @@ export default function TasksPage() {
                               size="xs"
                               onClick={() => {
                                 if (newSectionName.trim()) {
-                                  setCustomSections([...customSections, newSectionName.trim()]);
+                                  setSectionsByList((prev) => ({
+                                    ...prev,
+                                    [currentScopeKey]: [...(prev[currentScopeKey] || []), newSectionName.trim()],
+                                  }));
                                   setNewSectionName("");
                                   setShowAddSectionInput(false);
                                 }
@@ -1131,7 +1149,7 @@ export default function TasksPage() {
                   </>
                 )}
 
-                {/* Mode E: All View -> Date-Based Columns only if tasks exist (Problem 2) */}
+                {/* Mode E: All View -> Date-Based Columns only if tasks exist */}
                 {smartFilter === "all" && !selectedListId && (
                   <>
                     {/* Saturday, Today Column (Only if tasks exist) */}
@@ -1147,7 +1165,7 @@ export default function TasksPage() {
                             <span className="text-neutral-500 font-mono text-[11px]">{todayGroupTasks.length}</span>
                           </div>
                           <button
-                            onClick={() => handleCreateTask("New Task", undefined, undefined, Date.now())}
+                            onClick={() => handleCreateTask("New Task", undefined, undefined, clientStartOfToday + 12 * 3600 * 1000)}
                             className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
                             title="Add task to Today"
                           >
@@ -1195,7 +1213,7 @@ export default function TasksPage() {
                             <span className="text-neutral-500 font-mono text-[11px]">{tomorrowGroupTasks.length}</span>
                           </div>
                           <button
-                            onClick={() => handleCreateTask("New Task", undefined, undefined, Date.now() + 86400000)}
+                            onClick={() => handleCreateTask("New Task", undefined, undefined, clientStartOfToday + 86400000 + 12 * 3600 * 1000)}
                             className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
                             title="Add task to Tomorrow"
                           >
@@ -1210,7 +1228,7 @@ export default function TasksPage() {
                     {upcomingGroupTasks.length > 0 && (
                       <div
                         onDragOver={(e) => e.preventDefault()}
-                        onDrop={(e) => handleDropTask(e, "specific", Date.now() + 2 * 86400000)}
+                        onDrop={(e) => handleDropTask(e, "specific", clientStartOfToday + 2 * 86400000 + 12 * 3600 * 1000)}
                         className="w-72 shrink-0 space-y-3"
                       >
                         <div className="flex items-center justify-between pb-1">
@@ -1219,7 +1237,7 @@ export default function TasksPage() {
                             <span className="text-neutral-500 font-mono text-[11px]">{upcomingGroupTasks.length}</span>
                           </div>
                           <button
-                            onClick={() => handleCreateTask("New Task", undefined, undefined, Date.now() + 2 * 86400000)}
+                            onClick={() => handleCreateTask("New Task", undefined, undefined, clientStartOfToday + 2 * 86400000 + 12 * 3600 * 1000)}
                             className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
                             title="Add task to Upcoming"
                           >
@@ -1576,7 +1594,7 @@ export default function TasksPage() {
         </div>
       )}
 
-      {/* Drag-to-Group Modal with Full Icon Picker (Problem 1) */}
+      {/* Drag-to-Group Modal with Full Icon Picker */}
       {groupModalState.isOpen && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
           <div className="w-full max-w-[420px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-6 shadow-2xl space-y-4 select-none font-sans">
