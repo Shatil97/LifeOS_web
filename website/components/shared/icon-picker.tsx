@@ -50,6 +50,51 @@ import {
   X,
   Shuffle,
   RotateCcw,
+  Bell,
+  Calendar,
+  CheckSquare,
+  Clock,
+  Home,
+  Lightbulb,
+  ListTodo,
+  Lock,
+  Mail,
+  MapPin,
+  MessageSquare,
+  Package,
+  Phone,
+  Play,
+  Settings,
+  User,
+  Users,
+  Wallet,
+  Wrench,
+  Bookmark,
+  Building,
+  Car,
+  Cloud,
+  Cpu,
+  Eye,
+  FileText,
+  Gift,
+  HelpCircle,
+  Key,
+  LifeBuoy,
+  Paperclip,
+  Percent,
+  PieChart,
+  Radio,
+  Rocket,
+  Scissors,
+  Server,
+  SmilePlus,
+  Trash2,
+  Truck,
+  Umbrella,
+  Video,
+  Volume2,
+  Watch,
+  Wifi,
 } from "lucide-react";
 
 export const LUCIDE_ICONS_MAP: Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>> = {
@@ -96,6 +141,51 @@ export const LUCIDE_ICONS_MAP: Record<string, React.ComponentType<{ className?: 
   "lucide:sliders": Sliders,
   "lucide:tag": Tag,
   "lucide:file-code": FileCode,
+  "lucide:bell": Bell,
+  "lucide:calendar": Calendar,
+  "lucide:check-square": CheckSquare,
+  "lucide:clock": Clock,
+  "lucide:home": Home,
+  "lucide:lightbulb": Lightbulb,
+  "lucide:list-todo": ListTodo,
+  "lucide:lock": Lock,
+  "lucide:mail": Mail,
+  "lucide:map-pin": MapPin,
+  "lucide:message-square": MessageSquare,
+  "lucide:package": Package,
+  "lucide:phone": Phone,
+  "lucide:play": Play,
+  "lucide:settings": Settings,
+  "lucide:user": User,
+  "lucide:users": Users,
+  "lucide:wallet": Wallet,
+  "lucide:wrench": Wrench,
+  "lucide:bookmark": Bookmark,
+  "lucide:building": Building,
+  "lucide:car": Car,
+  "lucide:cloud": Cloud,
+  "lucide:cpu": Cpu,
+  "lucide:eye": Eye,
+  "lucide:file-text": FileText,
+  "lucide:gift": Gift,
+  "lucide:help-circle": HelpCircle,
+  "lucide:key": Key,
+  "lucide:life-buoy": LifeBuoy,
+  "lucide:paperclip": Paperclip,
+  "lucide:percent": Percent,
+  "lucide:pie-chart": PieChart,
+  "lucide:radio": Radio,
+  "lucide:rocket": Rocket,
+  "lucide:scissors": Scissors,
+  "lucide:server": Server,
+  "lucide:smile-plus": SmilePlus,
+  "lucide:trash": Trash2,
+  "lucide:truck": Truck,
+  "lucide:umbrella": Umbrella,
+  "lucide:video": Video,
+  "lucide:volume": Volume2,
+  "lucide:watch": Watch,
+  "lucide:wifi": Wifi,
 };
 
 export const EMOJI_CATEGORIES = [
@@ -172,7 +262,7 @@ export const EMOJI_CATEGORIES = [
     emojis: [
       "💼", "📁", "📂", "🗂️", "📅", "📆", "🗒️", "🗓️", "📇", "📈", "📉", "📊", "📋", "📌", "📍", "📎",
       "📏", "📐", "✂️", "🗃️", "🗄️", "🗑️", "🔒", "🔓", "🔏", "🔐", "🔑", "🗝️", "🔨", "🪓", "⛏️", "⚒️",
-      "🛠️", "🗡️", "⚔️", "🛡️", "🔧", "🪛", "🔩", "⚙️", "⚖️", "🔗", "⛓️", "🧰", "🧲", "Ladder", "🧪", "🧬",
+      "🛠️", "🗡️", "⚔️", "🛡️", "🔧", "🪛", "🔩", "⚙️", "⚖️", "🔗", "⛓️", "🧰", "🧲", "🧪", "🧬",
       "🔬", "🔭", "📡", "💉", "💊", "🩹", "🩺", "🚪", "🪞", "🪟", "🛏️", "🛋️", "🪑", "💡", "🔦", "🏮",
       "💰", "🪙", "💵", "💶", "💳", "🧾", "✉️", "📩", "📨", "📧", "💌", "📥", "📤", "📦", "🏷️", "📜",
       "📃", "📄", "📑", "💎",
@@ -208,8 +298,8 @@ export function RenderIcon({
     if (LucideComponent) {
       return (
         <LucideComponent
-          className={cn("w-4 h-4", className)}
-          style={{ color: color || undefined }}
+          className={cn("w-4 h-4 shrink-0", className)}
+          style={{ color: color && color !== "none" ? color : undefined }}
         />
       );
     }
@@ -219,7 +309,7 @@ export function RenderIcon({
 }
 
 export function IconPickerPopover({
-  selectedIcon = "📝",
+  selectedIcon = "lucide:briefcase",
   selectedColor,
   onSelect,
   onClose,
@@ -229,7 +319,8 @@ export function IconPickerPopover({
   onSelect: (icon: string) => void;
   onClose?: () => void;
 }) {
-  const [activeTab, setActiveTab] = useState<string>("people");
+  // Show "icons" (Lucide icons) FIRST as requested in Problem 6
+  const [activeTab, setActiveTab] = useState<string>("icons");
   const [search, setSearch] = useState("");
 
   const lucideKeys = Object.keys(LUCIDE_ICONS_MAP);
@@ -254,24 +345,24 @@ export function IconPickerPopover({
 
   const handleRandom = () => {
     const allEmojis = EMOJI_CATEGORIES.flatMap((c) => c.emojis);
-    const pool = [...allEmojis, ...lucideKeys];
+    const pool = [...lucideKeys, ...allEmojis];
     const picked = pool[Math.floor(Math.random() * pool.length)];
     onSelect(picked);
   };
 
   const handleReset = () => {
-    onSelect("📝");
+    onSelect("lucide:folder");
   };
 
   return (
-    <div className="w-[320px] rounded-xl bg-[#1A1A1A] border border-[#2D2D2D] shadow-2xl p-3 text-neutral-200 select-none animate-in fade-in zoom-in-95 z-50 flex flex-col font-sans">
+    <div className="w-[360px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] shadow-2xl p-3.5 text-neutral-200 select-none animate-in fade-in zoom-in-95 z-50 flex flex-col font-sans">
       {/* 1. Search Bar */}
       <div className="relative mb-2.5">
         <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search"
+          placeholder="Search icons & emojis"
           className="w-full bg-[#121212] border border-[#2D2D2D] text-xs text-neutral-200 placeholder:text-neutral-500 rounded-lg pl-8 pr-3 py-1.5 outline-none focus:border-primary/50"
         />
         {search && (
@@ -284,9 +375,27 @@ export function IconPickerPopover({
         )}
       </div>
 
-      {/* 2. Category Tabs + Random & Reset (Matching image 2) */}
+      {/* 2. Category Tabs (Icons tab FIRST!) + Random & Reset */}
       <div className="flex items-center justify-between pb-2 border-b border-[#282828] text-xs">
         <div className="flex items-center gap-1 overflow-x-auto custom-scrollbar pr-1">
+          {/* Icons Tab FIRST */}
+          <button
+            onClick={() => {
+              setActiveTab("icons");
+              setSearch("");
+            }}
+            title="Icons"
+            className={cn(
+              "px-2 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center gap-1",
+              activeTab === "icons" && !search
+                ? "bg-[#282828] text-white shadow-xs"
+                : "text-neutral-400 hover:text-white hover:bg-[#222222]"
+            )}
+          >
+            <Star className="w-3.5 h-3.5 text-amber-400" />
+            <span>Icons</span>
+          </button>
+
           {EMOJI_CATEGORIES.map((cat) => (
             <button
               key={cat.id}
@@ -305,25 +414,9 @@ export function IconPickerPopover({
               {cat.icon}
             </button>
           ))}
-          {/* Lucide Icons Tab */}
-          <button
-            onClick={() => {
-              setActiveTab("lucide");
-              setSearch("");
-            }}
-            title="Lucide Icons"
-            className={cn(
-              "p-1 rounded text-xs font-bold transition-transform cursor-pointer flex items-center justify-center",
-              activeTab === "lucide" && !search
-                ? "bg-[#282828] text-amber-400 scale-110"
-                : "text-neutral-400 hover:text-white hover:bg-[#222222]"
-            )}
-          >
-            <Star className="w-4 h-4" />
-          </button>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0 pl-1 border-l border-[#282828]">
+        <div className="flex items-center gap-1.5 shrink-0 pl-1.5 border-l border-[#282828]">
           <button
             onClick={handleRandom}
             className="text-[11px] text-blue-400 hover:underline cursor-pointer"
@@ -341,10 +434,34 @@ export function IconPickerPopover({
       </div>
 
       {/* 3. Grid View */}
-      <div className="h-56 overflow-y-auto custom-scrollbar pt-2 space-y-3">
+      <div className="h-60 overflow-y-auto custom-scrollbar pt-2 space-y-3">
         {/* Search Mode */}
         {search ? (
           <div className="space-y-3">
+            <div>
+              <p className="text-[10px] uppercase font-bold text-neutral-500 mb-1">Icons</p>
+              <div className="grid grid-cols-8 gap-1">
+                {filteredLucide.map((key) => {
+                  const Comp = LUCIDE_ICONS_MAP[key];
+                  return (
+                    <button
+                      key={key}
+                      onClick={() => {
+                        onSelect(key);
+                        onClose?.();
+                      }}
+                      className={cn(
+                        "w-7 h-7 rounded flex items-center justify-center hover:bg-[#282828] transition-all cursor-pointer text-neutral-300 hover:text-white",
+                        selectedIcon === key && "bg-[#333333] ring-1 ring-white/50 text-white"
+                      )}
+                    >
+                      <Comp className="w-3.5 h-3.5" style={{ color: selectedColor && selectedColor !== "none" ? selectedColor : undefined }} />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div>
               <p className="text-[10px] uppercase font-bold text-neutral-500 mb-1">Emojis</p>
               <div className="grid grid-cols-8 gap-1">
@@ -365,37 +482,13 @@ export function IconPickerPopover({
                 ))}
               </div>
             </div>
-
-            <div>
-              <p className="text-[10px] uppercase font-bold text-neutral-500 mb-1">Lucide Icons</p>
-              <div className="grid grid-cols-8 gap-1">
-                {filteredLucide.map((key) => {
-                  const Comp = LUCIDE_ICONS_MAP[key];
-                  return (
-                    <button
-                      key={key}
-                      onClick={() => {
-                        onSelect(key);
-                        onClose?.();
-                      }}
-                      className={cn(
-                        "w-7 h-7 rounded flex items-center justify-center hover:bg-[#282828] transition-all cursor-pointer text-neutral-300 hover:text-white",
-                        selectedIcon === key && "bg-[#333333] ring-1 ring-white/50 text-white"
-                      )}
-                    >
-                      <Comp className="w-3.5 h-3.5" style={{ color: selectedColor }} />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
           </div>
-        ) : activeTab === "lucide" ? (
+        ) : activeTab === "icons" ? (
           <div>
-            <p className="text-[11px] font-bold text-neutral-400 mb-1.5 flex items-center gap-1">
-              <span>Lucide Icons</span>
+            <p className="text-[11px] font-bold text-neutral-400 mb-2 flex items-center gap-1">
+              <span>Icons</span>
             </p>
-            <div className="grid grid-cols-7 gap-1">
+            <div className="grid grid-cols-8 gap-1.5">
               {lucideKeys.map((key) => {
                 const Comp = LUCIDE_ICONS_MAP[key];
                 return (
@@ -410,7 +503,7 @@ export function IconPickerPopover({
                       selectedIcon === key && "bg-[#333333] ring-1 ring-white/50 text-white"
                     )}
                   >
-                    <Comp className="w-4 h-4" style={{ color: selectedColor }} />
+                    <Comp className="w-4 h-4" style={{ color: selectedColor && selectedColor !== "none" ? selectedColor : undefined }} />
                   </button>
                 );
               })}
@@ -422,10 +515,10 @@ export function IconPickerPopover({
               const currentCategory = EMOJI_CATEGORIES.find((c) => c.id === activeTab) || EMOJI_CATEGORIES[0];
               return (
                 <div>
-                  <p className="text-[11px] font-bold text-neutral-400 mb-1.5 flex items-center gap-1">
+                  <p className="text-[11px] font-bold text-neutral-400 mb-2 flex items-center gap-1">
                     <span>{currentCategory.name}</span>
                   </p>
-                  <div className="grid grid-cols-7 gap-1">
+                  <div className="grid grid-cols-8 gap-1">
                     {currentCategory.emojis.map((em, idx) => (
                       <button
                         key={`${em}-${idx}`}

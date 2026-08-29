@@ -618,6 +618,10 @@ export function NLPTaskInput({ onSubmit }: { onSubmit?: (title: string, date?: s
       e.preventDefault();
       onSubmit?.(text.trim(), selectedDate || undefined, selectedPriority !== "none" ? selectedPriority : undefined);
       setText("");
+      setSelectedDate(null);
+      setSelectedPriority("none");
+      setShowDatePicker(false);
+      setShowOptionsMenu(false);
     }
   };
 
@@ -681,7 +685,7 @@ export function NLPTaskInput({ onSubmit }: { onSubmit?: (title: string, date?: s
 
       {/* Floating Exact TickTick Date Picker Popover */}
       {showDatePicker && (
-        <div className="absolute right-0 mt-2 z-50">
+        <div className="absolute right-0 top-full mt-1.5 z-50 shadow-2xl">
           <TaskDatePickerDialog
             initialDate={selectedDate ? selectedDate.replace(/[^0-9]/g, "") : undefined}
             onApply={(data) => {
@@ -699,10 +703,13 @@ export function NLPTaskInput({ onSubmit }: { onSubmit?: (title: string, date?: s
 
       {/* Floating Exact TickTick Priority & Options Popover */}
       {showOptionsMenu && (
-        <div className="absolute right-0 mt-2 z-50">
+        <div className="absolute right-0 top-full mt-1.5 z-50 shadow-2xl">
           <TaskOptionsMenuPopover
             priority={selectedPriority}
-            onSelectPriority={(p) => setSelectedPriority(p)}
+            onSelectPriority={(p) => {
+              setSelectedPriority(p);
+              setShowOptionsMenu(false);
+            }}
             onSelectOption={(opt) => {
               console.log("Selected option:", opt);
             }}

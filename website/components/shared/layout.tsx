@@ -239,8 +239,11 @@ export function SidebarListTree({
   onSelectList,
   onCreateFolder,
   onCreateList,
+  onEditFolder,
+  onEditList,
   onDeleteFolder,
   onDeleteList,
+  onGroupLists,
 }: {
   foldersData?: {
     id: string;
@@ -255,10 +258,15 @@ export function SidebarListTree({
   onSelectList?: (listId: string) => void;
   onCreateFolder?: () => void;
   onCreateList?: (folderId?: string) => void;
+  onEditFolder?: (folder: { id: string; name: string; icon?: string; color?: string }) => void;
+  onEditList?: (list: { id: string; name: string; icon?: string; color?: string }) => void;
   onDeleteFolder?: (folderId: string) => void;
   onDeleteList?: (listId: string) => void;
+  onGroupLists?: (draggedListId: string, targetListId: string) => void;
 }) {
   const [openMap, setOpenMap] = useState<Record<string, boolean>>({});
+  const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
+  const [draggedListId, setDraggedListId] = useState<string | null>(null);
 
   const toggleFolder = (id: string) => {
     setOpenMap((prev) => ({
@@ -302,9 +310,11 @@ export function SidebarListTree({
       {/* 1. Folders with nested child lists */}
       {foldersData.map((folder) => {
         const isOpen = openMap[folder.id] ?? (folder.open ?? true);
+        const isMenuOpen = activeMenuId === `folder-${folder.id}`;
+
         return (
           <div key={folder.id} className="space-y-0.5">
-            <div className="group flex items-center justify-between px-2 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-neutral-300 hover:bg-neutral-800/50 hover:text-white transition-all">
+            <div className="group relative flex items-center justify-between px-2 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-neutral-300 hover:bg-neutral-800/50 hover:text-white transition-all">
               <button
                 onClick={() => toggleFolder(folder.id)}
                 className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer text-left"
@@ -312,31 +322,70 @@ export function SidebarListTree({
                 <RenderIcon icon={folder.icon || "📁"} color={folder.color} className="text-sm shrink-0" />
                 <span className="truncate">{folder.name}</span>
               </button>
+
               <div className="flex items-center gap-1">
-                {onCreateList && (
+                {/* 3-Dot Menu Trigger for Folder */}
+                <div className="relative">
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      onCreateList(folder.id);
+                      setActiveMenuId(isMenuOpen ? null : `folder-${folder.id}`);
                     }}
-                    className="opacity-0 group-hover:opacity-100 text-neutral-400 hover:text-white p-0.5 cursor-pointer"
-                    title="Add List to Folder"
+                    className="opacity-0 group-hover:opacity-100 text-neutral-400 hover:text-white p-1 rounded hover:bg-[#2A2A2A] cursor-pointer"
+                    title="Folder Options"
                   >
-                    <Plus className="w-3 h-3" />
+                    <SlidersHorizontal className="w-3 h-3" />
                   </button>
-                )}
-                {onDeleteFolder && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDeleteFolder(folder.id);
-                    }}
-                    className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-0.5 cursor-pointer"
-                    title="Delete Folder"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </button>
-                )}
+
+                  {/* Context Menu Matching Screenshot 1 */}
+                  {isMenuOpen && (
+                    <div
+                      className="absolute right-0 top-full mt-1 w-32 rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-1 shadow-2xl z-50 text-xs text-neutral-200 select-none animate-in fade-in zoom-in-95"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {onCreateList && (
+                        <button
+                          onClick={() => {
+                            onCreateList(folder.id);
+                            setActiveMenuId(null);
+                          }}
+                          className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-neutral-800 cursor-pointer text-neutral-300 hover:text-white"
+                        >
+                          Add List
+                        </button>
+                      )}
+                      {onEditFolder && (
+                        <button
+                          onClick={() => {
+                            onEditFolder(folder);
+                            setActiveMenuId(null);
+                          }}
+                          className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-neutral-800 cursor-pointer text-neutral-300 hover:text-white"
+                        >
+                          Edit
+                        </button>
+                      )}
+                      <button
+                        onClick={() => setActiveMenuId(null)}
+                        className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-neutral-800 cursor-pointer text-neutral-300 hover:text-white"
+                      >
+                        Pin
+                      </button>
+                      {onDeleteFolder && (
+                        <button
+                          onClick={() => {
+                            onDeleteFolder(folder.id);
+                            setActiveMenuId(null);
+                          }}
+                          className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-500/15 text-rose-400 cursor-pointer"
+                        >
+                          Ungroup
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 <button onClick={() => toggleFolder(folder.id)} className="cursor-pointer text-neutral-400 hover:text-white">
                   {isOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                 </button>
@@ -347,12 +396,14 @@ export function SidebarListTree({
               <div className="pl-3.5 space-y-0.5 border-l border-[#2D2D2D] ml-3 my-0.5">
                 {folder.lists.map((list) => {
                   const isActive = activeListId === list.id;
+                  const isListMenuOpen = activeMenuId === `list-${list.id}`;
+
                   return (
                     <div
                       key={list.id}
                       onClick={() => onSelectList?.(list.id)}
                       className={cn(
-                        "group flex items-center justify-between px-2 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer",
+                        "group relative flex items-center justify-between px-2 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer",
                         isActive
                           ? "bg-neutral-800 text-white font-semibold shadow-xs"
                           : "text-neutral-400 hover:bg-neutral-800/60 hover:text-white"
@@ -369,18 +420,56 @@ export function SidebarListTree({
                         )}
                         <span className="truncate">{list.name}</span>
                       </div>
-                      {onDeleteList && (
+
+                      {/* 3-Dot Menu for List */}
+                      <div className="relative">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            onDeleteList(list.id);
+                            setActiveMenuId(isListMenuOpen ? null : `list-${list.id}`);
                           }}
-                          className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-0.5 cursor-pointer"
-                          title="Delete List"
+                          className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-white p-1 rounded hover:bg-[#2A2A2A] cursor-pointer"
+                          title="List Options"
                         >
-                          <Trash2 className="w-3 h-3" />
+                          <SlidersHorizontal className="w-3 h-3" />
                         </button>
-                      )}
+
+                        {isListMenuOpen && (
+                          <div
+                            className="absolute right-0 top-full mt-1 w-28 rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-1 shadow-2xl z-50 text-xs text-neutral-200 select-none animate-in fade-in zoom-in-95"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {onEditList && (
+                              <button
+                                onClick={() => {
+                                  onEditList(list);
+                                  setActiveMenuId(null);
+                                }}
+                                className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-neutral-800 cursor-pointer text-neutral-300 hover:text-white"
+                              >
+                                Edit
+                              </button>
+                            )}
+                            <button
+                              onClick={() => setActiveMenuId(null)}
+                              className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-neutral-800 cursor-pointer text-neutral-300 hover:text-white"
+                            >
+                              Pin
+                            </button>
+                            {onDeleteList && (
+                              <button
+                                onClick={() => {
+                                  onDeleteList(list.id);
+                                  setActiveMenuId(null);
+                                }}
+                                className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-500/15 text-rose-400 cursor-pointer"
+                              >
+                                Delete
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
@@ -390,18 +479,31 @@ export function SidebarListTree({
         );
       })}
 
-      {/* 2. Standalone Lists directly at root level */}
+      {/* 2. Standalone Lists directly at root level with Drag to Group */}
       {standaloneLists.map((list) => {
         const isActive = activeListId === list.id;
+        const isListMenuOpen = activeMenuId === `standalone-list-${list.id}`;
+
         return (
           <div
             key={list.id}
+            draggable
+            onDragStart={() => setDraggedListId(list.id)}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (draggedListId && draggedListId !== list.id) {
+                onGroupLists?.(draggedListId, list.id);
+                setDraggedListId(null);
+              }
+            }}
             onClick={() => onSelectList?.(list.id)}
             className={cn(
-              "group flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              "group relative flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer",
               isActive
                 ? "bg-neutral-800 text-white font-semibold shadow-xs"
-                : "text-neutral-400 hover:bg-neutral-800/60 hover:text-white"
+                : "text-neutral-400 hover:bg-neutral-800/60 hover:text-white",
+              draggedListId && draggedListId !== list.id && "border-2 border-dashed border-primary/50"
             )}
           >
             <div className="flex items-center gap-2.5 min-w-0 flex-1 truncate">
@@ -415,18 +517,56 @@ export function SidebarListTree({
               )}
               <span className="truncate">{list.name}</span>
             </div>
-            {onDeleteList && (
+
+            {/* 3-Dot Menu */}
+            <div className="relative">
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  onDeleteList(list.id);
+                  setActiveMenuId(isListMenuOpen ? null : `standalone-list-${list.id}`);
                 }}
-                className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-0.5 cursor-pointer"
-                title="Delete List"
+                className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-white p-1 rounded hover:bg-[#2A2A2A] cursor-pointer"
+                title="List Options"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <SlidersHorizontal className="w-3 h-3" />
               </button>
-            )}
+
+              {isListMenuOpen && (
+                <div
+                  className="absolute right-0 top-full mt-1 w-28 rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-1 shadow-2xl z-50 text-xs text-neutral-200 select-none animate-in fade-in zoom-in-95"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {onEditList && (
+                    <button
+                      onClick={() => {
+                        onEditList(list);
+                        setActiveMenuId(null);
+                      }}
+                      className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-neutral-800 cursor-pointer text-neutral-300 hover:text-white"
+                    >
+                      Edit
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setActiveMenuId(null)}
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-neutral-800 cursor-pointer text-neutral-300 hover:text-white"
+                  >
+                    Pin
+                  </button>
+                  {onDeleteList && (
+                    <button
+                      onClick={() => {
+                        onDeleteList(list.id);
+                        setActiveMenuId(null);
+                      }}
+                      className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-500/15 text-rose-400 cursor-pointer"
+                    >
+                      Delete
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         );
       })}
@@ -444,8 +584,11 @@ export function TasksSubSidebar({
   onSelectList,
   onCreateFolder,
   onCreateList,
+  onEditFolder,
+  onEditList,
   onDeleteFolder,
   onDeleteList,
+  onGroupLists,
 }: {
   smartCounts?: {
     all?: number;
@@ -469,8 +612,11 @@ export function TasksSubSidebar({
   onSelectList?: (listId: string) => void;
   onCreateFolder?: () => void;
   onCreateList?: (folderId?: string) => void;
+  onEditFolder?: (folder: { id: string; name: string; icon?: string; color?: string }) => void;
+  onEditList?: (list: { id: string; name: string; icon?: string; color?: string }) => void;
   onDeleteFolder?: (folderId: string) => void;
   onDeleteList?: (listId: string) => void;
+  onGroupLists?: (draggedListId: string, targetListId: string) => void;
 }) {
   return (
     <div className="w-60 border-r border-[#222222] bg-[#141414] p-3 space-y-5 h-full overflow-y-auto custom-scrollbar flex flex-col shrink-0 select-none">
@@ -517,8 +663,11 @@ export function TasksSubSidebar({
           onSelectList={onSelectList}
           onCreateFolder={onCreateFolder}
           onCreateList={onCreateList}
+          onEditFolder={onEditFolder}
+          onEditList={onEditList}
           onDeleteFolder={onDeleteFolder}
           onDeleteList={onDeleteList}
+          onGroupLists={onGroupLists}
         />
       </div>
     </div>

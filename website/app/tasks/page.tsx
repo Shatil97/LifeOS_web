@@ -27,6 +27,9 @@ import {
   Calendar,
   Layers,
   Plus,
+  Search,
+  SlidersHorizontal,
+  Folder,
 } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -40,24 +43,38 @@ export default function TasksPage() {
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [selectedTaskId, setSelectedTaskId] = useState<Id<"tasks"> | null>(null);
   const [showSubSidebar, setShowSubSidebar] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Collapsible section map for "All" group view and Kanban columns
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
 
-  // In-app Modal States matching user screenshot 1 & 2
+  // In-app Modal States
   const [showCreateFolderModal, setShowCreateFolderModal] = useState(false);
+  const [editingFolderId, setEditingFolderId] = useState<Id<"folders"> | null>(null);
   const [newFolderName, setNewFolderName] = useState("");
   const [newFolderIcon, setNewFolderIcon] = useState("📁");
   const [newFolderColor, setNewFolderColor] = useState("#3B82F6");
   const [showFolderIconPicker, setShowFolderIconPicker] = useState(false);
 
   const [showCreateListModal, setShowCreateListModal] = useState(false);
+  const [editingListId, setEditingListId] = useState<Id<"lists"> | null>(null);
   const [newListFolderId, setNewListFolderId] = useState<string | undefined>();
   const [newListName, setNewListName] = useState("");
-  const [newListIcon, setNewListIcon] = useState("💼");
+  const [newListIcon, setNewListIcon] = useState("lucide:briefcase");
   const [newListColor, setNewListColor] = useState("#3B82F6");
   const [newListViewType, setNewListViewType] = useState<"list" | "kanban" | "timeline">("list");
   const [showListIconPicker, setShowListIconPicker] = useState(false);
+
+  // Drag-to-Group Modal
+  const [groupModalState, setGroupModalState] = useState<{
+    isOpen: boolean;
+    draggedListId?: string;
+    targetListId?: string;
+    folderName: string;
+  }>({
+    isOpen: false,
+    folderName: "New Group",
+  });
 
   const inputContainerRef = useRef<HTMLDivElement>(null);
 
@@ -79,7 +96,9 @@ export default function TasksPage() {
   const removeTask = useMutation(api.tasks.remove);
   const createFolder = useMutation(api.folders.createFolder);
   const removeFolder = useMutation(api.folders.removeFolder);
+  const renameFolder = useMutation(api.folders.renameFolder);
   const createList = useMutation(api.lists.createList);
+  const updateList = useMutation(api.lists.updateList);
   const removeList = useMutation(api.lists.removeList);
 
   const addChecklistItem = useMutation(api.tasks.addChecklistItem);
@@ -92,46 +111,54 @@ export default function TasksPage() {
   );
 
   // Determine displayed tasks based on filter / list
-  let displayedTasks: Doc<"tasks">[] = [];
+  let rawTasks: Doc<"tasks">[] = [];
   let currentTitle = "All";
 
   if (selectedListId) {
     const list = lists.find((l) => l._id === selectedListId);
     currentTitle = list ? list.name : "Custom List";
-    displayedTasks = allTasks.filter((t) => t.listId === selectedListId);
+    rawTasks = allTasks.filter((t) => t.listId === selectedListId);
   } else {
     switch (smartFilter) {
       case "all":
         currentTitle = "All";
-        displayedTasks = allTasks;
+        rawTasks = allTasks;
         break;
       case "today":
         currentTitle = "Today";
-        displayedTasks = todayTasks;
+        rawTasks = todayTasks;
         break;
       case "tomorrow":
         currentTitle = "Tomorrow";
-        displayedTasks = tomorrowTasks;
+        rawTasks = tomorrowTasks;
         break;
       case "next7days":
         currentTitle = "Next 7 Days";
-        displayedTasks = next7DaysTasks;
+        rawTasks = next7DaysTasks;
         break;
       case "inbox":
         currentTitle = "Inbox";
-        displayedTasks = allTasks.filter((t) => !t.listId);
+        rawTasks = allTasks.filter((t) => !t.listId);
         break;
       default:
         currentTitle = "All";
-        displayedTasks = allTasks;
+        rawTasks = allTasks;
         break;
     }
   }
 
+  // Filter tasks with Search Query if provided
+  const displayedTasks = searchQuery.trim()
+    ? rawTasks.filter((t) =>
+        t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (t.notes && t.notes.toLowerCase().includes(searchQuery.toLowerCase()))
+      )
+    : rawTasks;
+
   const openTasks = displayedTasks.filter((t) => t.status === "open");
   const completedTasks = displayedTasks.filter((t) => t.status === "completed");
 
-  // Grouping for "All" / Kanban columns matching image 1 & 2
+  // Date boundaries
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const startOfTomorrow = startOfToday + 86400000;
@@ -148,7 +175,7 @@ export default function TasksPage() {
   );
   const noDateGroupTasks = openTasks.filter((t) => !t.dueDate);
 
-  // Completed groups by section
+  // Completed groups
   const todayCompletedTasks = completedTasks.filter(
     (t) => t.dueDate && t.dueDate >= startOfToday && t.dueDate < startOfTomorrow
   );
@@ -185,7 +212,14 @@ export default function TasksPage() {
     let dueTimeMs: number | undefined = specificDueDate;
     if (dueTimeMs === undefined) {
       if (date) {
-        dueTimeMs = Date.now();
+        // Parse date string like "28 Aug" or preset
+        if (date.toLowerCase().includes("today")) {
+          dueTimeMs = Date.now();
+        } else if (date.toLowerCase().includes("tomorrow")) {
+          dueTimeMs = Date.now() + 86400000;
+        } else {
+          dueTimeMs = Date.now();
+        }
       } else if (smartFilter === "today") {
         dueTimeMs = Date.now();
       } else if (smartFilter === "tomorrow") {
@@ -204,11 +238,21 @@ export default function TasksPage() {
   const handleCreateFolderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newFolderName.trim()) return;
-    await createFolder({
-      name: newFolderName.trim(),
-      icon: newFolderIcon,
-      color: newFolderColor,
-    });
+
+    if (editingFolderId) {
+      await renameFolder({
+        folderId: editingFolderId,
+        name: newFolderName.trim(),
+      });
+      setEditingFolderId(null);
+    } else {
+      await createFolder({
+        name: newFolderName.trim(),
+        icon: newFolderIcon,
+        color: newFolderColor,
+      });
+    }
+
     setNewFolderName("");
     setShowCreateFolderModal(false);
   };
@@ -216,20 +260,84 @@ export default function TasksPage() {
   const handleCreateListSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newListName.trim()) return;
-    await createList({
-      name: newListName.trim(),
-      icon: newListIcon,
-      color: newListColor,
-      folderId:
-        newListFolderId && newListFolderId !== "none"
-          ? (newListFolderId as Id<"folders">)
-          : undefined,
-    });
+
+    if (editingListId) {
+      await updateList({
+        listId: editingListId,
+        name: newListName.trim(),
+        icon: newListIcon,
+        color: newListColor,
+        folderId: newListFolderId && newListFolderId !== "none" ? (newListFolderId as Id<"folders">) : null,
+      });
+      setEditingListId(null);
+    } else {
+      await createList({
+        name: newListName.trim(),
+        icon: newListIcon,
+        color: newListColor,
+        folderId:
+          newListFolderId && newListFolderId !== "none"
+            ? (newListFolderId as Id<"folders">)
+            : undefined,
+      });
+    }
+
     setNewListName("");
     setShowCreateListModal(false);
   };
 
-  // Split lists into folder-nested lists vs root standalone lists (Requirement 6)
+  // Group 2 lists into a new folder upon drag-and-drop in sidebar
+  const handleConfirmGroupLists = async () => {
+    if (!groupModalState.folderName.trim() || !groupModalState.draggedListId || !groupModalState.targetListId) return;
+
+    const newFolderId = await createFolder({
+      name: groupModalState.folderName.trim(),
+      icon: "📁",
+    });
+
+    await updateList({
+      listId: groupModalState.draggedListId as Id<"lists">,
+      folderId: newFolderId,
+    });
+
+    await updateList({
+      listId: groupModalState.targetListId as Id<"lists">,
+      folderId: newFolderId,
+    });
+
+    setGroupModalState({ isOpen: false, folderName: "" });
+  };
+
+  // HTML5 Drag and Drop for Kanban tasks
+  const handleDropTask = async (
+    e: React.DragEvent,
+    targetType: "today" | "tomorrow" | "nodate" | "specific",
+    specificTimestamp?: number
+  ) => {
+    e.preventDefault();
+    const taskIdStr = e.dataTransfer.getData("text/task-id");
+    if (!taskIdStr) return;
+
+    const taskId = taskIdStr as Id<"tasks">;
+    let newDueDate: number | undefined = undefined;
+
+    if (targetType === "today") {
+      newDueDate = Date.now();
+    } else if (targetType === "tomorrow") {
+      newDueDate = Date.now() + 86400000;
+    } else if (targetType === "specific") {
+      newDueDate = specificTimestamp;
+    } else if (targetType === "nodate") {
+      newDueDate = undefined;
+    }
+
+    await updateTask({
+      taskId,
+      patch: { dueDate: newDueDate },
+    });
+  };
+
+  // Split lists into folder-nested lists vs root standalone lists
   const folderDataMapped = folders.map((f) => ({
     id: f._id,
     name: f.name,
@@ -270,7 +378,7 @@ export default function TasksPage() {
     none: "border-neutral-600 hover:border-neutral-400",
   };
 
-  // Helper to render individual task row matching list images
+  // Helper to render individual task row
   const renderTaskRow = (task: Doc<"tasks">) => {
     const taskList = lists.find((l) => l._id === task.listId);
     const isCompleted = task.status === "completed";
@@ -286,7 +394,6 @@ export default function TasksPage() {
         )}
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          {/* Square Priority-Colored Checkbox */}
           <button
             type="button"
             onClick={(e) => {
@@ -317,15 +424,12 @@ export default function TasksPage() {
           </span>
         </div>
 
-        {/* Right side: List Tag & Due Date badge */}
         <div className="flex items-center gap-2 text-xs">
-          {/* List badge pill */}
           <span className="text-[11px] font-medium text-neutral-400 flex items-center gap-1">
             {taskList?.icon && <RenderIcon icon={taskList.icon} color={taskList.color} className="text-xs" />}
             <span>{taskList ? taskList.name : "Inbox"}</span>
           </span>
 
-          {/* Due date indicator */}
           {task.dueDate && !isCompleted && (
             <span
               className={cn(
@@ -349,7 +453,6 @@ export default function TasksPage() {
             </span>
           )}
 
-          {/* Quick delete button on hover */}
           <button
             type="button"
             onClick={(e) => {
@@ -365,7 +468,7 @@ export default function TasksPage() {
     );
   };
 
-  // Helper to render Kanban Card matching user screenshot 2
+  // Helper to render Draggable Kanban Card matching user screenshot 2
   const renderKanbanCard = (task: Doc<"tasks">) => {
     const taskList = lists.find((l) => l._id === task.listId);
     const isCompleted = task.status === "completed";
@@ -373,9 +476,13 @@ export default function TasksPage() {
     return (
       <div
         key={task._id}
+        draggable
+        onDragStart={(e) => {
+          e.dataTransfer.setData("text/task-id", task._id);
+        }}
         onClick={() => setSelectedTaskId(task._id)}
         className={cn(
-          "group rounded-2xl bg-[#1A1A1A] border border-[#262626] p-3.5 space-y-2 hover:border-primary/50 transition-all cursor-pointer select-none",
+          "group rounded-2xl bg-[#1A1A1A] border border-[#262626] p-3.5 space-y-2 hover:border-primary/50 transition-all cursor-grab active:cursor-grabbing select-none",
           selectedTaskId === task._id && "border-primary ring-1 ring-primary/40",
           isCompleted && "opacity-50 bg-[#141414] border-[#222222]"
         )}
@@ -444,9 +551,29 @@ export default function TasksPage() {
     { label: "Purple", value: "#8B5CF6", color: "#8B5CF6" },
   ];
 
+  // Helper to generate Next 7 Days date columns for Kanban
+  const next7DaysArray = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(startOfToday + i * 86400000);
+    const dayStart = d.getTime();
+    const dayEnd = dayStart + 86400000;
+    const label =
+      i === 0
+        ? "Today"
+        : i === 1
+        ? "Tomorrow"
+        : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+    return {
+      index: i,
+      timestamp: dayStart,
+      label,
+      openTasks: openTasks.filter((t) => t.dueDate && t.dueDate >= dayStart && t.dueDate < dayEnd),
+      completedTasks: completedTasks.filter((t) => t.dueDate && t.dueDate >= dayStart && t.dueDate < dayEnd),
+    };
+  });
+
   return (
     <div className="flex h-screen w-full bg-[#121212] text-foreground overflow-hidden font-sans">
-      {/* 1. Left Sidebar with Secondary neutral active item style and root-level standalone lists */}
+      {/* 1. Left Sidebar with Context Menu & Drag-to-Group */}
       <Sidebar
         activeRoute="/tasks"
         showTasksSubSidebar={showSubSidebar}
@@ -470,22 +597,49 @@ export default function TasksPage() {
             setSmartFilter(undefined);
             setSelectedListId(lId);
           },
-          onCreateFolder: () => setShowCreateFolderModal(true),
+          onCreateFolder: () => {
+            setEditingFolderId(null);
+            setNewFolderName("");
+            setShowCreateFolderModal(true);
+          },
           onCreateList: (fId) => {
+            setEditingListId(null);
+            setNewListName("");
             setNewListFolderId(fId);
+            setShowCreateListModal(true);
+          },
+          onEditFolder: (f) => {
+            setEditingFolderId(f.id as Id<"folders">);
+            setNewFolderName(f.name);
+            setNewFolderIcon(f.icon || "📁");
+            setNewFolderColor(f.color || "#3B82F6");
+            setShowCreateFolderModal(true);
+          },
+          onEditList: (l) => {
+            setEditingListId(l.id as Id<"lists">);
+            setNewListName(l.name);
+            setNewListIcon(l.icon || "lucide:briefcase");
+            setNewListColor(l.color || "#3B82F6");
             setShowCreateListModal(true);
           },
           onDeleteFolder: (fId) => removeFolder({ folderId: fId as Id<"folders"> }),
           onDeleteList: (lId) => removeList({ listId: lId as Id<"lists"> }),
+          onGroupLists: (draggedId, targetId) => {
+            setGroupModalState({
+              isOpen: true,
+              draggedListId: draggedId,
+              targetListId: targetId,
+              folderName: "New Group",
+            });
+          },
         }}
       />
 
       {/* 2. Main Tasks Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#181818]">
-        {/* Header with Sidebar Expand/Collapse Icon */}
-        <header className="px-6 py-4 border-b border-[#252525] flex items-center justify-between gap-4 shrink-0 bg-[#181818]">
+        {/* Header with Search Bar, Sidebar Toggle, and View Switcher */}
+        <header className="px-6 py-3.5 border-b border-[#252525] flex items-center justify-between gap-4 shrink-0 bg-[#181818]">
           <div className="flex items-center gap-3">
-            {/* Sidebar toggle icon matching image 2 [ |> ] */}
             <button
               onClick={() => setShowSubSidebar(!showSubSidebar)}
               className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#252525] transition-colors cursor-pointer"
@@ -506,6 +660,25 @@ export default function TasksPage() {
                 </span>
               )}
             </h1>
+          </div>
+
+          {/* Center Search Bar (Problem 10) */}
+          <div className="relative max-w-xs w-full hidden sm:block">
+            <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search tasks..."
+              className="w-full bg-[#121212] border border-[#2A2A2A] text-xs text-white placeholder:text-neutral-500 rounded-lg pl-8.5 pr-8 py-1.5 outline-none focus:border-primary/50"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-3">
@@ -547,7 +720,7 @@ export default function TasksPage() {
               <NLPTaskInput onSubmit={handleCreateTask} />
             </div>
 
-            {/* View Mode 1: List View with Collapsible Groups (Matching Image 1) */}
+            {/* View Mode 1: List View with Collapsible Groups */}
             {viewMode === "list" && (
               <div className="max-w-3xl space-y-5">
                 {/* 1. Today Group Section */}
@@ -681,7 +854,7 @@ export default function TasksPage() {
                   </div>
                 )}
 
-                {/* 5. Completed Tasks Section (Collapsible) */}
+                {/* 5. Completed Tasks Section */}
                 {completedTasks.length > 0 && (
                   <div className="pt-4 border-t border-[#252525] space-y-2">
                     <button
@@ -709,221 +882,205 @@ export default function TasksPage() {
               </div>
             )}
 
-            {/* View Mode 2: Kanban View (Matching User Screenshot 2) */}
+            {/* View Mode 2: Kanban View (Strict Structure per View Mode) */}
             {viewMode === "kanban" && (
               <div className="flex items-start gap-4 overflow-x-auto custom-scrollbar pb-6">
-                {/* Column 1: Saturday, Today */}
-                <div className="w-72 shrink-0 space-y-3">
-                  <div className="flex items-center justify-between pb-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-white tracking-tight">
-                        {todayFormatted}
-                      </span>
-                      <span className="text-neutral-500 font-mono text-[11px]">
-                        {todayGroupTasks.length}
-                      </span>
-                    </div>
-                    <button
-                      onClick={() => handleCreateTask("New Task", undefined, undefined, Date.now())}
-                      className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] transition-colors cursor-pointer"
-                      title="Add task to Today"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  {/* Active Cards */}
-                  <div className="space-y-2.5">
-                    {todayGroupTasks.map(renderKanbanCard)}
-                  </div>
-
-                  {/* Collapsible Completed in Today column */}
-                  {todayCompletedTasks.length > 0 && (
-                    <div className="pt-2 space-y-2">
-                      <button
-                        onClick={() => toggleSection("kanban-today-completed")}
-                        className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 hover:text-white cursor-pointer select-none"
-                      >
-                        {collapsedSections["kanban-today-completed"] ? (
-                          <ChevronRight className="w-3 h-3 text-neutral-500" />
-                        ) : (
-                          <ChevronDown className="w-3 h-3 text-neutral-500" />
-                        )}
-                        <span>Completed</span>
-                        <span className="text-neutral-500 font-mono text-[10px]">
-                          {todayCompletedTasks.length}
-                        </span>
-                      </button>
-
-                      {!collapsedSections["kanban-today-completed"] && (
-                        <div className="space-y-2">
-                          {todayCompletedTasks.map(renderKanbanCard)}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {/* Column 2: No Date (Inbox) */}
-                <div className="w-72 shrink-0 space-y-3">
-                  <div className="flex items-center justify-between pb-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-white tracking-tight">
-                        No Date
-                      </span>
-                      <span className="text-neutral-500 font-mono text-[11px]">
-                        {noDateGroupTasks.length}
-                      </span>
-                    </div>
-                    <button
-                      onClick={() => handleCreateTask("New Task", undefined, undefined, undefined)}
-                      className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] transition-colors cursor-pointer"
-                      title="Add task with No Date"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  {/* Active Cards */}
-                  <div className="space-y-2.5">
-                    {noDateGroupTasks.map(renderKanbanCard)}
-                  </div>
-
-                  {/* Collapsible Completed in No Date column */}
-                  {noDateCompletedTasks.length > 0 && (
-                    <div className="pt-2 space-y-2">
-                      <button
-                        onClick={() => toggleSection("kanban-nodate-completed")}
-                        className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 hover:text-white cursor-pointer select-none"
-                      >
-                        {collapsedSections["kanban-nodate-completed"] ? (
-                          <ChevronRight className="w-3 h-3 text-neutral-500" />
-                        ) : (
-                          <ChevronDown className="w-3 h-3 text-neutral-500" />
-                        )}
-                        <span>Completed</span>
-                        <span className="text-neutral-500 font-mono text-[10px]">
-                          {noDateCompletedTasks.length}
-                        </span>
-                      </button>
-
-                      {!collapsedSections["kanban-nodate-completed"] && (
-                        <div className="space-y-2">
-                          {noDateCompletedTasks.map(renderKanbanCard)}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {/* Column 3: Tomorrow (if any) */}
-                {(tomorrowGroupTasks.length > 0 || tomorrowCompletedTasks.length > 0) && (
-                  <div className="w-72 shrink-0 space-y-3">
+                {/* Mode A: Today View -> Single Today Column */}
+                {smartFilter === "today" && (
+                  <div
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => handleDropTask(e, "today")}
+                    className="w-80 shrink-0 space-y-3"
+                  >
                     <div className="flex items-center justify-between pb-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-white tracking-tight">
-                          Tomorrow
-                        </span>
-                        <span className="text-neutral-500 font-mono text-[11px]">
-                          {tomorrowGroupTasks.length}
-                        </span>
+                        <span className="text-xs font-bold text-white tracking-tight">{todayFormatted}</span>
+                        <span className="text-neutral-500 font-mono text-[11px]">{todayGroupTasks.length}</span>
+                      </div>
+                      <button
+                        onClick={() => handleCreateTask("New Task", undefined, undefined, Date.now())}
+                        className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
+                        title="Add task to Today"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="space-y-2.5 min-h-[100px]">{todayGroupTasks.map(renderKanbanCard)}</div>
+                  </div>
+                )}
+
+                {/* Mode B: Tomorrow View -> Single Tomorrow Column */}
+                {smartFilter === "tomorrow" && (
+                  <div
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => handleDropTask(e, "tomorrow")}
+                    className="w-80 shrink-0 space-y-3"
+                  >
+                    <div className="flex items-center justify-between pb-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-white tracking-tight">Tomorrow</span>
+                        <span className="text-neutral-500 font-mono text-[11px]">{tomorrowGroupTasks.length}</span>
                       </div>
                       <button
                         onClick={() => handleCreateTask("New Task", undefined, undefined, Date.now() + 86400000)}
-                        className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] transition-colors cursor-pointer"
+                        className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
                         title="Add task to Tomorrow"
                       >
                         <Plus className="w-4 h-4" />
                       </button>
                     </div>
-
-                    <div className="space-y-2.5">
-                      {tomorrowGroupTasks.map(renderKanbanCard)}
-                    </div>
-
-                    {tomorrowCompletedTasks.length > 0 && (
-                      <div className="pt-2 space-y-2">
-                        <button
-                          onClick={() => toggleSection("kanban-tomorrow-completed")}
-                          className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 hover:text-white cursor-pointer select-none"
-                        >
-                          {collapsedSections["kanban-tomorrow-completed"] ? (
-                            <ChevronRight className="w-3 h-3 text-neutral-500" />
-                          ) : (
-                            <ChevronDown className="w-3 h-3 text-neutral-500" />
-                          )}
-                          <span>Completed</span>
-                          <span className="text-neutral-500 font-mono text-[10px]">
-                            {tomorrowCompletedTasks.length}
-                          </span>
-                        </button>
-
-                        {!collapsedSections["kanban-tomorrow-completed"] && (
-                          <div className="space-y-2">
-                            {tomorrowCompletedTasks.map(renderKanbanCard)}
-                          </div>
-                        )}
-                      </div>
-                    )}
+                    <div className="space-y-2.5 min-h-[100px]">{tomorrowGroupTasks.map(renderKanbanCard)}</div>
                   </div>
                 )}
 
-                {/* Column 4: Upcoming (if any) */}
-                {(upcomingGroupTasks.length > 0 || upcomingCompletedTasks.length > 0) && (
-                  <div className="w-72 shrink-0 space-y-3">
-                    <div className="flex items-center justify-between pb-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-white tracking-tight">
-                          Upcoming
-                        </span>
-                        <span className="text-neutral-500 font-mono text-[11px]">
-                          {upcomingGroupTasks.length}
-                        </span>
-                      </div>
-                      <button
-                        onClick={() => handleCreateTask("New Task", undefined, undefined, Date.now() + 2 * 86400000)}
-                        className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] transition-colors cursor-pointer"
-                        title="Add task to Upcoming"
-                      >
-                        <Plus className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    <div className="space-y-2.5">
-                      {upcomingGroupTasks.map(renderKanbanCard)}
-                    </div>
-
-                    {upcomingCompletedTasks.length > 0 && (
-                      <div className="pt-2 space-y-2">
+                {/* Mode C: Next 7 Days View -> 7 Day Columns */}
+                {smartFilter === "next7days" &&
+                  next7DaysArray.map((dayCol) => (
+                    <div
+                      key={dayCol.index}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => handleDropTask(e, "specific", dayCol.timestamp)}
+                      className="w-72 shrink-0 space-y-3"
+                    >
+                      <div className="flex items-center justify-between pb-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-white tracking-tight">{dayCol.label}</span>
+                          <span className="text-neutral-500 font-mono text-[11px]">{dayCol.openTasks.length}</span>
+                        </div>
                         <button
-                          onClick={() => toggleSection("kanban-upcoming-completed")}
-                          className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 hover:text-white cursor-pointer select-none"
+                          onClick={() => handleCreateTask("New Task", undefined, undefined, dayCol.timestamp)}
+                          className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
+                          title={`Add task for ${dayCol.label}`}
                         >
-                          {collapsedSections["kanban-upcoming-completed"] ? (
-                            <ChevronRight className="w-3 h-3 text-neutral-500" />
-                          ) : (
-                            <ChevronDown className="w-3 h-3 text-neutral-500" />
-                          )}
-                          <span>Completed</span>
-                          <span className="text-neutral-500 font-mono text-[10px]">
-                            {upcomingCompletedTasks.length}
-                          </span>
+                          <Plus className="w-4 h-4" />
                         </button>
+                      </div>
+                      <div className="space-y-2.5 min-h-[100px]">{dayCol.openTasks.map(renderKanbanCard)}</div>
+                    </div>
+                  ))}
 
-                        {!collapsedSections["kanban-upcoming-completed"] && (
-                          <div className="space-y-2">
-                            {upcomingCompletedTasks.map(renderKanbanCard)}
+                {/* Mode D: All View / Custom List View -> Standard Section Columns with Drag & Drop */}
+                {smartFilter !== "today" && smartFilter !== "tomorrow" && smartFilter !== "next7days" && (
+                  <>
+                    {/* Column 1: Saturday, Today */}
+                    <div
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => handleDropTask(e, "today")}
+                      className="w-72 shrink-0 space-y-3"
+                    >
+                      <div className="flex items-center justify-between pb-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-white tracking-tight">{todayFormatted}</span>
+                          <span className="text-neutral-500 font-mono text-[11px]">{todayGroupTasks.length}</span>
+                        </div>
+                        <button
+                          onClick={() => handleCreateTask("New Task", undefined, undefined, Date.now())}
+                          className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
+                          title="Add task to Today"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="space-y-2.5 min-h-[80px]">{todayGroupTasks.map(renderKanbanCard)}</div>
+
+                      {todayCompletedTasks.length > 0 && (
+                        <div className="pt-2 space-y-2">
+                          <button
+                            onClick={() => toggleSection("kanban-today-completed")}
+                            className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 hover:text-white cursor-pointer select-none"
+                          >
+                            {collapsedSections["kanban-today-completed"] ? (
+                              <ChevronRight className="w-3 h-3 text-neutral-500" />
+                            ) : (
+                              <ChevronDown className="w-3 h-3 text-neutral-500" />
+                            )}
+                            <span>Completed</span>
+                            <span className="text-neutral-500 font-mono text-[10px]">{todayCompletedTasks.length}</span>
+                          </button>
+
+                          {!collapsedSections["kanban-today-completed"] && (
+                            <div className="space-y-2">{todayCompletedTasks.map(renderKanbanCard)}</div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Column 2: No Date (Inbox) */}
+                    <div
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => handleDropTask(e, "nodate")}
+                      className="w-72 shrink-0 space-y-3"
+                    >
+                      <div className="flex items-center justify-between pb-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-white tracking-tight">No Date</span>
+                          <span className="text-neutral-500 font-mono text-[11px]">{noDateGroupTasks.length}</span>
+                        </div>
+                        <button
+                          onClick={() => handleCreateTask("New Task", undefined, undefined, undefined)}
+                          className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
+                          title="Add task with No Date"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="space-y-2.5 min-h-[80px]">{noDateGroupTasks.map(renderKanbanCard)}</div>
+
+                      {noDateCompletedTasks.length > 0 && (
+                        <div className="pt-2 space-y-2">
+                          <button
+                            onClick={() => toggleSection("kanban-nodate-completed")}
+                            className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 hover:text-white cursor-pointer select-none"
+                          >
+                            {collapsedSections["kanban-nodate-completed"] ? (
+                              <ChevronRight className="w-3 h-3 text-neutral-500" />
+                            ) : (
+                              <ChevronDown className="w-3 h-3 text-neutral-500" />
+                            )}
+                            <span>Completed</span>
+                            <span className="text-neutral-500 font-mono text-[10px]">{noDateCompletedTasks.length}</span>
+                          </button>
+
+                          {!collapsedSections["kanban-nodate-completed"] && (
+                            <div className="space-y-2">{noDateCompletedTasks.map(renderKanbanCard)}</div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Column 3: Tomorrow (if any) */}
+                    {(tomorrowGroupTasks.length > 0 || tomorrowCompletedTasks.length > 0) && (
+                      <div
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => handleDropTask(e, "tomorrow")}
+                        className="w-72 shrink-0 space-y-3"
+                      >
+                        <div className="flex items-center justify-between pb-1">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-white tracking-tight">Tomorrow</span>
+                            <span className="text-neutral-500 font-mono text-[11px]">{tomorrowGroupTasks.length}</span>
                           </div>
-                        )}
+                          <button
+                            onClick={() => handleCreateTask("New Task", undefined, undefined, Date.now() + 86400000)}
+                            className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
+                            title="Add task to Tomorrow"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        <div className="space-y-2.5 min-h-[80px]">{tomorrowGroupTasks.map(renderKanbanCard)}</div>
                       </div>
                     )}
-                  </div>
+                  </>
                 )}
               </div>
             )}
           </main>
 
-          {/* 3. TaskDetailPanel Matching User Screenshot 1 (Appears in both List and Kanban view) */}
+          {/* 3. TaskDetailPanel Matching User Screenshot 1 */}
           {selectedTaskId && singleTaskDetails && (
             <TaskDetailPanel
               isOpen={Boolean(selectedTaskId)}
@@ -976,21 +1133,21 @@ export default function TasksPage() {
         </div>
       </div>
 
-      {/* In-App Custom Modal: Edit / New List Dialog (Matching Image 1) */}
+      {/* In-App Custom Modal: Edit / New List Dialog (Problem 6 & 8) */}
       {showCreateListModal && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-[380px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-5 shadow-2xl space-y-4 select-none">
-            <h3 className="text-center text-sm font-bold text-white tracking-wide">
-              {newListFolderId ? "New List in Folder" : "New List"}
+          <div className="w-full max-w-[460px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-6 shadow-2xl space-y-5 select-none font-sans">
+            <h3 className="text-center text-base font-bold text-white tracking-wide">
+              {editingListId ? "Edit List" : "New List"}
             </h3>
 
             <form onSubmit={handleCreateListSubmit} className="space-y-4">
               {/* Top Name Row with Icon Button Trigger */}
-              <div className="relative flex items-center gap-2 p-1.5 rounded-xl bg-[#121212] border border-[#2D2D2D] focus-within:border-blue-500/80">
+              <div className="relative flex items-center gap-2.5 p-2 rounded-xl bg-[#121212] border border-[#2D2D2D] focus-within:border-primary">
                 <button
                   type="button"
                   onClick={() => setShowListIconPicker(!showListIconPicker)}
-                  className="w-9 h-9 rounded-lg bg-[#222222] border border-[#333333] hover:bg-[#2A2A2A] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
+                  className="w-10 h-10 rounded-lg bg-[#222222] border border-[#333333] hover:bg-[#2A2A2A] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
                   title="Pick Icon"
                 >
                   <RenderIcon icon={newListIcon} color={newListColor} className="text-lg" />
@@ -1001,10 +1158,9 @@ export default function TasksPage() {
                   value={newListName}
                   onChange={(e) => setNewListName(e.target.value)}
                   placeholder="List name (e.g. Work, Groceries)"
-                  className="w-full bg-transparent border-none outline-none text-xs sm:text-sm font-medium text-white placeholder:text-neutral-600 pr-2"
+                  className="w-full bg-transparent border-none outline-none text-sm font-medium text-white placeholder:text-neutral-600 pr-2"
                 />
 
-                {/* Floating IconPickerPopover */}
                 {showListIconPicker && (
                   <div className="absolute left-0 top-full mt-2 z-50">
                     <IconPickerPopover
@@ -1023,7 +1179,7 @@ export default function TasksPage() {
               {/* 1. List Color Row */}
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-neutral-400 font-medium shrink-0">List Color</span>
-                <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+                <div className="flex items-center gap-2 overflow-x-auto py-1">
                   {listColorOptions.map((co) => (
                     <button
                       key={co.value}
@@ -1031,7 +1187,7 @@ export default function TasksPage() {
                       onClick={() => setNewListColor(co.value)}
                       className={cn(
                         "w-5 h-5 rounded-full transition-transform cursor-pointer flex items-center justify-center shrink-0",
-                        newListColor === co.value && "ring-2 ring-blue-500 ring-offset-2 ring-offset-[#1A1A1A] scale-110"
+                        newListColor === co.value && "ring-2 ring-primary ring-offset-2 ring-offset-[#1A1A1A] scale-110"
                       )}
                       style={{
                         backgroundColor: co.value === "none" ? "#333333" : co.color,
@@ -1041,13 +1197,12 @@ export default function TasksPage() {
                       {co.value === "none" && <X className="w-3 h-3 text-neutral-500" />}
                     </button>
                   ))}
-                  {/* Rainbow Gradient Swatch */}
                   <button
                     type="button"
                     onClick={() => setNewListColor("rainbow")}
                     className={cn(
                       "w-5 h-5 rounded-full transition-transform cursor-pointer shrink-0",
-                      newListColor === "rainbow" && "ring-2 ring-blue-500 ring-offset-2 ring-offset-[#1A1A1A] scale-110"
+                      newListColor === "rainbow" && "ring-2 ring-primary ring-offset-2 ring-offset-[#1A1A1A] scale-110"
                     )}
                     style={{
                       background: "linear-gradient(135deg, #FF6B6B, #4ECDC4, #FFE66D)",
@@ -1067,7 +1222,7 @@ export default function TasksPage() {
                     className={cn(
                       "p-1.5 rounded-md transition-all cursor-pointer",
                       newListViewType === "list"
-                        ? "bg-[#252525] text-blue-400 border border-blue-500/40 shadow-xs"
+                        ? "bg-[#252525] text-primary border border-primary/40 shadow-xs"
                         : "text-neutral-500 hover:text-white"
                     )}
                     title="List View"
@@ -1080,7 +1235,7 @@ export default function TasksPage() {
                     className={cn(
                       "p-1.5 rounded-md transition-all cursor-pointer",
                       newListViewType === "kanban"
-                        ? "bg-[#252525] text-blue-400 border border-blue-500/40 shadow-xs"
+                        ? "bg-[#252525] text-primary border border-primary/40 shadow-xs"
                         : "text-neutral-500 hover:text-white"
                     )}
                     title="Kanban View"
@@ -1093,7 +1248,7 @@ export default function TasksPage() {
                     className={cn(
                       "p-1.5 rounded-md transition-all cursor-pointer",
                       newListViewType === "timeline"
-                        ? "bg-[#252525] text-blue-400 border border-blue-500/40 shadow-xs"
+                        ? "bg-[#252525] text-primary border border-primary/40 shadow-xs"
                         : "text-neutral-500 hover:text-white"
                     )}
                     title="Timeline View"
@@ -1103,7 +1258,7 @@ export default function TasksPage() {
                 </div>
               </div>
 
-              {/* 3. Folder Row (Standalone vs Nested) */}
+              {/* 3. Folder Row (Label "None" as requested) */}
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-neutral-400 font-medium shrink-0">Folder</span>
                 <select
@@ -1111,12 +1266,12 @@ export default function TasksPage() {
                   onChange={(e) =>
                     setNewListFolderId(e.target.value === "none" ? undefined : e.target.value)
                   }
-                  className="bg-[#121212] border border-[#2D2D2D] text-neutral-200 text-xs rounded-lg px-3 py-1.5 outline-none cursor-pointer min-w-[150px] text-right"
+                  className="bg-[#121212] border border-[#2D2D2D] text-neutral-200 text-xs rounded-lg px-3 py-1.5 outline-none cursor-pointer min-w-[160px] text-right"
                 >
-                  <option value="none">None (Standalone)</option>
+                  <option value="none">None</option>
                   {folders.map((f) => (
                     <option key={f._id} value={f._id}>
-                      {f.icon || "📁"} {f.name}
+                      {f.name}
                     </option>
                   ))}
                 </select>
@@ -1138,7 +1293,7 @@ export default function TasksPage() {
                 </div>
               </div>
 
-              {/* Footer Buttons */}
+              {/* Footer Buttons with Design System Primary Save Button */}
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#282828]">
                 <Button
                   type="button"
@@ -1154,7 +1309,7 @@ export default function TasksPage() {
                 <Button
                   type="submit"
                   size="sm"
-                  className="text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 rounded-lg shadow-sm"
+                  className="text-xs font-semibold px-6 rounded-xl shadow-xs"
                 >
                   Save
                 </Button>
@@ -1167,18 +1322,17 @@ export default function TasksPage() {
       {/* In-App Custom Modal: Edit / New Folder Dialog */}
       {showCreateFolderModal && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-[360px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-5 shadow-2xl space-y-4 select-none">
-            <h3 className="text-center text-sm font-bold text-white tracking-wide">
-              New Folder
+          <div className="w-full max-w-[420px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-6 shadow-2xl space-y-5 select-none font-sans">
+            <h3 className="text-center text-base font-bold text-white tracking-wide">
+              {editingFolderId ? "Edit Folder" : "New Folder"}
             </h3>
 
             <form onSubmit={handleCreateFolderSubmit} className="space-y-4">
-              {/* Folder Name Row with Icon Button */}
-              <div className="relative flex items-center gap-2 p-1.5 rounded-xl bg-[#121212] border border-[#2D2D2D] focus-within:border-blue-500/80">
+              <div className="relative flex items-center gap-2.5 p-2 rounded-xl bg-[#121212] border border-[#2D2D2D] focus-within:border-primary">
                 <button
                   type="button"
                   onClick={() => setShowFolderIconPicker(!showFolderIconPicker)}
-                  className="w-9 h-9 rounded-lg bg-[#222222] border border-[#333333] hover:bg-[#2A2A2A] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
+                  className="w-10 h-10 rounded-lg bg-[#222222] border border-[#333333] hover:bg-[#2A2A2A] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
                   title="Pick Icon"
                 >
                   <RenderIcon icon={newFolderIcon} color={newFolderColor} className="text-lg" />
@@ -1189,10 +1343,9 @@ export default function TasksPage() {
                   value={newFolderName}
                   onChange={(e) => setNewFolderName(e.target.value)}
                   placeholder="Folder name (e.g. Academic, Work)"
-                  className="w-full bg-transparent border-none outline-none text-xs sm:text-sm font-medium text-white placeholder:text-neutral-600 pr-2"
+                  className="w-full bg-transparent border-none outline-none text-sm font-medium text-white placeholder:text-neutral-600 pr-2"
                 />
 
-                {/* Floating IconPickerPopover */}
                 {showFolderIconPicker && (
                   <div className="absolute left-0 top-full mt-2 z-50">
                     <IconPickerPopover
@@ -1208,10 +1361,9 @@ export default function TasksPage() {
                 )}
               </div>
 
-              {/* Folder Color Row */}
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-neutral-400 font-medium shrink-0">Folder Color</span>
-                <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+                <div className="flex items-center gap-2 overflow-x-auto py-1">
                   {listColorOptions.map((co) => (
                     <button
                       key={co.value}
@@ -1219,7 +1371,7 @@ export default function TasksPage() {
                       onClick={() => setNewFolderColor(co.value)}
                       className={cn(
                         "w-5 h-5 rounded-full transition-transform cursor-pointer flex items-center justify-center shrink-0",
-                        newFolderColor === co.value && "ring-2 ring-blue-500 ring-offset-2 ring-offset-[#1A1A1A] scale-110"
+                        newFolderColor === co.value && "ring-2 ring-primary ring-offset-2 ring-offset-[#1A1A1A] scale-110"
                       )}
                       style={{
                         backgroundColor: co.value === "none" ? "#333333" : co.color,
@@ -1232,7 +1384,6 @@ export default function TasksPage() {
                 </div>
               </div>
 
-              {/* Footer Buttons */}
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#282828]">
                 <Button
                   type="button"
@@ -1248,12 +1399,56 @@ export default function TasksPage() {
                 <Button
                   type="submit"
                   size="sm"
-                  className="text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 rounded-lg shadow-sm"
+                  className="text-xs font-semibold px-6 rounded-xl shadow-xs"
                 >
                   Save
                 </Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Drag-to-Group Modal */}
+      {groupModalState.isOpen && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
+          <div className="w-full max-w-[380px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-5 shadow-2xl space-y-4 select-none">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <FolderPlus className="w-4 h-4 text-primary" />
+              <span>Create Group / Folder</span>
+            </h3>
+            <p className="text-xs text-neutral-400">
+              Enter a name for the folder to group these lists together:
+            </p>
+
+            <Input
+              autoFocus
+              value={groupModalState.folderName}
+              onChange={(e) =>
+                setGroupModalState((prev) => ({ ...prev, folderName: e.target.value }))
+              }
+              placeholder="Folder name"
+              className="bg-[#121212] border-[#2D2D2D] text-white"
+            />
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setGroupModalState({ isOpen: false, folderName: "" })}
+                className="text-xs text-neutral-400 hover:text-white"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                onClick={handleConfirmGroupLists}
+                size="sm"
+                className="text-xs font-semibold px-5 rounded-lg"
+              >
+                Group Lists
+              </Button>
+            </div>
           </div>
         </div>
       )}
