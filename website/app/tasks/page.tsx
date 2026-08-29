@@ -8,6 +8,7 @@ import { KanbanCard } from "@/components/shared/calendar-kanban";
 import { TaskDetailPanel } from "@/components/modules/task-components";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   List,
   Kanban,
@@ -15,12 +16,12 @@ import {
   Flag,
   Trash2,
   Moon,
-  Plus,
   Sparkles,
-  Menu,
-  MoreHorizontal,
-  SunMedium,
-  CheckCircle2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  FolderPlus,
+  ListPlus,
+  X,
 } from "lucide-react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -33,6 +34,15 @@ export default function TasksPage() {
   const [selectedListId, setSelectedListId] = useState<string | undefined>();
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [selectedTaskId, setSelectedTaskId] = useState<Id<"tasks"> | null>(null);
+  const [showSubSidebar, setShowSubSidebar] = useState(true);
+
+  // In-app Modal States
+  const [showCreateFolderModal, setShowCreateFolderModal] = useState(false);
+  const [newFolderName, setNewFolderName] = useState("");
+  const [showCreateListModal, setShowCreateListModal] = useState(false);
+  const [newListFolderId, setNewListFolderId] = useState<string | undefined>();
+  const [newListName, setNewListName] = useState("");
+  const [newListColor, setNewListColor] = useState("#3B82F6");
 
   const inputContainerRef = useRef<HTMLDivElement>(null);
 
@@ -133,6 +143,29 @@ export default function TasksPage() {
     });
   };
 
+  const handleCreateFolderSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newFolderName.trim()) return;
+    await createFolder({ name: newFolderName.trim() });
+    setNewFolderName("");
+    setShowCreateFolderModal(false);
+  };
+
+  const handleCreateListSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newListName.trim()) return;
+    await createList({
+      name: newListName.trim(),
+      color: newListColor,
+      folderId:
+        newListFolderId && newListFolderId !== "unassigned"
+          ? (newListFolderId as Id<"folders">)
+          : undefined,
+    });
+    setNewListName("");
+    setShowCreateListModal(false);
+  };
+
   // Real folders & lists mapped for SidebarListTree (no dummy items)
   const foldersData = [
     ...folders.map((f) => ({
@@ -167,28 +200,6 @@ export default function TasksPage() {
       : []),
   ];
 
-  const handleCreateFolderPrompt = async () => {
-    if (typeof window === "undefined") return;
-    const name = window.prompt("Enter new folder name:");
-    if (name?.trim()) {
-      await createFolder({ name: name.trim() });
-    }
-  };
-
-  const handleCreateListPrompt = async (folderId?: string) => {
-    if (typeof window === "undefined") return;
-    const name = window.prompt("Enter new list name:");
-    if (name?.trim()) {
-      await createList({
-        name: name.trim(),
-        folderId:
-          folderId && folderId !== "unassigned"
-            ? (folderId as Id<"folders">)
-            : undefined,
-      });
-    }
-  };
-
   const selectedListObj = lists.find((l) => l._id === selectedListId);
 
   const focusInput = () => {
@@ -198,12 +209,19 @@ export default function TasksPage() {
     }
   };
 
+  const priorityCheckboxBorders = {
+    high: "border-rose-500 hover:bg-rose-500/10",
+    medium: "border-amber-500 hover:bg-amber-500/10",
+    low: "border-blue-500 hover:bg-blue-500/10",
+    none: "border-neutral-600 hover:border-neutral-400",
+  };
+
   return (
     <div className="flex h-screen w-full bg-[#121212] text-foreground overflow-hidden">
       {/* 1. Left Sidebar with Clean Smart Lists & Real Lists */}
       <Sidebar
         activeRoute="/tasks"
-        showTasksSubSidebar={true}
+        showTasksSubSidebar={showSubSidebar}
         tasksSubSidebarProps={{
           smartCounts: {
             all: allTasks.filter((t) => t.status === "open").length,
@@ -220,8 +238,11 @@ export default function TasksPage() {
           foldersData: foldersData,
           activeListId: selectedListId,
           onSelectList: (lId) => setSelectedListId(lId),
-          onCreateFolder: handleCreateFolderPrompt,
-          onCreateList: handleCreateListPrompt,
+          onCreateFolder: () => setShowCreateFolderModal(true),
+          onCreateList: (fId) => {
+            setNewListFolderId(fId);
+            setShowCreateListModal(true);
+          },
           onDeleteFolder: (fId) =>
             fId !== "unassigned" && removeFolder({ folderId: fId as Id<"folders"> }),
           onDeleteList: (lId) => removeList({ listId: lId as Id<"lists"> }),
@@ -230,9 +251,22 @@ export default function TasksPage() {
 
       {/* 2. Main Tasks Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#181818]">
-        {/* Clean Header (no breadcrumbs, clean title & 2 view switchers) */}
+        {/* Clean Header with Sidebar Expand/Collapse Icon */}
         <header className="px-6 py-4 border-b border-[#252525] flex items-center justify-between gap-4 shrink-0 bg-[#181818]">
           <div className="flex items-center gap-3">
+            {/* Expand / Collapse Icon beside the title */}
+            <button
+              onClick={() => setShowSubSidebar(!showSubSidebar)}
+              className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#252525] transition-colors cursor-pointer"
+              title={showSubSidebar ? "Hide sub-sidebar" : "Show sub-sidebar"}
+            >
+              {showSubSidebar ? (
+                <PanelLeftClose className="w-5 h-5" />
+              ) : (
+                <PanelLeftOpen className="w-5 h-5" />
+              )}
+            </button>
+
             <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
               <span>{currentTitle}</span>
               {openTasks.length > 0 && (
@@ -297,13 +331,17 @@ export default function TasksPage() {
                       )}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
+                        {/* Square Checkbox with Priority Border */}
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             completeTask({ taskId: task._id });
                           }}
-                          className="w-4.5 h-4.5 rounded-[4px] border border-[#3E3E3E] hover:border-primary flex items-center justify-center transition-all shrink-0 cursor-pointer"
+                          className={cn(
+                            "w-4.5 h-4.5 rounded-[4px] border-2 flex items-center justify-center transition-all shrink-0 cursor-pointer",
+                            priorityCheckboxBorders[task.priority] || priorityCheckboxBorders.none
+                          )}
                         />
                         <span className="text-xs sm:text-sm font-medium text-neutral-200 truncate">
                           {task.title}
@@ -311,6 +349,14 @@ export default function TasksPage() {
                       </div>
 
                       <div className="flex items-center gap-2">
+                        {task.dueDate && (
+                          <span className="text-[11px] font-mono text-neutral-500">
+                            {new Date(task.dueDate).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                            })}
+                          </span>
+                        )}
                         {task.priority !== "none" && (
                           <Flag
                             className={cn(
@@ -404,7 +450,7 @@ export default function TasksPage() {
               </div>
             )}
 
-            {/* View Mode 2: Kanban View (No Calendar/Heatmap on tasks screen) */}
+            {/* View Mode 2: Kanban View */}
             {viewMode === "kanban" && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl">
                 {(["high", "medium", "low", "none"] as const).map((prio) => {
@@ -447,19 +493,35 @@ export default function TasksPage() {
             )}
           </main>
 
-          {/* 3. Pre-built TaskDetailPanel connected with live Convex actions */}
+          {/* 3. TaskDetailPanel Matching User Screenshot */}
           {selectedTaskId && singleTaskDetails && (
             <TaskDetailPanel
               isOpen={Boolean(selectedTaskId)}
               onClose={() => setSelectedTaskId(null)}
               title={singleTaskDetails.title}
               notes={singleTaskDetails.notes || ""}
-              listName={selectedListObj?.name || "Task Details"}
+              dueDate={singleTaskDetails.dueDate}
+              priority={singleTaskDetails.priority}
+              listName={selectedListObj?.name || "Inbox"}
+              completed={singleTaskDetails.status === "completed"}
               subtasks={(singleTaskDetails.checklistItems || []).map((i) => ({
                 id: i._id,
                 text: i.text,
                 done: i.done,
               }))}
+              onToggleComplete={() => {
+                if (singleTaskDetails.status === "completed") {
+                  uncompleteTask({ taskId: selectedTaskId });
+                } else {
+                  completeTask({ taskId: selectedTaskId });
+                }
+              }}
+              onDueDateChange={(dueTimestamp) =>
+                updateTask({ taskId: selectedTaskId, patch: { dueDate: dueTimestamp } })
+              }
+              onPriorityChange={(newPriority) =>
+                updateTask({ taskId: selectedTaskId, patch: { priority: newPriority } })
+              }
               onToggleSubtask={(itemId) =>
                 toggleChecklistItem({ itemId: itemId as Id<"checklistItems"> })
               }
@@ -483,6 +545,121 @@ export default function TasksPage() {
           )}
         </div>
       </div>
+
+      {/* In-App Custom Modal: Create Folder */}
+      {showCreateFolderModal && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <div className="w-full max-w-sm rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-5 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <FolderPlus className="w-4 h-4 text-primary" />
+                <span>New Folder</span>
+              </h3>
+              <button
+                onClick={() => setShowCreateFolderModal(false)}
+                className="text-neutral-400 hover:text-white p-1"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateFolderSubmit} className="space-y-4">
+              <Input
+                autoFocus
+                value={newFolderName}
+                onChange={(e) => setNewFolderName(e.target.value)}
+                placeholder="Folder name (e.g. Work, Study)"
+                className="bg-[#141414] border-[#2D2D2D] text-white"
+              />
+
+              <div className="flex items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setShowCreateFolderModal(false)}
+                  className="text-xs text-neutral-400 hover:text-white"
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" size="sm" className="text-xs">
+                  Create Folder
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* In-App Custom Modal: Create List */}
+      {showCreateListModal && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+          <div className="w-full max-w-sm rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-5 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <ListPlus className="w-4 h-4 text-primary" />
+                <span>New List</span>
+              </h3>
+              <button
+                onClick={() => setShowCreateListModal(false)}
+                className="text-neutral-400 hover:text-white p-1"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateListSubmit} className="space-y-4">
+              <Input
+                autoFocus
+                value={newListName}
+                onChange={(e) => setNewListName(e.target.value)}
+                placeholder="List name (e.g. Groceries, Sprint 1)"
+                className="bg-[#141414] border-[#2D2D2D] text-white"
+              />
+
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider">
+                  List Color
+                </label>
+                <div className="flex items-center gap-2">
+                  {[
+                    "#3B82F6",
+                    "#10B981",
+                    "#F59E0B",
+                    "#EF4444",
+                    "#8B5CF6",
+                    "#EC4899",
+                  ].map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setNewListColor(c)}
+                      className={cn(
+                        "w-6 h-6 rounded-full transition-transform cursor-pointer",
+                        newListColor === c && "ring-2 ring-white scale-110"
+                      )}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setShowCreateListModal(false)}
+                  className="text-xs text-neutral-400 hover:text-white"
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" size="sm" className="text-xs">
+                  Create List
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
