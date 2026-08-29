@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   MoreVertical,
   Flag,
+  Trash2,
 } from "lucide-react";
 
 /* -------------------------------------------------------------------------- */
@@ -74,6 +75,7 @@ export function TaskItem({
   listName,
   completed = false,
   onToggle,
+  onDelete,
 }: {
   title?: string;
   dueDate?: string;
@@ -82,73 +84,81 @@ export function TaskItem({
   listName?: string;
   completed?: boolean;
   onToggle?: () => void;
+  onDelete?: () => void;
 }) {
   const [checked, setChecked] = useState(completed);
 
-  // Square unchecked checkbox border color indicates priority level
   const priorityBorderColors = {
     high: "border-rose-500 hover:bg-rose-500/10",
     medium: "border-amber-500 hover:bg-amber-500/10",
     low: "border-blue-500 hover:bg-blue-500/10",
-    none: "border-muted-foreground/40 hover:border-primary",
+    none: "border-neutral-600 hover:border-neutral-400",
   };
 
   return (
     <div
       className={cn(
-        "group p-3 rounded-lg border flex items-start justify-between gap-3 transition-all shadow-xs",
+        "group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border transition-all shadow-xs cursor-pointer select-none",
         checked
-          ? "bg-card/40 border-border/50 opacity-60"
-          : "bg-card border-border hover:border-primary/40"
+          ? "bg-[#161616] border-[#222222] opacity-60"
+          : "bg-[#1E1E1E] border-[#262626] hover:border-primary/50"
       )}
     >
-      {/* Left Side: Checkbox placed directly beside title at top/start */}
-      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+      <div className="flex items-center gap-3 min-w-0 flex-1">
         <button
+          type="button"
           onClick={() => {
             setChecked(!checked);
             onToggle?.();
           }}
           className={cn(
-            "w-4.5 h-4.5 rounded-[4px] flex items-center justify-center transition-all shrink-0 border-2 mt-0.5 cursor-pointer",
+            "w-4.5 h-4.5 rounded-[4px] border-2 flex items-center justify-center transition-all shrink-0 cursor-pointer",
             checked
               ? "bg-neutral-800 border-neutral-700 text-neutral-400"
               : priorityBorderColors[priority] || priorityBorderColors.none
           )}
         >
-          {checked && <Check className="w-3 h-3 stroke-[2.5]" />}
+          {checked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
         </button>
 
-        <div className="space-y-1 min-w-0 flex-1">
-          <p className={cn("text-xs sm:text-sm font-semibold tracking-tight transition-colors truncate", checked ? "line-through text-muted-foreground" : "text-foreground")}>
-            {title}
-          </p>
-
-          {/* Clean Tags with background tint (no tag icon needed) */}
-          {(listName || (tags && tags.length > 0)) && (
-            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              {listName && (
-                <span className="text-[11px] font-medium text-muted-foreground bg-muted/60 px-1.5 py-0.5 rounded">
-                  {listName}
-                </span>
-              )}
-              {tags && tags.map((t) => (
-                <span key={t} className="text-[11px] font-sans text-muted-foreground bg-muted/40 px-1.5 py-0.5 rounded">
-                  {t}
-                </span>
-              ))}
-            </div>
+        <span
+          className={cn(
+            "text-xs sm:text-sm font-medium truncate",
+            checked ? "line-through text-neutral-500" : "text-neutral-200"
           )}
-        </div>
+        >
+          {title}
+        </span>
       </div>
 
-      {/* Right Side: Due Date at the End */}
-      {dueDate && (
-        <div className={cn("flex items-center gap-1.5 text-xs font-medium shrink-0 pt-0.5", checked ? "text-muted-foreground line-through" : "text-primary/90")}>
-          <Calendar className="w-3.5 h-3.5" />
-          <span>{dueDate}</span>
-        </div>
-      )}
+      <div className="flex items-center gap-2 text-xs shrink-0">
+        {listName && (
+          <span className="text-[11px] font-medium text-neutral-400 flex items-center gap-1">
+            <span>{listName}</span>
+          </span>
+        )}
+
+        {dueDate && !checked && (
+          <span className="text-[11px] font-medium px-1.5 py-0.5 rounded flex items-center gap-1 font-sans text-blue-400">
+            <Calendar className="w-3 h-3" />
+            <span>{dueDate}</span>
+          </span>
+        )}
+
+        {onDelete && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete();
+            }}
+            className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-1 rounded transition-all cursor-pointer"
+            title="Delete Task"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
