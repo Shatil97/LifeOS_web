@@ -3,21 +3,56 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardAction,
-  CardContent,
-  CardFooter,
-} from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
+
+// Shared DRD Components
+import { SectionHeader, AppBreadcrumb, Sidebar, TasksSubSidebar, SidebarSmartLists, SidebarListTree } from "@/components/shared/layout";
 import {
-  Progress,
-  ProgressLabel,
-  ProgressValue,
-} from "@/components/ui/progress";
+  TextInput,
+  TextArea,
+  PrioritySelector,
+  TagInput,
+  DurationInput,
+  RecurrencePicker,
+  ReminderPicker,
+  ColorPicker,
+  FileUpload,
+  NLPTaskInput,
+  NLPPreviewBar,
+  TaskDatePickerDialog,
+  TaskOptionsMenuPopover,
+} from "@/components/shared/inputs";
+import {
+  PriorityBadge,
+  StatusBadge,
+  StreakBadge,
+  TaskItem,
+  HabitItem,
+  ProjectCard,
+  NoteCard,
+  ReviewItem,
+  EmptyState,
+} from "@/components/shared/data-display";
+import { CalendarEventChip, HeatmapGrid, KanbanBoard } from "@/components/shared/calendar-kanban";
+import { FocusTimer, PomodoroRing } from "@/components/shared/focus-timer";
+import {
+  KeyboardShortcutHint,
+  Toast,
+  CommandPalette,
+  Modal,
+  DialogBox,
+  ConfirmDialog,
+} from "@/components/shared/overlays";
+import { SubtaskList, AttachmentGallery, TaskDetailPanel } from "@/components/modules/task-components";
+import { CourseCard, SpacedRepetitionSchedule, StudyProgressBar } from "@/components/modules/study-components";
+import { SocialAccountCard, ContentStatusStepper } from "@/components/modules/content-components";
+import { CalendarNavBar, DayTimelineSlots } from "@/components/modules/calendar-components";
+import { HabitStreakDisplay, HabitCompletionStats, HabitCheckinHistoryCalendar } from "@/components/modules/habit-components";
+import { ProjectStatusSelector, ProjectDateRange, MilestoneList, ProjectLogEntry } from "@/components/modules/project-components";
+import { NoteEditor, ConversionBadge, LinkedProjectChip } from "@/components/modules/note-components";
+
 import {
   Sparkles,
   ArrowRight,
@@ -31,13 +66,51 @@ import {
   Layers,
   Moon,
   Sun,
+  LayoutGrid,
+  CheckSquare,
+  Flame,
+  Clock,
+  Briefcase,
+  BookOpen,
+  GraduationCap,
+  Share2,
+  Calendar as CalendarIcon,
+  Flag,
 } from "lucide-react";
 
+interface LiveTask {
+  id: number;
+  title: string;
+  dueDate: string;
+  priority: "high" | "medium" | "low" | "none";
+  listName: string;
+}
+
 export default function ComponentsShowcase() {
-  const [activeTab, setActiveTab] = useState<"shadcn" | "app">("shadcn");
-  const [inputValue, setInputValue] = useState("Preset b3lnoKxEG Input");
-  const [progressVal, setProgressVal] = useState(65);
   const [isDark, setIsDark] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [showCmdPalette, setShowCmdPalette] = useState(false);
+  const [showSidePanel, setShowSidePanel] = useState(false);
+  const [tags, setTags] = useState(["cse327", "architecture"]);
+  const [liveTasks, setLiveTasks] = useState<LiveTask[]>([
+    { id: 1, title: "Finish CSE327 lab report tomorrow", dueDate: "Tomorrow, 5:00 PM", priority: "high", listName: "CSE327" },
+    { id: 2, title: "Review client feedback for Life OS landing", dueDate: "Today", priority: "medium", listName: "Life OS" },
+    { id: 3, title: "Update spaced repetition review topics", dueDate: "Friday", priority: "low", listName: "Study" },
+  ]);
+
+  const handleAddLiveTask = (title: string, date?: string, priority?: string) => {
+    if (!title.trim()) return;
+    setLiveTasks((prev) => [
+      {
+        id: Date.now(),
+        title,
+        dueDate: date || "No Date",
+        priority: (priority as "high" | "medium" | "low" | "none") || "none",
+        listName: "Inbox",
+      },
+      ...prev,
+    ]);
+  };
 
   const toggleTheme = () => {
     const nextDark = !isDark;
@@ -50,383 +123,401 @@ export default function ComponentsShowcase() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-6 sm:p-12 space-y-10 max-w-7xl mx-auto">
+    <div className="min-h-screen bg-background text-foreground p-6 sm:p-12 space-y-16 max-w-7xl mx-auto">
       {/* Header */}
       <div className="space-y-4 border-b border-border pb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="default" className="font-mono">
-                preset: b3lnoKxEG
+                Life OS DRD
               </Badge>
-              <Badge variant="outline">shadcn/ui</Badge>
+              <Badge variant="outline">preset: b3lnoKxEG</Badge>
               <Badge variant="secondary" className="gap-1 font-mono">
                 {isDark ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
                 {isDark ? "Dark Theme" : "Light Theme"}
               </Badge>
             </div>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
-              shadcn/ui Base Components Showcase
+              Life OS Components Catalog
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base mt-1">
-              Official downloaded shadcn components from preset{" "}
-              <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">
-                b3lnoKxEG
-              </code>
-              .
+              Presented group by group according to <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">Brain/DRD.md</code>.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={toggleTheme}
-              className="gap-2"
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              {isDark ? "Light Mode" : "Dark Mode"}
-            </Button>
-
-            <div className="flex items-center gap-2 bg-muted/40 p-1.5 rounded-full border border-border shrink-0">
-              <Button
-                variant={activeTab === "shadcn" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setActiveTab("shadcn")}
-              >
-                Base shadcn UI
-              </Button>
-              <Button
-                variant={activeTab === "app" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setActiveTab("app")}
-              >
-                App Widgets
-              </Button>
-            </div>
-          </div>
+          <Button variant="outline" size="sm" onClick={toggleTheme} className="gap-2 shrink-0">
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {isDark ? "Light Mode" : "Dark Mode"}
+          </Button>
         </div>
       </div>
 
-      {activeTab === "shadcn" ? (
-        <div className="space-y-12">
-          {/* SECTION 1: BUTTONS */}
-          <section className="space-y-6">
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight flex items-center gap-2">
-                <span className="p-1.5 bg-primary/10 rounded-lg text-primary">
-                  <Sparkles className="w-5 h-5" />
-                </span>
-                Button (<code className="text-xs font-mono">button.tsx</code>)
-              </h2>
-              <p className="text-muted-foreground text-xs sm:text-sm">
-                Base UI primitive button with custom variant styling & rounded-4xl radius.
-              </p>
+      {/* ========================================================================= */}
+      {/* GROUP 1: 4.1 & 5 LAYOUT & SHELL COMPONENTS                                */}
+      {/* ========================================================================= */}
+      <section className="space-y-6">
+        <SectionHeader title="DRD 4.1 & 5: Layout, Shell & Navigation Components" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Primary Collapsible Sidebar + Secondary Tasks Sub-Sidebar */}
+          <div className="lg:col-span-1 border border-border rounded-lg overflow-hidden shadow-sm bg-card/80 h-[580px] flex flex-col">
+            <div className="p-2.5 bg-muted/40 border-b border-border text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center justify-between shrink-0">
+              <span>Sidebar + Tasks Sub-Sidebar</span>
+              <Badge variant="outline" className="text-[10px] rounded-md">Independent Scroll</Badge>
             </div>
-
-            {/* Button Variants */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Button Variants</CardTitle>
-                <CardDescription>
-                  <code>default</code>, <code>secondary</code>, <code>destructive</code>, <code>outline</code>, <code>ghost</code>, <code>link</code>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-wrap items-center gap-3">
-                <Button variant="default">
-                  Default Button <ArrowRight className="w-4 h-4 ml-1" />
-                </Button>
-                <Button variant="secondary">Secondary Button</Button>
-                <Button variant="destructive">
-                  <Trash2 className="w-4 h-4 mr-1" /> Destructive
-                </Button>
-                <Button variant="outline">Outline</Button>
-                <Button variant="ghost">Ghost</Button>
-                <Button variant="link">
-                  Link Button <ExternalLink className="w-3.5 h-3.5 ml-1" />
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Button Sizes */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Button Sizes</CardTitle>
-                <CardDescription>
-                  <code>xs</code>, <code>sm</code>, <code>default</code>, <code>lg</code>, plus icon sizes (<code>icon-xs</code>, <code>icon-sm</code>, <code>icon</code>, <code>icon-lg</code>)
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex flex-wrap items-center gap-3">
-                  <Button size="xs">Size XS</Button>
-                  <Button size="sm">Size SM</Button>
-                  <Button size="default">Size Default</Button>
-                  <Button size="lg">Size LG</Button>
-                </div>
-                <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-border/50">
-                  <span className="text-xs text-muted-foreground font-mono mr-2">Icon Buttons:</span>
-                  <Button size="icon-xs" variant="outline"><Plus /></Button>
-                  <Button size="icon-sm" variant="outline"><Plus /></Button>
-                  <Button size="icon" variant="outline"><Plus /></Button>
-                  <Button size="icon-lg" variant="outline"><Plus /></Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Button States */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Button States & Validation</CardTitle>
-                <CardDescription>
-                  Disabled, Loading, and Invalid states.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-wrap items-center gap-3">
-                <Button disabled>Disabled Button</Button>
-                <Button variant="outline" disabled>Disabled Outline</Button>
-                <Button variant="secondary">
-                  <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> Loading
-                </Button>
-                <Button aria-invalid="true" variant="outline">
-                  Invalid State (`aria-invalid`)
-                </Button>
-              </CardContent>
-            </Card>
-          </section>
-
-          {/* SECTION 2: BADGES */}
-          <section className="space-y-6">
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight flex items-center gap-2">
-                <span className="p-1.5 bg-primary/10 rounded-lg text-primary font-mono text-xs">
-                  B
-                </span>
-                Badge (<code className="text-xs font-mono">badge.tsx</code>)
-              </h2>
-              <p className="text-muted-foreground text-xs sm:text-sm">
-                Pill badges for status, tags, and categorical indicators.
-              </p>
+            <div className="flex-1 min-h-0 overflow-hidden">
+              <Sidebar activeRoute="/tasks" showTasksSubSidebar={true} className="h-full" />
             </div>
+          </div>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Badge Variants</CardTitle>
-                <CardDescription>
-                  <code>default</code>, <code>secondary</code>, <code>destructive</code>, <code>outline</code>, <code>ghost</code>, <code>link</code>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-wrap items-center gap-3">
-                <Badge variant="default">Default Badge</Badge>
-                <Badge variant="secondary">Secondary</Badge>
-                <Badge variant="destructive">
-                  <ShieldAlert className="w-3 h-3 mr-1" /> Destructive
-                </Badge>
-                <Badge variant="outline">Outline</Badge>
-                <Badge variant="ghost">Ghost Badge</Badge>
-                <Badge variant="link">Link Badge</Badge>
-              </CardContent>
-            </Card>
-          </section>
-
-          {/* SECTION 3: CARDS */}
-          <section className="space-y-6">
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight flex items-center gap-2">
-                <span className="p-1.5 bg-primary/10 rounded-lg text-primary">
-                  <Layers className="w-5 h-5" />
-                </span>
-                Card (<code className="text-xs font-mono">card.tsx</code>)
-              </h2>
-              <p className="text-muted-foreground text-xs sm:text-sm">
-                Container card with Header, Title, Description, Action, Content, and Footer.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Default Size Card */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Card Component (Default Size)</CardTitle>
-                  <CardDescription>
-                    Standard card with header, action badge, content area, and footer actions.
-                  </CardDescription>
-                  <CardAction>
-                    <Badge variant="secondary">Active</Badge>
-                  </CardAction>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <p className="text-sm">
-                    This is the body content inside <code>CardContent</code>. Preset b3lnoKxEG uses rounded-4xl corners and subtle ring borders.
-                  </p>
-                </CardContent>
-                <CardFooter className="justify-between border-t border-border/40 pt-4">
-                  <span className="text-xs text-muted-foreground">Footer Info</span>
-                  <Button size="sm">Action</Button>
-                </CardFooter>
-              </Card>
-
-              {/* Small Size Card */}
-              <Card size="sm">
-                <CardHeader>
-                  <CardTitle>Card Component (Small Size)</CardTitle>
-                  <CardDescription>
-                    Compact card via <code>size="sm"</code> prop with tighter padding.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-xs text-muted-foreground">
-                    Compact card layout suitable for sidebar widgets, quick stats, or dense grid items.
-                  </p>
-                </CardContent>
-                <CardFooter className="justify-end gap-2">
-                  <Button variant="outline" size="xs">Cancel</Button>
-                  <Button size="xs">Save</Button>
-                </CardFooter>
-              </Card>
-            </div>
-          </section>
-
-          {/* SECTION 4: INPUTS */}
-          <section className="space-y-6">
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight flex items-center gap-2">
-                <span className="p-1.5 bg-primary/10 rounded-lg text-primary">
-                  <Search className="w-5 h-5" />
-                </span>
-                Input (<code className="text-xs font-mono">input.tsx</code>)
-              </h2>
-              <p className="text-muted-foreground text-xs sm:text-sm">
-                Text input field with rounded-3xl borders, focus-visible rings, and accessibility states.
-              </p>
-            </div>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Input Variants & States</CardTitle>
-                <CardDescription>
-                  Standard text input, placeholder, disabled, and invalid validation states.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label className="text-xs font-medium text-muted-foreground">
-                    Standard Text Input
-                  </label>
-                  <Input
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                    placeholder="Enter text..."
-                  />
+          {/* Breadcrumbs, Standalone Sub-Sidebar & Folder Tree with Icons */}
+          <div className="lg:col-span-2 space-y-6">
+            <Card className="p-4 space-y-3.5 rounded-lg">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">App Breadcrumb & Top Bar Shell</h4>
+              <AppBreadcrumb items={[{ label: "Life OS", href: "#" }, { label: "Tasks", href: "#" }, { label: "CSE327 Architecture" }]} />
+              <div className="pt-2 border-t border-border/60">
+                <h5 className="text-xs font-semibold text-foreground mb-2">Contextual Tasks Sub-Sidebar (Smart Lists):</h5>
+                <div className="h-64 border border-border/50 rounded-lg overflow-hidden bg-card/20">
+                  <TasksSubSidebar />
                 </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs font-medium text-muted-foreground">
-                    Email Input with Placeholder
-                  </label>
-                  <Input type="email" placeholder="name@example.com" />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs font-medium text-muted-foreground">
-                    Disabled Input
-                  </label>
-                  <Input disabled value="Disabled value" />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-xs font-medium text-muted-foreground">
-                    Invalid Input (`aria-invalid="true"`)
-                  </label>
-                  <Input aria-invalid="true" defaultValue="Invalid email address" />
-                </div>
-              </CardContent>
-            </Card>
-          </section>
-
-          {/* SECTION 5: PROGRESS */}
-          <section className="space-y-6">
-            <div>
-              <h2 className="text-xl font-semibold tracking-tight flex items-center gap-2">
-                <span className="p-1.5 bg-primary/10 rounded-lg text-primary">
-                  <CheckCircle2 className="w-5 h-5" />
-                </span>
-                Progress (<code className="text-xs font-mono">progress.tsx</code>)
-              </h2>
-              <p className="text-muted-foreground text-xs sm:text-sm">
-                Base UI Progress component with track, indicator, label, and percentage value display.
-              </p>
-            </div>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Progress Bar</CardTitle>
-                <CardDescription>
-                  Interactive progress indicator showing value and percentage label.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <Progress value={progressVal}>
-                  <ProgressLabel>Completion Progress</ProgressLabel>
-                  <ProgressValue />
-                </Progress>
-
-                <div className="flex items-center gap-3">
-                  <span className="text-xs text-muted-foreground">Adjust Value:</span>
-                  <Button
-                    variant="outline"
-                    size="xs"
-                    onClick={() => setProgressVal((v) => Math.max(0, v - 15))}
-                  >
-                    -15%
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="xs"
-                    onClick={() => setProgressVal((v) => Math.min(100, v + 15))}
-                  >
-                    +15%
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    onClick={() => setProgressVal(100)}
-                  >
-                    Set 100%
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </section>
-        </div>
-      ) : (
-        /* APP WIDGETS TAB */
-        <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Application Modules & Custom Widgets</CardTitle>
-              <CardDescription>
-                Compound widgets built on top of base shadcn components.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                To view base downloaded shadcn components directly (Button, Badge, Card, Input, Progress), click the <strong>Base shadcn UI</strong> tab above.
-              </p>
-              <div className="p-4 rounded-2xl bg-muted/40 border border-border space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-sm">Example Task Card</h3>
-                  <Badge variant="outline">In Progress</Badge>
-                </div>
-                <Input defaultValue="Finish CSE327 report tomorrow at 5pm" />
-                <Progress value={75}>
-                  <ProgressLabel>Task Sub-items</ProgressLabel>
-                  <ProgressValue />
-                </Progress>
               </div>
-            </CardContent>
+            </Card>
+
+            <Card className="p-4 space-y-3.5 rounded-lg">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Folders & Lists Tree (with Custom Icons)</h4>
+              <SidebarListTree />
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* GROUP 2: 4.3 FORM & INPUT COMPONENTS                                      */}
+      {/* ========================================================================= */}
+      <section className="space-y-6">
+        <SectionHeader title="DRD 4.3: Form & Input Components" count={8} />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* TickTick Task Input Bar */}
+          <Card className="p-4 space-y-3.5 rounded-lg">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                TickTick Style Task Input Bar
+              </h4>
+              <Badge variant="outline" className="text-[10px] font-mono text-primary">NLP Auto-Date</Badge>
+            </div>
+            <NLPTaskInput onSubmit={handleAddLiveTask} />
+
+            <div className="space-y-2 pt-2 border-t border-border/50">
+              <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                Live Added Tasks ({liveTasks.length})
+              </span>
+              <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+                {liveTasks.map((t) => (
+                  <TaskItem key={t.id} title={t.title} dueDate={t.dueDate} priority={t.priority} listName={t.listName} />
+                ))}
+              </div>
+            </div>
+          </Card>
+
+          {/* TickTick Exact Date & Time Picker Dialog & Options Menu Popover */}
+          <Card className="p-4 space-y-3 rounded-lg">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              TickTick Date & Time Picker Dialog
+            </h4>
+            <div className="flex flex-wrap gap-4 items-start">
+              <TaskDatePickerDialog />
+              <div className="space-y-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+                  Priority & Options Menu
+                </span>
+                <TaskOptionsMenuPopover />
+              </div>
+            </div>
+          </Card>
+
+          {/* Tags, Duration & Recurrence */}
+          <Card className="p-4 space-y-3.5 rounded-lg">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Tags, Duration & Recurrence</h4>
+            <TagInput
+              tags={tags}
+              onAddTag={(t) => setTags([...tags, t])}
+              onRemoveTag={(t) => setTags(tags.filter((x) => x !== t))}
+            />
+            <DurationInput value={30} />
+            <RecurrencePicker value="Weekdays" />
+          </Card>
+
+          {/* Reminders, Swatches & Priority Selector */}
+          <Card className="p-4 space-y-3.5 rounded-lg">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Reminders, Swatches & Priority Flags</h4>
+            <PrioritySelector value="high" />
+            <ReminderPicker reminders={["15m before", "1h before"]} />
+            <div className="space-y-1.5 pt-1">
+              <label className="text-xs font-semibold text-foreground">List Color Swatches</label>
+              <ColorPicker />
+            </div>
+          </Card>
+
+          {/* File Attachment Dropzone */}
+          <Card className="p-5 space-y-4 md:col-span-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">File Attachment Dropzone</h4>
+            <FileUpload />
           </Card>
         </div>
-      )}
+      </section>
+
+      {/* ========================================================================= */}
+      {/* GROUP 3: 4.4 DATA DISPLAY COMPONENTS                                      */}
+      {/* ========================================================================= */}
+      <section className="space-y-6">
+        <SectionHeader title="DRD 4.4: Data Display Components" count={6} />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Priority-Bordered Task Rows</h4>
+            <TaskItem title="Finish CSE327 lab report tomorrow" priority="high" dueDate="Tomorrow, 5:00 PM" tags={["study", "cse327"]} listName="CSE327" />
+            <TaskItem title="Review client feedback for Life OS landing" priority="medium" dueDate="Today, 3:00 PM" listName="Life OS" />
+            <TaskItem title="Weekly habit sync and reflection" priority="low" dueDate="Sunday" listName="Personal" />
+            <TaskItem title="Archived test task with no priority" priority="none" completed={true} />
+          </div>
+
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Habits, Projects & Study Review Items</h4>
+            <HabitItem name="Drink 3L Water Daily" streak={14} completed={true} />
+            <ProjectCard
+              name="Life OS Web Landing"
+              icon="🚀"
+              status="Active"
+              targetDate="Sep 30"
+              tasks={[
+                { id: 1, text: "Finalize hero section glow", done: false },
+                { id: 2, text: "Wire up task feature picker", done: false },
+                { id: 3, text: "Responsive layout tests", done: false },
+              ]}
+            />
+            <ReviewItem topicName="Software Architecture Patterns" courseCode="CSE" daysOverdue={2} />
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* GROUP 4: 4.5 & 4.6 CALENDAR & KANBAN COMPONENTS                           */}
+      {/* ========================================================================= */}
+      <section className="space-y-6">
+        <SectionHeader title="DRD 4.5 & 4.6: Calendar & Kanban Components" />
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <CalendarNavBar />
+            <DayTimelineSlots />
+          </div>
+          <HeatmapGrid />
+          <div className="space-y-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Interactive Kanban Board</h4>
+            <KanbanBoard />
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* GROUP 5: 4.7 FOCUS & POMODORO TIMER                                       */}
+      {/* ========================================================================= */}
+      <section className="space-y-6">
+        <SectionHeader title="DRD 4.7: Focus & Pomodoro Module" />
+        <FocusTimer />
+      </section>
+
+      {/* ========================================================================= */}
+      {/* GROUP 6: 4.8 & 5 WEB OVERLAYS & DIALOGUES                                 */}
+      {/* ========================================================================= */}
+      <section className="space-y-6">
+        <SectionHeader title="DRD 4.8 & 5: Web Overlays, Dialogues & Triggers" />
+
+        {/* Triggers & Toast */}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button size="sm" onClick={() => setShowCmdPalette(true)} className="gap-2">
+              <Search className="w-4 h-4" /> Open Command Palette (⌘K)
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setShowModal(true)}>
+              Open Dynamic Modal
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setShowSidePanel(!showSidePanel)}>
+              Toggle Task Detail Side Panel
+            </Button>
+          </div>
+
+          <Toast title="Task 'CSE327 Report' marked completed!" variant="success" />
+        </div>
+
+        {/* Inline Dialogue Box & Confirm Dialogue Previews */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+          <div className="space-y-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Standard Form Dialogue Box</h4>
+            <DialogBox />
+          </div>
+
+          <div className="space-y-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Destructive Action Confirm Dialogue</h4>
+            <ConfirmDialog />
+          </div>
+        </div>
+
+        <CommandPalette isOpen={showCmdPalette} onClose={() => setShowCmdPalette(false)} />
+
+        <Modal isOpen={showModal} title="Quick Capture Note Modal" onClose={() => setShowModal(false)}>
+          <div className="space-y-3">
+            <TextInput label="Note Title" placeholder="Enter note title..." />
+            <TextArea label="Note Content" placeholder="Type your idea or note here..." />
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" size="sm" onClick={() => setShowModal(false)}>Cancel</Button>
+              <Button size="sm" onClick={() => setShowModal(false)}>Save Note</Button>
+            </div>
+          </div>
+        </Modal>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* GROUP 7: 7.1 TASKS MODULE COMPONENTS                                      */}
+      {/* ========================================================================= */}
+      <section className="space-y-6">
+        <SectionHeader title="DRD 7.1: Tasks Module Components" />
+        <div className="flex flex-col md:flex-row gap-6">
+          <Card className="flex-1 p-5 space-y-4">
+            <h4 className="text-xs font-bold text-foreground">Task Editor Components</h4>
+            <SubtaskList />
+            <AttachmentGallery />
+          </Card>
+
+          {showSidePanel && <TaskDetailPanel isOpen={true} onClose={() => setShowSidePanel(false)} />}
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* GROUP 8: 7.3 HABITS MODULE                                                */}
+      {/* ========================================================================= */}
+      <section className="space-y-6">
+        <SectionHeader title="DRD 7.3: Habits Module Components" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <HabitStreakDisplay streak={14} longestStreak={30} />
+            <HabitCompletionStats rate7d={85} rate30d={92} rate90d={78} />
+          </div>
+          <HabitCheckinHistoryCalendar />
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* GROUP 9: 7.5 PROJECTS MODULE                                              */}
+      {/* ========================================================================= */}
+      <section className="space-y-6">
+        <SectionHeader title="DRD 7.5: Projects Module Components" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card className="p-4 space-y-3.5 rounded-lg">
+            <ProjectStatusSelector value="Active" />
+            <ProjectDateRange startDate="Aug 15, 2026" targetDate="Sep 30, 2026" />
+            <MilestoneList />
+          </Card>
+          <Card className="p-5 space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Project Activity Log</h4>
+            <ProjectLogEntry />
+            <ProjectLogEntry
+              timestamp="Aug 26, 2026 • 04:15 PM"
+              content="Applied pitch-dark Notion theme tokens and high-contrast destructive colors."
+            />
+          </Card>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* GROUP 10: 7.6 NOTES / IDEAS MODULE                                        */}
+      {/* ========================================================================= */}
+      <section className="space-y-6">
+        <SectionHeader title="DRD 7.6: Notes / Ideas Module" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <NoteEditor />
+          <Card className="p-4 space-y-3.5 rounded-lg">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Note Conversions & Links</h4>
+            <div className="space-y-2">
+              <ConversionBadge type="task" targetTitle="Prepare CSE327 lab report" />
+              <div />
+              <ConversionBadge type="project" targetTitle="Life OS Web Landing" />
+            </div>
+            <div className="pt-2">
+              <LinkedProjectChip projectName="Life OS Web Landing" />
+            </div>
+          </Card>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* GROUP 11: 7.7 STUDY MANAGEMENT MODULE                                     */}
+      {/* ========================================================================= */}
+      <section className="space-y-6">
+        <SectionHeader title="DRD 7.7: Study Management Module" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <CourseCard title="Software Engineering" fullTitle="Software Engineering & Architecture" credits={3} />
+          <div className="space-y-4">
+            <SpacedRepetitionSchedule />
+            <Card className="p-4 space-y-2">
+              <StudyProgressBar label="Mid Exam Preparation" studied={7} total={10} />
+              <StudyProgressBar label="Class Tests (CTs)" studied={15} total={20} />
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* GROUP 12: 7.8 CONTENT MANAGEMENT MODULE                                   */}
+      {/* ========================================================================= */}
+      <section className="space-y-6">
+        <SectionHeader title="DRD 7.8: Content Management Module" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <SocialAccountCard platform="X / Twitter" handle="@ShetuDev" />
+          <Card className="p-4 space-y-3">
+            <h4 className="text-xs font-bold text-foreground">Content Lifecycle Stepper</h4>
+            <ContentStatusStepper status="Scheduled" />
+          </Card>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* GROUP 13: BASE SHADCN UI PRIMITIVES                                       */}
+      {/* ========================================================================= */}
+      <section className="space-y-6">
+        <SectionHeader title="Official Downloaded shadcn/ui Primitives (preset: b3lnoKxEG)" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Card className="p-5 space-y-3">
+            <h4 className="text-xs font-bold text-foreground">Button Variants</h4>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="default" size="sm">Default</Button>
+              <Button variant="secondary" size="sm">Secondary</Button>
+              <Button variant="destructive" size="sm">Destructive</Button>
+              <Button variant="outline" size="sm">Outline</Button>
+              <Button variant="ghost" size="sm">Ghost</Button>
+            </div>
+          </Card>
+
+          <Card className="p-5 space-y-3">
+            <h4 className="text-xs font-bold text-foreground">Badge Variants</h4>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="default">Default</Badge>
+              <Badge variant="secondary">Secondary</Badge>
+              <Badge variant="destructive">Destructive</Badge>
+              <Badge variant="outline">Outline</Badge>
+            </div>
+          </Card>
+
+          <Card className="p-5 space-y-3">
+            <h4 className="text-xs font-bold text-foreground">Input & Progress</h4>
+            <Input placeholder="Input Primitive..." className="h-9" />
+            <Progress value={65}>
+              <ProgressLabel>Task Progress</ProgressLabel>
+              <ProgressValue />
+            </Progress>
+          </Card>
+        </div>
+      </section>
     </div>
   );
 }

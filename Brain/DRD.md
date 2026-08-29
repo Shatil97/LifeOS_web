@@ -329,10 +329,10 @@
 | `RichTextEditor` | Block-style editor (for Note body and Project log entries). |
 | `DatePicker` | Calendar-based date selector. |
 | `TimePicker` | Time wheel / input for setting due times. |
-| `DateTimePicker` | Combined date + time picker. |
+| `DateTimePicker` / `TaskDatePickerDialog` | TickTick-style exact date & time picker dialog with Date/Duration segmented tabs, quick preset icons (Today ☀️, Tomorrow 🌅, +7 📅, Evening 🌙), `< ○ >` month navigation, single-letter 7-day grid, and Time/Reminder/Repeat sub-menu rows with Clear & OK actions. |
 | `RecurrencePicker` | Rule builder: daily / weekly / monthly / custom interval / after-completion. |
 | `ReminderPicker` | Add multiple reminders per task (relative: N minutes/hours/days before). |
-| `PrioritySelector` | 4-option toggle: None / Low / Medium / High with color coding. |
+| `PrioritySelector` | 4-option toggle with Flag icons: High (rose), Medium (amber), Low (blue), None (neutral). |
 | `TagInput` | Multi-tag input with autocomplete from existing tags. |
 | `DurationInput` | Numeric input with unit selector (minutes/hours) for task duration estimate. |
 | `SelectDropdown` | Standard select component with search support. |
@@ -341,7 +341,7 @@
 | `ColorPicker` | Swatch grid for picking a color (used in habits, lists). |
 | `IconPicker` | Emoji/icon selector grid (for habits, lists). |
 | `SearchInput` | Search field with clear button and debounced input. |
-| `NLPTaskInput` | Quick-add text field with natural language date/time parsing preview. |
+| `NLPTaskInput` | TickTick-style integrated task input bar with inline text field (`+ Add task`), quick date pill trigger connecting to `TaskDatePickerDialog`, and 3-dot options menu trigger for priority flags, reminders, and tags. |
 | `FileUpload` | Drag-and-drop (web) / file picker (mobile) for task attachments. |
 
 ---
@@ -350,7 +350,7 @@
 
 | Component | Description |
 |---|---|
-| `TaskItem` | Single task row: checkbox, title, priority color, due date chip, tags, list label. |
+| `TaskItem` | Single task row: interactive square checkbox with priority-colored border, title with completion strike-through, list badge, tag chips, calendar due date chip, and options trigger. |
 | `TaskItemCompact` | Condensed task row for calendar and summary views. |
 | `HabitItem` | Habit row with check-in toggle, streak badge, frequency label. |
 | `ProjectCard` | Project summary card: name, status badge, target date, task count. |
@@ -361,7 +361,7 @@
 | `ReviewItem` | Due-for-review row: topic name, course, days overdue, Mark Done button. |
 | `FocusSessionItem` | Focus session log row: task name, duration, date. |
 | `TagBadge` | Small pill showing a tag name with optional color. |
-| `PriorityBadge` | Colored dot/pill indicating priority level. |
+| `PriorityBadge` | Colored flag icon indicating priority level (High: rose, Medium: amber, Low: blue, None: muted). |
 | `StatusBadge` | Generic status indicator (Idea / Active / Shipped / Posted, etc.). |
 | `StreakBadge` | Flame icon + current streak count (for habits). |
 | `ProgressBar` | Horizontal fill bar with percentage label (for study progress). |
@@ -379,6 +379,7 @@
 | `CalendarGrid` | Full month/week/day grid that renders unified events. |
 | `CalendarDayCell` | Single day cell: date number + event dots/chips. |
 | `CalendarEventChip` | Small colored chip for an event on the calendar grid. |
+| `ScheduleTimelineCard` | Time-blocked schedule card supporting tasks (interactive checkbox + strike-through) and events (category icon), default neutral card background with optional ultra-low opacity color tints (`emerald`, `purple`, `sky`, `amber`, `rose`, `indigo`), title, time range, subtitle, location with map pin, subtask bullet list, category pill badge, and file attachment chip. |
 | `HeatmapGrid` | GitHub-style contribution heatmap grid (year view). |
 | `HabitCheckinCalendar` | Per-habit check-in history shown as a monthly calendar. |
 | `TimelineBar` | Horizontal gantt-style bar for the Timeline task view. |
@@ -493,7 +494,8 @@
 | `CalendarEventDetail` | Popover/panel showing event details on click (opens the relevant detail panel). |
 | `CalendarNavBar` | Previous / Next arrows + "Today" button + date range label for the calendar header. |
 | `YearCalendarGrid` | 12 mini monthly calendars in a 3x4 or 4x3 grid. |
-| `DayTimelineSlots` | Hourly time slots for the day view with event blocks. |
+| `DayTimelineSlots` | Vertical daily schedule timeline with left-hand hour markers (`07:00`, `08:00`, ...), guideline tracks, and schedule cards (`ScheduleTimelineCard`). |
+| `ScheduleTimelineCard` | Time-blocked schedule card supporting tasks (with checkbox) vs events (with icon), default neutral card background with optional ultra-low opacity color themes, location, subtasks, tags, and attachment chips. |
 
 ---
 
