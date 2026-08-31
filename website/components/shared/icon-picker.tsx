@@ -308,6 +308,8 @@ export function RenderIcon({
   return <span className={cn("text-sm leading-none shrink-0", className)}>{icon}</span>;
 }
 
+export const IconPicker = IconPickerPopover;
+
 export function IconPickerPopover({
   selectedIcon = "lucide:briefcase",
   selectedColor,

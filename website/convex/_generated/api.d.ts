@@ -11,7 +11,9 @@
 import type * as calendar from "../calendar.js";
 import type * as categories from "../categories.js";
 import type * as crons from "../crons.js";
+import type * as focus from "../focus.js";
 import type * as folders from "../folders.js";
+import type * as habits from "../habits.js";
 import type * as lib_currentUser from "../lib/currentUser.js";
 import type * as lists from "../lists.js";
 import type * as reminders from "../reminders.js";
@@ -29,7 +31,9 @@ declare const fullApi: ApiFromModules<{
   calendar: typeof calendar;
   categories: typeof categories;
   crons: typeof crons;
+  focus: typeof focus;
   folders: typeof folders;
+  habits: typeof habits;
   "lib/currentUser": typeof lib_currentUser;
   lists: typeof lists;
   reminders: typeof reminders;

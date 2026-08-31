@@ -28,8 +28,7 @@ export default function Home() {
           <Link href="/tasks">
             <Button size="lg" className="gap-2 font-bold shadow-md shadow-primary/20">
               <Sparkles className="w-4 h-4" />
-              Open Tasks Workspace
-              <ArrowRight className="w-4 h-4" />
+              Tasks
             </Button>
           </Link>
           <Link href="/calendar">
@@ -37,10 +36,14 @@ export default function Home() {
               Calendar
             </Button>
           </Link>
-          <Link href="/components">
-            <Button variant="ghost" size="lg" className="gap-2 text-muted-foreground font-semibold">
-              <Layers className="w-4 h-4" />
-              Components
+          <Link href="/habits">
+            <Button variant="outline" size="lg" className="gap-2 font-semibold border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10">
+              Habits
+            </Button>
+          </Link>
+          <Link href="/focus">
+            <Button variant="outline" size="lg" className="gap-2 font-semibold border-amber-500/30 text-amber-400 hover:bg-amber-500/10">
+              Focus
             </Button>
           </Link>
         </div>
