@@ -9,6 +9,7 @@
  */
 
 import type * as calendar from "../calendar.js";
+import type * as categories from "../categories.js";
 import type * as crons from "../crons.js";
 import type * as folders from "../folders.js";
 import type * as lib_currentUser from "../lib/currentUser.js";
@@ -26,6 +27,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   calendar: typeof calendar;
+  categories: typeof categories;
   crons: typeof crons;
   folders: typeof folders;
   "lib/currentUser": typeof lib_currentUser;

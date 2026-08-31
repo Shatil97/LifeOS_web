@@ -7,6 +7,7 @@ export default defineSchema({
     name: v.string(),
     email: v.optional(v.string()),
     isDummy: v.optional(v.boolean()), // true for the dev-mode seeded user
+    categoriesInitialized: v.optional(v.boolean()),
   }).index("by_email", ["email"]),
 
   // ---------- LISTS / FOLDERS ----------
@@ -239,4 +240,34 @@ export default defineSchema({
   })
     .index("by_user", ["userId"])
     .index("by_account", ["accountId"]),
+
+  // ---------- CALENDAR EVENTS ----------
+  calendarEvents: defineTable({
+    userId: v.id("users"),
+    title: v.string(),
+    description: v.optional(v.string()),
+    location: v.optional(v.string()),
+    startDate: v.number(), // epoch ms
+    endDate: v.optional(v.number()), // epoch ms
+    startTime: v.optional(v.string()), // "HH:mm"
+    endTime: v.optional(v.string()), // "HH:mm"
+    allDay: v.boolean(),
+    colorTheme: v.optional(v.string()),
+    tag: v.optional(v.string()),
+    attachment: v.optional(v.string()),
+    bulletPoints: v.optional(v.array(v.string())),
+    icon: v.optional(v.string()),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_date", ["userId", "startDate"]),
+
+  // ---------- CALENDAR CATEGORIES ----------
+  calendarCategories: defineTable({
+    userId: v.id("users"),
+    name: v.string(),
+    color: v.string(),
+    icon: v.optional(v.string()),
+    isDefault: v.optional(v.boolean()),
+  })
+    .index("by_user", ["userId"]),
 });

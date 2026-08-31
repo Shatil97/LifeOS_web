@@ -1,4 +1,4 @@
-import { query } from "./_generated/server";
+import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { getCurrentUserId } from "./lib/currentUser";
 
@@ -118,13 +118,106 @@ export const getUnifiedRange = query({
       )
       .collect();
 
+    // 6. Direct Calendar Events in range
+    const allEvents = await ctx.db
+      .query("calendarEvents")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .collect();
+
+    const calendarEvents = allEvents.filter(
+      (e) => e.startDate >= args.startDate && e.startDate <= args.endDate
+    );
+
     return {
       tasks,
+      events: calendarEvents,
       habitCheckins,
       exams,
       milestones,
       contentItems,
     };
+  },
+});
+
+const colorThemeValidator = v.string();
+
+export const createEvent = mutation({
+  args: {
+    title: v.string(),
+    description: v.optional(v.string()),
+    location: v.optional(v.string()),
+    startDate: v.number(),
+    endDate: v.optional(v.number()),
+    startTime: v.optional(v.string()),
+    endTime: v.optional(v.string()),
+    allDay: v.boolean(),
+    colorTheme: v.optional(colorThemeValidator),
+    tag: v.optional(v.string()),
+    attachment: v.optional(v.string()),
+    bulletPoints: v.optional(v.array(v.string())),
+    icon: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    return await ctx.db.insert("calendarEvents", {
+      userId,
+      title: args.title,
+      description: args.description,
+      location: args.location,
+      startDate: args.startDate,
+      endDate: args.endDate,
+      startTime: args.startTime,
+      endTime: args.endTime,
+      allDay: args.allDay,
+      colorTheme: args.colorTheme ?? "neutral",
+      tag: args.tag,
+      attachment: args.attachment,
+      bulletPoints: args.bulletPoints,
+      icon: args.icon,
+    });
+  },
+});
+
+export const updateEvent = mutation({
+  args: {
+    eventId: v.id("calendarEvents"),
+    patch: v.object({
+      title: v.optional(v.string()),
+      description: v.optional(v.string()),
+      location: v.optional(v.string()),
+      startDate: v.optional(v.number()),
+      endDate: v.optional(v.number()),
+      startTime: v.optional(v.string()),
+      endTime: v.optional(v.string()),
+      allDay: v.optional(v.boolean()),
+      colorTheme: v.optional(colorThemeValidator),
+      tag: v.optional(v.string()),
+      attachment: v.optional(v.string()),
+      bulletPoints: v.optional(v.array(v.string())),
+      icon: v.optional(v.string()),
+    }),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    const event = await ctx.db.get(args.eventId);
+    if (!event || event.userId !== userId) {
+      throw new Error("Event not found or unauthorized");
+    }
+    await ctx.db.patch(args.eventId, args.patch);
+  },
+});
+
+export const deleteEvent = mutation({
+  args: {
+    eventId: v.id("calendarEvents"),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    const event = await ctx.db.get(args.eventId);
+    if (!event || event.userId !== userId) {
+      throw new Error("Event not found or unauthorized");
+    }
+    await ctx.db.delete(args.eventId);
   },
 });
 
