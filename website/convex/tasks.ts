@@ -208,6 +208,20 @@ export const listByList = query({
   },
 });
 
+export const listByProject = query({
+  args: {
+    projectId: v.id("projects"),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    return await ctx.db
+      .query("tasks")
+      .withIndex("by_project", (q) => q.eq("projectId", args.projectId))
+      .filter((q) => q.eq(q.field("userId"), userId))
+      .collect();
+  },
+});
+
 export const listByTag = query({
   args: {
     tagId: v.id("tags"),
