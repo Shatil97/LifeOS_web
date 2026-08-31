@@ -46,6 +46,8 @@ export const getUnifiedRange = query({
           habitCheckins.push({
             ...c,
             habitName: habit.name,
+            habitColor: habit.color,
+            habitIcon: habit.icon,
           });
         }
       }
@@ -128,10 +130,21 @@ export const getUnifiedRange = query({
       (e) => e.startDate >= args.startDate && e.startDate <= args.endDate
     );
 
+    // 7. Focus Sessions in range
+    const allFocus = await ctx.db
+      .query("focusSessions")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .collect();
+
+    const focusSessions = allFocus.filter(
+      (f) => f.startedAt >= args.startDate && f.startedAt <= args.endDate
+    );
+
     return {
       tasks,
       events: calendarEvents,
       habitCheckins,
+      focusSessions,
       exams,
       milestones,
       contentItems,

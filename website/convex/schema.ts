@@ -102,13 +102,27 @@ export default defineSchema({
   habits: defineTable({
     userId: v.id("users"),
     name: v.string(),
+    description: v.optional(v.string()),
     frequencyType: v.union(
       v.literal("daily"),
       v.literal("weekly_days"),
       v.literal("times_per_week")
     ),
-    weekdays: v.optional(v.array(v.number())), // 0-6
+    weekdays: v.optional(v.array(v.number())), // 0-6 (0=Sun, 1=Mon, ..., 6=Sat)
     timesPerWeek: v.optional(v.number()),
+    color: v.optional(v.string()),
+    icon: v.optional(v.string()),
+    timeOfDay: v.optional(
+      v.union(
+        v.literal("anytime"),
+        v.literal("morning"),
+        v.literal("afternoon"),
+        v.literal("evening")
+      )
+    ),
+    targetCount: v.optional(v.number()),
+    targetUnit: v.optional(v.string()),
+    order: v.optional(v.number()),
     archived: v.boolean(),
   }).index("by_user", ["userId"]),
 
@@ -116,6 +130,8 @@ export default defineSchema({
     habitId: v.id("habits"),
     date: v.string(), // "YYYY-MM-DD"
     done: v.boolean(),
+    value: v.optional(v.number()),
+    note: v.optional(v.string()),
   })
     .index("by_habit", ["habitId"])
     .index("by_habit_date", ["habitId", "date"]),
@@ -127,7 +143,23 @@ export default defineSchema({
     startedAt: v.number(),
     endedAt: v.optional(v.number()),
     durationSec: v.optional(v.number()),
-    type: v.union(v.literal("work"), v.literal("break")),
+    targetDurationSec: v.optional(v.number()),
+    type: v.union(
+      v.literal("work"),
+      v.literal("break"),
+      v.literal("short_break"),
+      v.literal("long_break")
+    ),
+    status: v.optional(
+      v.union(
+        v.literal("completed"),
+        v.literal("abandoned"),
+        v.literal("running"),
+        v.literal("paused")
+      )
+    ),
+    notes: v.optional(v.string()),
+    ambientSound: v.optional(v.string()),
   })
     .index("by_user", ["userId"])
     .index("by_task", ["taskId"]),
