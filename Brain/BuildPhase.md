@@ -41,11 +41,14 @@
 
 **Exit criteria:** marking a topic studied reliably produces correct, independently-firing review reminders; course progress % is accurate.
 
-## Phase 5 — Content Management
-- `convex/content.ts` (social accounts, content items, status pipeline).
-- Scheduled items surfaced on unified calendar.
+## Phase 5 — Content Management (Completed)
+- [x] `convex/content.ts` (social accounts, content items, status pipeline).
+- [x] Multi-platform channel management (X/Twitter, LinkedIn, YouTube, Instagram, GitHub, Threads, TikTok, Substack).
+- [x] Deep Caption/Script editor with live character limits, hashtag suggestions, and 1-click copy.
+- [x] 4-Stage Publishing Kanban Pipeline (Idea → Drafting → Scheduled → Posted) with interactive stage transition and list view.
+- [x] Scheduled items surfaced on unified calendar.
 
-**Exit criteria:** content plan visible alongside tasks/exams on one calendar.
+**Exit criteria:** content plan visible alongside tasks/exams on one calendar. (Passed)
 
 ## Phase 6 — Production Auth Cutover
 - Wire Convex Auth (native) provider, `/sign-in` route, session handling.
