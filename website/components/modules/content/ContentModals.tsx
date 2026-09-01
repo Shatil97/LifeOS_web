@@ -88,7 +88,7 @@ export function ContentStatusStepper({
   const currentIdx = steps.indexOf(status);
 
   return (
-    <div className="flex items-center gap-1 p-1 rounded-xl bg-[#141414] border border-[#242424]">
+    <div className="flex items-center gap-1 p-1 rounded-xl bg-card border border-border">
       {steps.map((step, idx) => {
         const details = CONTENT_STATUS_DETAILS[step];
         const Icon = details.icon;
@@ -101,7 +101,7 @@ export function ContentStatusStepper({
               <div
                 className={cn(
                   "h-0.5 flex-1 transition-colors",
-                  isPassed ? "bg-primary/50" : "bg-[#252525]"
+                  isPassed ? "bg-primary/50" : "bg-secondary"
                 )}
               />
             )}
@@ -114,7 +114,7 @@ export function ContentStatusStepper({
                   ? `${details.bgColor} ${details.textColor} ${details.borderColor} shadow-xs font-bold ring-1 ring-primary/30`
                   : isPassed
                   ? "bg-primary/10 text-primary border-primary/20 hover:bg-primary/20"
-                  : "bg-[#181818] text-neutral-500 border-[#2A2A2A] hover:text-neutral-300 hover:border-neutral-700"
+                  : "bg-card text-muted-foreground border-border hover:text-neutral-300 hover:border-neutral-700"
               )}
             >
               <Icon className="w-3 h-3" />
@@ -164,8 +164,8 @@ export function ContentCaptionEditor({
   };
 
   return (
-    <div className="space-y-2 rounded-xl border border-[#2B2B2B] bg-[#171717] p-3.5">
-      <div className="flex items-center justify-between gap-2 border-b border-[#252525] pb-2">
+    <div className="space-y-2 rounded-xl border border-border bg-card p-3.5">
+      <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
         <div className="flex items-center gap-2">
           <PlatformIcon platform={platform} className="w-3.5 h-3.5 text-primary" />
           <span className="text-xs font-semibold text-neutral-200">
@@ -180,7 +180,7 @@ export function ContentCaptionEditor({
             variant="ghost"
             onClick={handleCopy}
             disabled={!value}
-            className="text-[11px] h-6 px-2 text-neutral-400 hover:text-white hover:bg-neutral-800 gap-1 rounded-md"
+            className="text-[11px] h-6 px-2 text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] gap-1 rounded-md"
           >
             {copied ? (
               <>
@@ -202,11 +202,11 @@ export function ContentCaptionEditor({
         onChange={(e) => onChange?.(e.target.value)}
         placeholder={placeholder}
         rows={5}
-        className="w-full bg-transparent text-xs text-neutral-100 placeholder:text-neutral-500 resize-y focus:outline-hidden custom-scrollbar leading-relaxed font-sans"
+        className="w-full bg-transparent text-xs text-neutral-100 placeholder:text-muted-foreground resize-y focus:outline-hidden custom-scrollbar leading-relaxed font-sans"
       />
 
       <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-[#232323]">
-        <span className="text-[10px] font-mono text-neutral-500 flex items-center gap-0.5 mr-1">
+        <span className="text-[10px] font-mono text-muted-foreground flex items-center gap-0.5 mr-1">
           <Hash className="w-3 h-3" /> Add:
         </span>
         {[
@@ -221,7 +221,7 @@ export function ContentCaptionEditor({
             key={t}
             type="button"
             onClick={() => handleInsertTag(t)}
-            className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#202020] text-neutral-400 hover:text-primary hover:bg-[#282828] border border-[#2D2D2D] transition-colors"
+            className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#202020] text-neutral-400 hover:text-primary hover:bg-[var(--card-elevated)] border border-border transition-colors"
           >
             {t}
           </button>
@@ -234,7 +234,7 @@ export function ContentCaptionEditor({
         </span>
 
         <div className="flex items-center gap-2">
-          <div className="w-16 h-1.5 bg-[#252525] rounded-full overflow-hidden">
+          <div className="w-16 h-1.5 bg-secondary rounded-full overflow-hidden">
             <div
               className={cn(
                 "h-full rounded-full transition-all",
@@ -318,7 +318,7 @@ export function AccountModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in">
-      <div className="bg-[#181818] border border-[#2D2D2D] rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Share2 className="w-5 h-5 text-primary" />
@@ -328,7 +328,7 @@ export function AccountModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800"
+            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -371,7 +371,7 @@ export function AccountModal({
               Handle / Username <span className="text-primary">*</span>
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-2.5 text-xs text-neutral-500 font-mono">
+              <span className="absolute left-3 top-2.5 text-xs text-muted-foreground font-mono">
                 @
               </span>
               <Input
@@ -396,7 +396,7 @@ export function AccountModal({
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#262626]">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
             <Button
               type="button"
               variant="ghost"
@@ -527,7 +527,7 @@ export function ContentModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 animate-in fade-in">
-      <div className="bg-[#181818] border border-[#2D2D2D] rounded-2xl w-full max-w-2xl p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-2xl p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-primary" />
@@ -537,7 +537,7 @@ export function ContentModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800"
+            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -606,7 +606,7 @@ export function ContentModal({
             />
           </div>
 
-          <div className="p-3.5 rounded-xl border border-[#2B2B2B] bg-[#161616] space-y-3">
+          <div className="p-3.5 rounded-xl border border-border bg-card space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-emerald-400" />
@@ -622,14 +622,14 @@ export function ContentModal({
                     setIsScheduledEnabled(e.target.checked);
                     if (e.target.checked) setStatus("scheduled");
                   }}
-                  className="rounded border-[#3E3E3E] bg-[#222222] text-primary focus:ring-primary accent-primary"
+                  className="rounded border-[#3E3E3E] bg-popover text-primary focus:ring-primary accent-primary"
                 />
                 Schedule Date & Time
               </label>
             </div>
 
             {isScheduledEnabled && (
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#242424]">
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border">
                 <div className="space-y-1">
                   <label className="text-[11px] font-mono text-neutral-400">
                     Date
@@ -656,7 +656,7 @@ export function ContentModal({
             )}
           </div>
 
-          <div className="flex items-center justify-between pt-3 border-t border-[#262626]">
+          <div className="flex items-center justify-between pt-3 border-t border-border">
             {initialData && onDelete ? (
               <Button
                 type="button"

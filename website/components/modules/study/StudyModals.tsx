@@ -85,14 +85,14 @@ export function TrimesterModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in">
-      <div className="bg-[#181818] border border-[#2D2D2D] rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-white">
             {initialData ? "Edit Trimester / Term" : "Create New Trimester"}
           </h3>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800"
+            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -142,7 +142,7 @@ export function TrimesterModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="border-[#333333] hover:bg-neutral-800"
+              className="border-[var(--border-hover)] hover:bg-[var(--card-elevated)]"
             >
               Cancel
             </Button>
@@ -225,14 +225,14 @@ export function CourseModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in">
-      <div className="bg-[#181818] border border-[#2D2D2D] rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-white">
             {initialData ? "Edit Course" : "Enroll New Course"}
           </h3>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800"
+            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -305,7 +305,7 @@ export function CourseModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="border-[#333333] hover:bg-neutral-800"
+              className="border-[var(--border-hover)] hover:bg-[var(--card-elevated)]"
             >
               Cancel
             </Button>
@@ -388,14 +388,14 @@ export function ExamModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in">
-      <div className="bg-[#181818] border border-[#2D2D2D] rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-white">
             {initialData ? "Edit Exam / CT" : "Add Exam / Class Test"}
           </h3>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800"
+            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -464,7 +464,7 @@ export function ExamModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="border-[#333333] hover:bg-neutral-800"
+              className="border-[var(--border-hover)] hover:bg-[var(--card-elevated)]"
             >
               Cancel
             </Button>
@@ -550,14 +550,14 @@ export function TopicModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in">
-      <div className="bg-[#181818] border border-[#2D2D2D] rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-white">
             {initialData ? "Edit Syllabus Topic" : "Add Syllabus Topic"}
           </h3>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800"
+            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -621,8 +621,8 @@ export function TopicModal({
                       className={cn(
                         "flex items-center justify-between p-2 rounded-lg border text-xs cursor-pointer transition-colors",
                         isChecked
-                          ? "bg-[#252525] border-primary/40 text-white"
-                          : "bg-[#1E1E1E] border-[#2A2A2A] text-neutral-400 hover:text-white"
+                          ? "bg-secondary border-primary/40 text-white"
+                          : "bg-[var(--card-elevated)] border-border text-neutral-400 hover:text-white"
                       )}
                     >
                       <div className="flex items-center gap-2">
@@ -653,7 +653,7 @@ export function TopicModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="border-[#333333] hover:bg-neutral-800"
+              className="border-[var(--border-hover)] hover:bg-[var(--card-elevated)]"
             >
               Cancel
             </Button>
@@ -743,7 +743,7 @@ export function ExamTopicAssignmentModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 animate-in fade-in">
-      <div className="bg-[#181818] border border-[#2D2D2D] rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-white">
@@ -755,7 +755,7 @@ export function ExamTopicAssignmentModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800"
+            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -797,7 +797,7 @@ export function ExamTopicAssignmentModal({
         </div>
 
         {/* Topics Checkbox List */}
-        <div className="space-y-1.5 max-h-72 overflow-y-auto custom-scrollbar pr-1 border border-[#282828] rounded-xl p-2 bg-[#141414]">
+        <div className="space-y-1.5 max-h-72 overflow-y-auto custom-scrollbar pr-1 border border-border rounded-xl p-2 bg-card">
           {filteredTopics.length === 0 ? (
             <p className="text-xs text-neutral-400 text-center py-6">
               No syllabus topics match your query.
@@ -812,8 +812,8 @@ export function ExamTopicAssignmentModal({
                   className={cn(
                     "flex items-center justify-between p-2 rounded-lg border text-xs cursor-pointer transition-colors",
                     isChecked
-                      ? "bg-[#222222] border-primary/40 text-white"
-                      : "bg-[#181818] border-[#282828] text-neutral-400 hover:text-white"
+                      ? "bg-popover border-primary/40 text-white"
+                      : "bg-card border-border text-neutral-400 hover:text-white"
                   )}
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -841,7 +841,7 @@ export function ExamTopicAssignmentModal({
             type="button"
             variant="outline"
             onClick={onClose}
-            className="border-[#333333] hover:bg-neutral-800"
+            className="border-[var(--border-hover)] hover:bg-[var(--card-elevated)]"
           >
             Cancel
           </Button>

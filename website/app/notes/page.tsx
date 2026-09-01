@@ -60,10 +60,10 @@ export default function NotesPage() {
   ];
 
   return (
-    <div className="flex h-screen w-full bg-[#101010] text-foreground overflow-hidden">
+    <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
       <Sidebar activeRoute="/notes" />
 
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#101010]">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-background">
         <TopBar title="Notes" />
 
         <main className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6 max-w-5xl mx-auto w-full">
@@ -73,7 +73,7 @@ export default function NotesPage() {
           />
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-2">
-            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#141414] border border-[#262626] overflow-x-auto max-w-full">
+            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-card border border-border overflow-x-auto max-w-full">
               {filterTabs.map((tab) => {
                 const isActive = activeFilter === tab.id;
                 return (
@@ -84,7 +84,7 @@ export default function NotesPage() {
                       "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer",
                       isActive
                         ? "bg-primary text-primary-foreground shadow-xs"
-                        : "text-neutral-400 hover:text-neutral-200 hover:bg-[#1E1E1E]"
+                        : "text-neutral-400 hover:text-neutral-200 hover:bg-[var(--card-elevated)]"
                     )}
                   >
                     {tab.label}
@@ -95,12 +95,12 @@ export default function NotesPage() {
 
             <div className="flex items-center gap-2.5 w-full sm:w-auto">
               <div className="relative flex-1 sm:w-60">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search notes or tags..."
-                  className="pl-8 h-8 text-xs bg-[#141414] border-[#262626] text-neutral-200 rounded-lg placeholder:text-neutral-500"
+                  className="pl-8 h-8 text-xs bg-card border-border text-neutral-200 rounded-lg placeholder:text-muted-foreground"
                 />
               </div>
 
@@ -117,7 +117,7 @@ export default function NotesPage() {
 
           {allTags.length > 0 && (
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar text-xs">
-              <span className="text-neutral-500 flex items-center gap-1 shrink-0 font-medium mr-1">
+              <span className="text-muted-foreground flex items-center gap-1 shrink-0 font-medium mr-1">
                 <TagIcon className="w-3.5 h-3.5" /> Tags:
               </span>
               <button
@@ -127,7 +127,7 @@ export default function NotesPage() {
                   "px-2.5 py-1 rounded-lg font-medium transition-all shrink-0 cursor-pointer",
                   !selectedTagId
                     ? "bg-neutral-800 text-white border border-neutral-700"
-                    : "bg-[#151515] text-neutral-400 hover:text-neutral-200 border border-[#242424]"
+                    : "bg-[#151515] text-neutral-400 hover:text-neutral-200 border border-border"
                 )}
               >
                 All
@@ -143,7 +143,7 @@ export default function NotesPage() {
                       "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-medium transition-all shrink-0 cursor-pointer border",
                       isSelected
                         ? "border-primary bg-primary/10 text-primary"
-                        : "border-[#242424] bg-[#151515] text-neutral-400 hover:text-neutral-200 hover:border-[#333333]"
+                        : "border-border bg-[#151515] text-neutral-400 hover:text-neutral-200 hover:border-[var(--border-hover)]"
                     )}
                   >
                     <span
@@ -160,8 +160,8 @@ export default function NotesPage() {
 
           <div className="space-y-3 pt-2">
             {allNotes.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#262626] bg-[#141414]/40 p-12 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-neutral-800/60 border border-[#2D2D2D] flex items-center justify-center mx-auto text-neutral-400">
+              <div className="rounded-2xl border border-dashed border-border bg-card/40 p-12 text-center space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-neutral-800/60 border border-border flex items-center justify-center mx-auto text-neutral-400">
                   <BookOpen className="w-6 h-6 text-primary" />
                 </div>
                 <div className="space-y-1">
@@ -172,7 +172,7 @@ export default function NotesPage() {
                       ? "No notes in this category"
                       : "Zero-Friction Scratchpad is empty"}
                   </h3>
-                  <p className="text-xs text-neutral-500 max-w-sm mx-auto">
+                  <p className="text-xs text-muted-foreground max-w-sm mx-auto">
                     Press <kbd className="px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300 font-mono text-[10px]">N</kbd> anywhere or write above to capture instant thoughts and convert them into actionable tasks or projects.
                   </p>
                 </div>

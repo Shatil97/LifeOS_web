@@ -26,7 +26,7 @@ export function ContentStatsHeader({
         <div className="text-xl font-bold font-mono text-amber-400">
           {stats.ideas}
         </div>
-        <p className="text-[10px] text-neutral-500">Raw concepts in backlog</p>
+        <p className="text-[10px] text-muted-foreground">Raw concepts in backlog</p>
       </div>
 
       {/* 2. Drafting */}
@@ -38,7 +38,7 @@ export function ContentStatsHeader({
         <div className="text-xl font-bold font-mono text-sky-400">
           {stats.drafting}
         </div>
-        <p className="text-[10px] text-neutral-500">Writing & editing</p>
+        <p className="text-[10px] text-muted-foreground">Writing & editing</p>
       </div>
 
       {/* 3. Scheduled */}
@@ -50,7 +50,7 @@ export function ContentStatsHeader({
         <div className="text-xl font-bold font-mono text-emerald-400">
           {stats.scheduled}
         </div>
-        <p className="text-[10px] text-neutral-500">
+        <p className="text-[10px] text-muted-foreground">
           {stats.scheduledThisWeek} due this week
         </p>
       </div>
@@ -64,11 +64,11 @@ export function ContentStatsHeader({
         <div className="text-xl font-bold font-mono text-purple-400">
           {stats.posted}
         </div>
-        <p className="text-[10px] text-neutral-500">Live posts across feeds</p>
+        <p className="text-[10px] text-muted-foreground">Live posts across feeds</p>
       </div>
 
       {/* 5. Connected Channels */}
-      <div className="col-span-2 sm:col-span-1 p-3.5 rounded-xl border border-[#2B2B2B] bg-[#161616] space-y-1">
+      <div className="col-span-2 sm:col-span-1 p-3.5 rounded-xl border border-border bg-card space-y-1">
         <div className="flex items-center justify-between text-neutral-400">
           <span className="text-xs font-semibold">Channels</span>
           <Share2 className="w-4 h-4 text-primary" />
@@ -76,7 +76,7 @@ export function ContentStatsHeader({
         <div className="text-xl font-bold font-mono text-white">
           {stats.totalAccounts}
         </div>
-        <p className="text-[10px] text-neutral-500">Connected profiles</p>
+        <p className="text-[10px] text-muted-foreground">Connected profiles</p>
       </div>
     </div>
   );

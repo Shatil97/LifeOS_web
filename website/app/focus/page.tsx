@@ -11,7 +11,7 @@ import {
   SessionCompleteModal,
   FocusStatsDashboard,
 } from "@/components/shared/focus-timer";
-import { useFocus } from "@/hooks/useFocus";
+import { useFocusContext } from "@/contexts/FocusContext";
 import { Button } from "@/components/ui/button";
 import {
   Play,
@@ -27,17 +27,14 @@ import {
 import { cn } from "@/lib/utils";
 
 export default function FocusPage() {
+  const [activeTab, setActiveTab] = React.useState<"timer" | "stats">("timer");
+
   const {
-    activeTab,
-    setActiveTab,
     sessionType,
-    selectedTaskId,
-    setSelectedTaskId,
-    totalSeconds,
     secondsLeft,
+    totalSeconds,
     isRunning,
     activeSound,
-    setActiveSound,
     isZenMode,
     setIsZenMode,
     isCompleteModalOpen,
@@ -46,23 +43,32 @@ export default function FocusPage() {
     allTasks,
     focusStats,
     recentSessions,
+    activeTask,
+    setActiveTask,
     handleModeChange,
     handleStartTimer,
     handlePauseTimer,
     handleResetTimer,
-    handleSkipTimer,
-    handleEndEarly,
+    handleSoundChange,
+    handleSessionFinished,
     handleCompleteTask,
-  } = useFocus();
+  } = useFocusContext();
+
+  const selectedTaskId = activeTask?.id ?? null;
+  const setSelectedTaskId = (id: string | null) => {
+    const task = allTasks.find((t: any) => t._id === id);
+    if (task) setActiveTask({ id: task._id, title: task.title });
+    else setActiveTask(null);
+  };
 
   return (
-    <div className="flex h-screen w-full bg-[#101010] text-foreground overflow-hidden">
+    <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
       <Sidebar activeRoute="/focus" />
 
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#101010]">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-background">
         <TopBar title="Focus & Pomodoro" />
 
-        <div className="h-12 border-b border-[#202020] px-6 flex items-center justify-between shrink-0 bg-[#121212]">
+        <div className="h-12 border-b border-[#202020] px-6 flex items-center justify-between shrink-0 bg-background">
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveTab("timer")}
@@ -94,7 +100,7 @@ export default function FocusPage() {
             variant="outline"
             size="xs"
             onClick={() => setIsZenMode(true)}
-            className="gap-1.5 rounded-lg bg-[#181818] border-[#2A2A2A] text-neutral-300 hover:text-white text-xs h-7.5 px-2.5 cursor-pointer"
+            className="gap-1.5 rounded-lg bg-card border-border text-neutral-300 hover:text-white text-xs h-7.5 px-2.5 cursor-pointer"
           >
             <Maximize2 className="w-3 h-3 text-primary" />
             <span>Zen Fullscreen</span>
@@ -105,7 +111,7 @@ export default function FocusPage() {
           {activeTab === "timer" ? (
             <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Left Column: Pomodoro Ring & Primary Controls */}
-              <div className="lg:col-span-7 flex flex-col items-center justify-center p-6 rounded-3xl bg-[#141414] border border-[#222222] shadow-2xl space-y-6">
+              <div className="lg:col-span-7 flex flex-col items-center justify-center p-6 rounded-3xl bg-card border border-[#222222] shadow-2xl space-y-6">
                 <FocusModeSelector
                   activeMode={sessionType}
                   isRunning={isRunning}
@@ -124,7 +130,7 @@ export default function FocusPage() {
                 <div className="flex items-center gap-3">
                   <Button
                     size="lg"
-                    onClick={isRunning ? handlePauseTimer : handleStartTimer}
+                    onClick={isRunning ? handlePauseTimer : () => handleStartTimer()}
                     className={cn(
                       "w-36 h-12 rounded-2xl font-bold text-sm transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer",
                       isRunning
@@ -147,7 +153,7 @@ export default function FocusPage() {
                     variant="outline"
                     size="icon"
                     onClick={handleResetTimer}
-                    className="w-12 h-12 rounded-2xl bg-[#1A1A1A] border-[#2A2A2A] text-neutral-300 hover:text-white hover:bg-[#222222] cursor-pointer"
+                    className="w-12 h-12 rounded-2xl bg-[var(--card-elevated)] border-border text-neutral-300 hover:text-white hover:bg-popover cursor-pointer"
                     title="Reset Timer"
                   >
                     <RotateCcw className="w-4 h-4" />
@@ -156,8 +162,8 @@ export default function FocusPage() {
                   <Button
                     variant="outline"
                     size="icon"
-                    onClick={handleSkipTimer}
-                    className="w-12 h-12 rounded-2xl bg-[#1A1A1A] border-[#2A2A2A] text-neutral-300 hover:text-white hover:bg-[#222222] cursor-pointer"
+                    onClick={handleResetTimer}
+                    className="w-12 h-12 rounded-2xl bg-[var(--card-elevated)] border-border text-neutral-300 hover:text-white hover:bg-popover cursor-pointer"
                     title="Skip to Next Session"
                   >
                     <SkipForward className="w-4 h-4" />
@@ -167,7 +173,7 @@ export default function FocusPage() {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={handleEndEarly}
+                      onClick={handleSessionFinished}
                       className="w-12 h-12 rounded-2xl bg-rose-500/10 border-rose-500/30 text-rose-400 hover:bg-rose-500/20 cursor-pointer"
                       title="End Session & Log Progress"
                     >
@@ -187,7 +193,7 @@ export default function FocusPage() {
 
                 <AmbientAudioSelector
                   activeSound={activeSound}
-                  onSelectSound={setActiveSound}
+                  onSelectSound={handleSoundChange}
                 />
               </div>
             </div>
@@ -208,7 +214,7 @@ export default function FocusPage() {
           isRunning={isRunning}
           soundPreset={activeSound}
           onTogglePlay={isRunning ? handlePauseTimer : handleStartTimer}
-          onSelectSound={setActiveSound}
+          onSelectSound={handleSoundChange}
           onExit={() => setIsZenMode(false)}
         />
 

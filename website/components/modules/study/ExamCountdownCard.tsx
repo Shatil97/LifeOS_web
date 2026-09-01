@@ -39,7 +39,7 @@ export function ExamCountdownCard({
       : "Class Test");
 
   return (
-    <Card className="bg-[#181818] border-[#262626] p-4 rounded-xl space-y-3 shadow-xs hover:border-[#333333] transition-colors">
+    <Card className="bg-card border-border p-4 rounded-xl space-y-3 shadow-xs hover:border-[var(--border-hover)] transition-colors">
       <div className="flex items-start justify-between gap-2">
         <div className="space-y-1 min-w-0">
           <div className="flex items-center gap-2">
@@ -86,7 +86,7 @@ export function ExamCountdownCard({
       </div>
 
       {/* Date and Topics Count */}
-      <div className="flex items-center justify-between text-xs text-neutral-400 pt-1 border-t border-[#262626]">
+      <div className="flex items-center justify-between text-xs text-neutral-400 pt-1 border-t border-border">
         <div className="flex items-center gap-1.5">
           <Calendar className="w-3.5 h-3.5 text-neutral-400" />
           <span>{examDate ? examDate.toLocaleDateString() : "TBD"}</span>

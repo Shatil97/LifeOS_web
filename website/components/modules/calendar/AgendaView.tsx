@@ -40,14 +40,14 @@ export function AgendaView({
 
   if (grouped.length === 0) {
     return (
-      <div className="flex-1 rounded-2xl border border-[#262626] bg-[#121212] flex items-center justify-center p-8 text-neutral-500 text-sm">
+      <div className="flex-1 rounded-2xl border border-border bg-background flex items-center justify-center p-8 text-muted-foreground text-sm">
         No scheduled agenda items in range
       </div>
     );
   }
 
   return (
-    <div className="flex-1 rounded-2xl border border-[#262626] bg-[#121212] overflow-y-auto custom-scrollbar p-6 space-y-8 select-none">
+    <div className="flex-1 rounded-2xl border border-border bg-background overflow-y-auto custom-scrollbar p-6 space-y-8 select-none">
       {grouped.map((group, gIdx) => {
         const isToday = toLocalDateString(group.date) === todayKey;
         const dayNum = group.date.getDate();
@@ -69,7 +69,7 @@ export function AgendaView({
               </span>
             </div>
 
-            <div className="space-y-3 pl-2 border-l border-[#262626] ml-2.5">
+            <div className="space-y-3 pl-2 border-l border-border ml-2.5">
               {group.items.map((ev) => {
                 const style = getCategoryStyle(ev.colorTheme || ev.tag);
                 const isTask = ev.type === "task";
@@ -86,12 +86,12 @@ export function AgendaView({
                     onClick={() => onSelectEvent(ev)}
                     className="flex items-center gap-4 group/item cursor-pointer"
                   >
-                    <div className="w-14 shrink-0 text-xs font-mono text-neutral-500 group-hover/item:text-white transition-colors">
+                    <div className="w-14 shrink-0 text-xs font-mono text-muted-foreground group-hover/item:text-white transition-colors">
                       {formatDisplayTime12h(ev.startTime || ev.dueTime) || "Anytime"}
                     </div>
 
                     <div
-                      className="w-2.5 h-2.5 rounded-full border shrink-0 -ml-5.5 bg-[#121212]"
+                      className="w-2.5 h-2.5 rounded-full border shrink-0 -ml-5.5 bg-background"
                       style={{ borderColor: style.dot }}
                     />
 

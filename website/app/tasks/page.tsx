@@ -326,9 +326,9 @@ export default function TasksPage() {
         key={task._id}
         onClick={() => setSelectedTaskId(task._id)}
         className={cn(
-          "group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border bg-[#1E1E1E] border-[#262626] hover:border-primary/50 transition-all cursor-pointer select-none",
+          "group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border bg-[var(--card-elevated)] border-border hover:border-primary/50 transition-all cursor-pointer select-none",
           selectedTaskId === task._id && "border-primary ring-1 ring-primary/40",
-          isCompleted && "opacity-60 bg-[#171717] border-[#222222]"
+          isCompleted && "opacity-60 bg-card border-[#222222]"
         )}
       >
         <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -351,7 +351,7 @@ export default function TasksPage() {
           <span
             className={cn(
               "text-xs sm:text-sm font-medium truncate",
-              isCompleted ? "line-through text-neutral-500" : "text-neutral-200"
+              isCompleted ? "line-through text-muted-foreground" : "text-neutral-200"
             )}
           >
             {task.title}
@@ -393,7 +393,7 @@ export default function TasksPage() {
               e.stopPropagation();
               removeTask({ taskId: task._id });
             }}
-            className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-1 rounded transition-all cursor-pointer"
+            className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-rose-400 p-1 rounded transition-all cursor-pointer"
             title="Delete task"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -418,9 +418,9 @@ export default function TasksPage() {
         }}
         onClick={() => setSelectedTaskId(task._id)}
         className={cn(
-          "group rounded-2xl bg-[#1A1A1A] border border-[#262626] p-3.5 space-y-2 hover:border-primary/50 transition-all cursor-grab active:cursor-grabbing select-none",
+          "group rounded-2xl bg-[var(--card-elevated)] border border-border p-3.5 space-y-2 hover:border-primary/50 transition-all cursor-grab active:cursor-grabbing select-none",
           selectedTaskId === task._id && "border-primary ring-1 ring-primary/40",
-          isCompleted && "opacity-50 bg-[#141414] border-[#222222]"
+          isCompleted && "opacity-50 bg-card border-[#222222]"
         )}
       >
         <div className="flex items-start gap-2.5">
@@ -444,7 +444,7 @@ export default function TasksPage() {
             <h4
               className={cn(
                 "text-xs sm:text-sm font-semibold tracking-tight leading-snug truncate",
-                isCompleted ? "line-through text-neutral-500" : "text-white"
+                isCompleted ? "line-through text-muted-foreground" : "text-white"
               )}
             >
               {task.title}
@@ -463,7 +463,7 @@ export default function TasksPage() {
                       })}
                 </span>
               )}
-              <span className="text-neutral-500">{taskList ? taskList.name : "Inbox"}</span>
+              <span className="text-muted-foreground">{taskList ? taskList.name : "Inbox"}</span>
             </div>
           </div>
         </div>
@@ -504,7 +504,7 @@ export default function TasksPage() {
   });
 
   return (
-    <div className="flex h-screen w-full bg-[#121212] text-foreground overflow-hidden font-sans">
+    <div className="flex h-screen w-full bg-background text-foreground overflow-hidden font-sans">
       {/* 1. Left Sidebar with Context Menu & Drag-to-Group */}
       <Sidebar
         activeRoute="/tasks"
@@ -572,13 +572,13 @@ export default function TasksPage() {
       />
 
       {/* 2. Main Tasks Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#181818]">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-card">
         {/* Header with Search Bar on the Right side beside View Switcher */}
-        <header className="px-6 py-3.5 border-b border-[#252525] flex items-center justify-between gap-4 shrink-0 bg-[#181818]">
+        <header className="px-6 py-3.5 border-b border-border flex items-center justify-between gap-4 shrink-0 bg-card">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowSubSidebar(!showSubSidebar)}
-              className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#252525] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
               title={showSubSidebar ? "Hide sub-sidebar" : "Show sub-sidebar"}
             >
               {showSubSidebar ? (
@@ -602,17 +602,17 @@ export default function TasksPage() {
           <div className="flex items-center gap-3">
             {/* Search Bar positioned directly to the left of view switcher */}
             <div className="relative w-52 sm:w-64">
-              <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search tasks..."
-                className="w-full bg-[#121212] border border-[#2A2A2A] text-xs text-white placeholder:text-neutral-500 rounded-lg pl-8.5 pr-8 py-1.5 outline-none focus:border-primary/50"
+                className="w-full bg-background border border-border text-xs text-white placeholder:text-muted-foreground rounded-lg pl-8.5 pr-8 py-1.5 outline-none focus:border-primary/50"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -620,13 +620,13 @@ export default function TasksPage() {
             </div>
 
             {/* View Switcher: List vs Kanban (Neutral Gray theme, no blue) */}
-            <div className="inline-flex rounded-lg border border-[#2D2D2D] bg-[#1E1E1E] p-0.5 shrink-0">
+            <div className="inline-flex rounded-lg border border-border bg-[var(--card-elevated)] p-0.5 shrink-0">
               <button
                 onClick={() => setViewMode("list")}
                 className={cn(
                   "p-1.5 rounded-md text-xs transition-all cursor-pointer",
                   viewMode === "list"
-                    ? "bg-[#2A2A2A] text-white shadow-xs"
+                    ? "bg-secondary text-white shadow-xs"
                     : "text-neutral-400 hover:text-white"
                 )}
                 title="List View"
@@ -638,7 +638,7 @@ export default function TasksPage() {
                 className={cn(
                   "p-1.5 rounded-md text-xs transition-all cursor-pointer",
                   viewMode === "kanban"
-                    ? "bg-[#2A2A2A] text-white shadow-xs"
+                    ? "bg-secondary text-white shadow-xs"
                     : "text-neutral-400 hover:text-white"
                 )}
                 title="Kanban View"
@@ -674,12 +674,12 @@ export default function TasksPage() {
                           className="flex items-center gap-2 text-xs font-bold text-neutral-300 hover:text-white cursor-pointer select-none"
                         >
                           {isCollapsed ? (
-                            <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
+                            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
                           ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                            <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                           )}
                           <span>{dayItem.label}</span>
-                          <span className="text-neutral-500 font-mono text-[11px] font-normal">
+                          <span className="text-muted-foreground font-mono text-[11px] font-normal">
                             {dayItem.openTasks.length}
                           </span>
                         </button>
@@ -703,12 +703,12 @@ export default function TasksPage() {
                           className="flex items-center gap-2 text-xs font-bold text-neutral-300 hover:text-white cursor-pointer select-none"
                         >
                           {collapsedSections["today"] ? (
-                            <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
+                            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
                           ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                            <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                           )}
                           <span>{todayFormatted}</span>
-                          <span className="text-neutral-500 font-mono text-[11px] font-normal">
+                          <span className="text-muted-foreground font-mono text-[11px] font-normal">
                             {todayGroupTasks.length}
                           </span>
                         </button>
@@ -729,12 +729,12 @@ export default function TasksPage() {
                           className="flex items-center gap-2 text-xs font-bold text-neutral-300 hover:text-white cursor-pointer select-none"
                         >
                           {collapsedSections["tomorrow"] ? (
-                            <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
+                            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
                           ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                            <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                           )}
                           <span>Tomorrow</span>
-                          <span className="text-neutral-500 font-mono text-[11px] font-normal">
+                          <span className="text-muted-foreground font-mono text-[11px] font-normal">
                             {tomorrowGroupTasks.length}
                           </span>
                         </button>
@@ -755,12 +755,12 @@ export default function TasksPage() {
                           className="flex items-center gap-2 text-xs font-bold text-neutral-300 hover:text-white cursor-pointer select-none"
                         >
                           {collapsedSections["upcoming"] ? (
-                            <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
+                            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
                           ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                            <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                           )}
                           <span>Upcoming</span>
-                          <span className="text-neutral-500 font-mono text-[11px] font-normal">
+                          <span className="text-muted-foreground font-mono text-[11px] font-normal">
                             {upcomingGroupTasks.length}
                           </span>
                         </button>
@@ -781,12 +781,12 @@ export default function TasksPage() {
                           className="flex items-center gap-2 text-xs font-bold text-neutral-300 hover:text-white cursor-pointer select-none"
                         >
                           {collapsedSections["nodate"] ? (
-                            <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
+                            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
                           ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                            <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                           )}
                           <span>No Date</span>
-                          <span className="text-neutral-500 font-mono text-[11px] font-normal">
+                          <span className="text-muted-foreground font-mono text-[11px] font-normal">
                             {noDateGroupTasks.length}
                           </span>
                         </button>
@@ -801,18 +801,18 @@ export default function TasksPage() {
 
                     {/* 5. Completed Tasks Section */}
                     {completedTasks.length > 0 && (
-                      <div className="pt-4 border-t border-[#252525] space-y-2">
+                      <div className="pt-4 border-t border-border space-y-2">
                         <button
                           onClick={() => toggleSection("completed")}
                           className="flex items-center gap-2 text-xs font-bold text-neutral-400 hover:text-white cursor-pointer select-none"
                         >
                           {collapsedSections["completed"] ? (
-                            <ChevronRight className="w-3.5 h-3.5 text-neutral-500" />
+                            <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
                           ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                            <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                           )}
                           <span>Completed</span>
-                          <span className="text-neutral-500 font-mono text-[11px] font-normal">
+                          <span className="text-muted-foreground font-mono text-[11px] font-normal">
                             {completedTasks.length}
                           </span>
                         </button>
@@ -830,7 +830,7 @@ export default function TasksPage() {
                 {/* Empty State */}
                 {openTasks.length === 0 && completedTasks.length === 0 && (
                   <div className="py-20 flex flex-col items-center justify-center text-center space-y-4 select-none">
-                    <div className="w-24 h-24 rounded-full bg-[#1E1E1E] border border-[#2D2D2D] flex items-center justify-center shadow-inner relative">
+                    <div className="w-24 h-24 rounded-full bg-[var(--card-elevated)] border border-border flex items-center justify-center shadow-inner relative">
                       <Moon className="w-10 h-10 text-primary/80" />
                       <Sparkles className="w-4 h-4 text-amber-400 absolute top-4 right-4 animate-pulse" />
                     </div>
@@ -869,11 +869,11 @@ export default function TasksPage() {
                     <div className="flex items-center justify-between pb-1">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-white tracking-tight">{todayFormatted}</span>
-                        <span className="text-neutral-500 font-mono text-[11px]">{todayGroupTasks.length}</span>
+                        <span className="text-muted-foreground font-mono text-[11px]">{todayGroupTasks.length}</span>
                       </div>
                       <button
                         onClick={() => handleCreateTask("New Task", undefined, undefined, clientStartOfToday + 12 * 3600 * 1000)}
-                        className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
+                        className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[var(--card-elevated)] cursor-pointer"
                         title="Add task to Today"
                       >
                         <Plus className="w-4 h-4" />
@@ -893,11 +893,11 @@ export default function TasksPage() {
                     <div className="flex items-center justify-between pb-1">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-white tracking-tight">Tomorrow</span>
-                        <span className="text-neutral-500 font-mono text-[11px]">{tomorrowGroupTasks.length}</span>
+                        <span className="text-muted-foreground font-mono text-[11px]">{tomorrowGroupTasks.length}</span>
                       </div>
                       <button
                         onClick={() => handleCreateTask("New Task", undefined, undefined, clientStartOfToday + 86400000 + 12 * 3600 * 1000)}
-                        className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
+                        className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[var(--card-elevated)] cursor-pointer"
                         title="Add task to Tomorrow"
                       >
                         <Plus className="w-4 h-4" />
@@ -919,11 +919,11 @@ export default function TasksPage() {
                       <div className="flex items-center justify-between pb-1">
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold text-white tracking-tight">{dayCol.label}</span>
-                          <span className="text-neutral-500 font-mono text-[11px]">{dayCol.openTasks.length}</span>
+                          <span className="text-muted-foreground font-mono text-[11px]">{dayCol.openTasks.length}</span>
                         </div>
                         <button
                           onClick={() => handleCreateTask("New Task", undefined, undefined, dayCol.timestamp + 12 * 3600 * 1000)}
-                          className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
+                          className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[var(--card-elevated)] cursor-pointer"
                           title={`Add task for ${dayCol.label}`}
                         >
                           <Plus className="w-4 h-4" />
@@ -1009,7 +1009,7 @@ export default function TasksPage() {
                                   }
                                   setEditingSectionIdx(null);
                                 }}
-                                className="bg-[#121212] border border-[#2A2A2A] text-xs font-bold text-white px-2 py-0.5 rounded outline-none focus:border-primary max-w-[140px]"
+                                className="bg-background border border-border text-xs font-bold text-white px-2 py-0.5 rounded outline-none focus:border-primary max-w-[140px]"
                               />
                             ) : (
                               <div
@@ -1021,7 +1021,7 @@ export default function TasksPage() {
                                 title="Click to rename section"
                               >
                                 <span className="text-xs font-bold text-white tracking-tight">{secName}</span>
-                                <span className="text-neutral-500 font-mono text-[11px]">{colTasks.length}</span>
+                                <span className="text-muted-foreground font-mono text-[11px]">{colTasks.length}</span>
                               </div>
                             )}
 
@@ -1035,7 +1035,7 @@ export default function TasksPage() {
                                       [currentScopeKey]: updated,
                                     }));
                                   }}
-                                  className="opacity-0 group-hover/sec:opacity-100 text-neutral-500 hover:text-rose-400 p-1 rounded transition-opacity cursor-pointer"
+                                  className="opacity-0 group-hover/sec:opacity-100 text-muted-foreground hover:text-rose-400 p-1 rounded transition-opacity cursor-pointer"
                                   title="Delete Section"
                                 >
                                   <X className="w-3.5 h-3.5" />
@@ -1046,7 +1046,7 @@ export default function TasksPage() {
                                 onClick={async () => {
                                   await handleCreateTask(`Task in ${secName}`, undefined, undefined, undefined);
                                 }}
-                                className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
+                                className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[var(--card-elevated)] cursor-pointer"
                                 title={`Add task to ${secName}`}
                               >
                                 <Plus className="w-4 h-4" />
@@ -1054,7 +1054,7 @@ export default function TasksPage() {
                             </div>
                           </div>
 
-                          <div className="space-y-2.5 min-h-[80px] rounded-xl border border-transparent hover:border-[#262626]/50 p-1 transition-colors">
+                          <div className="space-y-2.5 min-h-[80px] rounded-xl border border-transparent hover:border-border/50 p-1 transition-colors">
                             {colTasks.map(renderKanbanCard)}
                           </div>
                         </div>
@@ -1064,13 +1064,13 @@ export default function TasksPage() {
                     {/* Add Section Button (Scoped to this specific list / inbox) */}
                     <div className="w-60 shrink-0 pt-1">
                       {showAddSectionInput ? (
-                        <div className="space-y-2 p-3 rounded-xl bg-[#1E1E1E] border border-[#2D2D2D]">
+                        <div className="space-y-2 p-3 rounded-xl bg-[var(--card-elevated)] border border-border">
                           <Input
                             autoFocus
                             value={newSectionName}
                             onChange={(e) => setNewSectionName(e.target.value)}
                             placeholder="Section name"
-                            className="h-8 text-xs bg-[#141414] border-[#2D2D2D] text-white"
+                            className="h-8 text-xs bg-card border-border text-white"
                           />
                           <div className="flex items-center justify-end gap-1.5">
                             <Button
@@ -1103,7 +1103,7 @@ export default function TasksPage() {
                         <button
                           onClick={() => setShowAddSectionInput(true)}
 
-                          className="flex items-center gap-2 text-xs font-semibold text-neutral-400 hover:text-white p-2.5 rounded-xl border border-dashed border-[#2D2D2D] hover:border-neutral-500 w-full justify-center cursor-pointer transition-colors"
+                          className="flex items-center gap-2 text-xs font-semibold text-neutral-400 hover:text-white p-2.5 rounded-xl border border-dashed border-border hover:border-neutral-500 w-full justify-center cursor-pointer transition-colors"
                         >
                           <Plus className="w-4 h-4" />
                           <span>Add Section</span>
@@ -1126,11 +1126,11 @@ export default function TasksPage() {
                         <div className="flex items-center justify-between pb-1">
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-white tracking-tight">{todayFormatted}</span>
-                            <span className="text-neutral-500 font-mono text-[11px]">{todayGroupTasks.length}</span>
+                            <span className="text-muted-foreground font-mono text-[11px]">{todayGroupTasks.length}</span>
                           </div>
                           <button
                             onClick={() => handleCreateTask("New Task", undefined, undefined, clientStartOfToday + 12 * 3600 * 1000)}
-                            className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
+                            className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[var(--card-elevated)] cursor-pointer"
                             title="Add task to Today"
                           >
                             <Plus className="w-4 h-4" />
@@ -1150,11 +1150,11 @@ export default function TasksPage() {
                         <div className="flex items-center justify-between pb-1">
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-white tracking-tight">No Date</span>
-                            <span className="text-neutral-500 font-mono text-[11px]">{noDateGroupTasks.length}</span>
+                            <span className="text-muted-foreground font-mono text-[11px]">{noDateGroupTasks.length}</span>
                           </div>
                           <button
                             onClick={() => handleCreateTask("New Task", undefined, undefined, undefined)}
-                            className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
+                            className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[var(--card-elevated)] cursor-pointer"
                             title="Add task with No Date"
                           >
                             <Plus className="w-4 h-4" />
@@ -1174,11 +1174,11 @@ export default function TasksPage() {
                         <div className="flex items-center justify-between pb-1">
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-white tracking-tight">Tomorrow</span>
-                            <span className="text-neutral-500 font-mono text-[11px]">{tomorrowGroupTasks.length}</span>
+                            <span className="text-muted-foreground font-mono text-[11px]">{tomorrowGroupTasks.length}</span>
                           </div>
                           <button
                             onClick={() => handleCreateTask("New Task", undefined, undefined, clientStartOfToday + 86400000 + 12 * 3600 * 1000)}
-                            className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
+                            className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[var(--card-elevated)] cursor-pointer"
                             title="Add task to Tomorrow"
                           >
                             <Plus className="w-4 h-4" />
@@ -1198,11 +1198,11 @@ export default function TasksPage() {
                         <div className="flex items-center justify-between pb-1">
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-white tracking-tight">Upcoming</span>
-                            <span className="text-neutral-500 font-mono text-[11px]">{upcomingGroupTasks.length}</span>
+                            <span className="text-muted-foreground font-mono text-[11px]">{upcomingGroupTasks.length}</span>
                           </div>
                           <button
                             onClick={() => handleCreateTask("New Task", undefined, undefined, clientStartOfToday + 2 * 86400000 + 12 * 3600 * 1000)}
-                            className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[#252525] cursor-pointer"
+                            className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[var(--card-elevated)] cursor-pointer"
                             title="Add task to Upcoming"
                           >
                             <Plus className="w-4 h-4" />
@@ -1302,17 +1302,17 @@ export default function TasksPage() {
       {/* In-App Custom Modal: Edit / New List Dialog */}
       {showCreateListModal && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-[460px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-6 shadow-2xl space-y-5 select-none font-sans">
+          <div className="w-full max-w-[460px] rounded-2xl bg-[var(--card-elevated)] border border-border p-6 shadow-2xl space-y-5 select-none font-sans">
             <h3 className="text-center text-base font-bold text-white tracking-wide">
               {editingListId ? "Edit List" : "New List"}
             </h3>
 
             <form onSubmit={handleCreateListSubmit} className="space-y-4">
-              <div className="relative flex items-center gap-2.5 p-2 rounded-xl bg-[#121212] border border-[#2D2D2D] focus-within:border-primary">
+              <div className="relative flex items-center gap-2.5 p-2 rounded-xl bg-background border border-border focus-within:border-primary">
                 <button
                   type="button"
                   onClick={() => setShowListIconPicker(!showListIconPicker)}
-                  className="w-10 h-10 rounded-lg bg-[#222222] border border-[#333333] hover:bg-[#2A2A2A] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
+                  className="w-10 h-10 rounded-lg bg-popover border border-[var(--border-hover)] hover:bg-[var(--card-elevated)] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
                   title="Pick Icon"
                 >
                   <RenderIcon icon={newListIcon} color={newListColor} className="text-lg" />
@@ -1359,7 +1359,7 @@ export default function TasksPage() {
                       }}
                       title={co.label}
                     >
-                      {co.value === "none" && <X className="w-3 h-3 text-neutral-500" />}
+                      {co.value === "none" && <X className="w-3 h-3 text-muted-foreground" />}
                     </button>
                   ))}
                   <button
@@ -1380,15 +1380,15 @@ export default function TasksPage() {
               {/* 2. View Type Row */}
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-neutral-400 font-medium shrink-0">View Type</span>
-                <div className="flex items-center gap-1 bg-[#121212] p-1 rounded-lg border border-[#282828]">
+                <div className="flex items-center gap-1 bg-background p-1 rounded-lg border border-border">
                   <button
                     type="button"
                     onClick={() => setNewListViewType("list")}
                     className={cn(
                       "p-1.5 rounded-md transition-all cursor-pointer",
                       newListViewType === "list"
-                        ? "bg-[#252525] text-primary border border-primary/40 shadow-xs"
-                        : "text-neutral-500 hover:text-white"
+                        ? "bg-secondary text-primary border border-primary/40 shadow-xs"
+                        : "text-muted-foreground hover:text-white"
                     )}
                     title="List View"
                   >
@@ -1400,8 +1400,8 @@ export default function TasksPage() {
                     className={cn(
                       "p-1.5 rounded-md transition-all cursor-pointer",
                       newListViewType === "kanban"
-                        ? "bg-[#252525] text-primary border border-primary/40 shadow-xs"
-                        : "text-neutral-500 hover:text-white"
+                        ? "bg-secondary text-primary border border-primary/40 shadow-xs"
+                        : "text-muted-foreground hover:text-white"
                     )}
                     title="Kanban View"
                   >
@@ -1413,8 +1413,8 @@ export default function TasksPage() {
                     className={cn(
                       "p-1.5 rounded-md transition-all cursor-pointer",
                       newListViewType === "timeline"
-                        ? "bg-[#252525] text-primary border border-primary/40 shadow-xs"
-                        : "text-neutral-500 hover:text-white"
+                        ? "bg-secondary text-primary border border-primary/40 shadow-xs"
+                        : "text-muted-foreground hover:text-white"
                     )}
                     title="Timeline View"
                   >
@@ -1431,7 +1431,7 @@ export default function TasksPage() {
                   onChange={(e) =>
                     setNewListFolderId(e.target.value === "none" ? undefined : e.target.value)
                   }
-                  className="bg-[#121212] border border-[#2D2D2D] text-neutral-200 text-xs rounded-lg px-3 py-1.5 outline-none cursor-pointer min-w-[160px] text-right"
+                  className="bg-background border border-border text-neutral-200 text-xs rounded-lg px-3 py-1.5 outline-none cursor-pointer min-w-[160px] text-right"
                 >
                   <option value="none">None</option>
                   {folders.map((f: Doc<"folders">) => (
@@ -1445,7 +1445,7 @@ export default function TasksPage() {
               {/* 4. List Type Row */}
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-neutral-400 font-medium shrink-0">List Type</span>
-                <div className="text-neutral-300 bg-[#121212] border border-[#2D2D2D] px-3 py-1.5 rounded-lg text-xs">
+                <div className="text-neutral-300 bg-background border border-border px-3 py-1.5 rounded-lg text-xs">
                   Task List
                 </div>
               </div>
@@ -1453,13 +1453,13 @@ export default function TasksPage() {
               {/* 5. Show in Smart List Row */}
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-neutral-400 font-medium shrink-0">Show in Smart List</span>
-                <div className="text-neutral-300 bg-[#121212] border border-[#2D2D2D] px-3 py-1.5 rounded-lg text-xs">
+                <div className="text-neutral-300 bg-background border border-border px-3 py-1.5 rounded-lg text-xs">
                   All tasks
                 </div>
               </div>
 
               {/* Footer Buttons */}
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#282828]">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
                 <Button
                   type="button"
                   variant="ghost"
@@ -1487,17 +1487,17 @@ export default function TasksPage() {
       {/* In-App Custom Modal: Edit / New Folder Dialog */}
       {showCreateFolderModal && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-[420px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-6 shadow-2xl space-y-5 select-none font-sans">
+          <div className="w-full max-w-[420px] rounded-2xl bg-[var(--card-elevated)] border border-border p-6 shadow-2xl space-y-5 select-none font-sans">
             <h3 className="text-center text-base font-bold text-white tracking-wide">
               {editingFolderId ? "Edit Folder" : "New Folder"}
             </h3>
 
             <form onSubmit={handleCreateFolderSubmit} className="space-y-4">
-              <div className="relative flex items-center gap-2.5 p-2 rounded-xl bg-[#121212] border border-[#2D2D2D] focus-within:border-primary">
+              <div className="relative flex items-center gap-2.5 p-2 rounded-xl bg-background border border-border focus-within:border-primary">
                 <button
                   type="button"
                   onClick={() => setShowFolderIconPicker(!showFolderIconPicker)}
-                  className="w-10 h-10 rounded-lg bg-[#222222] border border-[#333333] hover:bg-[#2A2A2A] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
+                  className="w-10 h-10 rounded-lg bg-popover border border-[var(--border-hover)] hover:bg-[var(--card-elevated)] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
                   title="Pick Icon"
                 >
                   <RenderIcon icon={newFolderIcon} color={newFolderColor} className="text-lg" />
@@ -1543,13 +1543,13 @@ export default function TasksPage() {
                       }}
                       title={co.label}
                     >
-                      {co.value === "none" && <X className="w-3 h-3 text-neutral-500" />}
+                      {co.value === "none" && <X className="w-3 h-3 text-muted-foreground" />}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#282828]">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
                 <Button
                   type="button"
                   variant="ghost"
@@ -1577,13 +1577,13 @@ export default function TasksPage() {
       {/* Drag-to-Group Modal with Full Icon Picker */}
       {groupModalState.isOpen && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-[420px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-6 shadow-2xl space-y-4 select-none font-sans">
+          <div className="w-full max-w-[420px] rounded-2xl bg-[var(--card-elevated)] border border-border p-6 shadow-2xl space-y-4 select-none font-sans">
             <h3 className="text-center text-base font-bold text-white flex items-center justify-center gap-2">
               <FolderPlus className="w-5 h-5 text-primary" />
               <span>Create Group / Folder</span>
             </h3>
 
-            <div className="relative flex items-center gap-2.5 p-2 rounded-xl bg-[#121212] border border-[#2D2D2D] focus-within:border-primary">
+            <div className="relative flex items-center gap-2.5 p-2 rounded-xl bg-background border border-border focus-within:border-primary">
               <button
                 type="button"
                 onClick={() =>
@@ -1592,7 +1592,7 @@ export default function TasksPage() {
                     showIconPicker: !prev.showIconPicker,
                   }))
                 }
-                className="w-10 h-10 rounded-lg bg-[#222222] border border-[#333333] hover:bg-[#2A2A2A] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
+                className="w-10 h-10 rounded-lg bg-popover border border-[var(--border-hover)] hover:bg-[var(--card-elevated)] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
                 title="Pick Icon"
               >
                 <RenderIcon
@@ -1633,7 +1633,7 @@ export default function TasksPage() {
             </div>
 
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#282828]">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
               <Button
                 type="button"
                 variant="ghost"

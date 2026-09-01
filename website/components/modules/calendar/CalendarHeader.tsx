@@ -60,7 +60,7 @@ export function CalendarHeaderBar({
   }, []);
 
   return (
-    <header className="h-14 border-b border-[#262626] bg-[#121212] flex items-center justify-between px-4 sm:px-6 gap-3 shrink-0 select-none">
+    <header className="h-14 border-b border-border bg-background flex items-center justify-between px-4 sm:px-6 gap-3 shrink-0 select-none">
       <div className="flex items-center gap-3">
         {onToggleSidebar && (
           <button
@@ -81,7 +81,7 @@ export function CalendarHeaderBar({
           <button
             type="button"
             onClick={onPrev}
-            className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-[#222222] transition-colors cursor-pointer"
+            className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-popover transition-colors cursor-pointer"
             title="Previous"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -94,7 +94,7 @@ export function CalendarHeaderBar({
           <button
             type="button"
             onClick={onNext}
-            className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-[#222222] transition-colors cursor-pointer"
+            className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-popover transition-colors cursor-pointer"
             title="Next"
           >
             <ChevronRight className="w-4 h-4" />
@@ -107,7 +107,7 @@ export function CalendarHeaderBar({
           <button
             type="button"
             onClick={onQuickAdd}
-            className="w-8 h-8 rounded-lg bg-[#1F1F1F] border border-[#333333] hover:bg-[#2A2A2A] text-neutral-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-[var(--card-elevated)] border border-[var(--border-hover)] hover:bg-[var(--card-elevated)] text-neutral-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             title="Create Event or Task"
           >
             <Plus className="w-4 h-4" />
@@ -118,14 +118,14 @@ export function CalendarHeaderBar({
           <button
             type="button"
             onClick={() => setShowViewMenu(!showViewMenu)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1A1A1A] border border-[#2D2D2D] hover:border-[#404040] text-xs font-semibold text-neutral-200 transition-colors cursor-pointer h-8"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--card-elevated)] border border-border hover:border-[#404040] text-xs font-semibold text-neutral-200 transition-colors cursor-pointer h-8"
           >
             <span>{currentViewLabel}</span>
-            <ChevronDown className="w-3 h-3 text-neutral-500" />
+            <ChevronDown className="w-3 h-3 text-muted-foreground" />
           </button>
 
           {showViewMenu && (
-            <div className="absolute right-0 top-full mt-1.5 w-32 rounded-xl bg-[#1C1C1C] border border-[#2D2D2D] p-1 shadow-2xl z-50 animate-in fade-in zoom-in-95">
+            <div className="absolute right-0 top-full mt-1.5 w-32 rounded-xl bg-[var(--card-elevated)] border border-border p-1 shadow-2xl z-50 animate-in fade-in zoom-in-95">
               {views.map((v) => (
                 <button
                   key={v.id}
@@ -138,7 +138,7 @@ export function CalendarHeaderBar({
                     "w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center justify-between cursor-pointer",
                     viewMode === v.id
                       ? "bg-primary text-primary-foreground font-semibold"
-                      : "text-neutral-300 hover:bg-[#282828] hover:text-white"
+                      : "text-neutral-300 hover:bg-[var(--card-elevated)] hover:text-white"
                   )}
                 >
                   <span>{v.label}</span>
@@ -153,7 +153,7 @@ export function CalendarHeaderBar({
           variant="outline"
           size="xs"
           onClick={onToday}
-          className="font-semibold rounded-lg text-xs h-8 px-3 bg-[#1F1F1F] hover:bg-[#2A2A2A] text-white border-[#2D2D2D] cursor-pointer"
+          className="font-semibold rounded-lg text-xs h-8 px-3 bg-[var(--card-elevated)] hover:bg-[var(--card-elevated)] text-white border-border cursor-pointer"
         >
           Today
         </Button>

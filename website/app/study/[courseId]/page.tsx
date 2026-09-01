@@ -205,7 +205,7 @@ export default function CourseWorkspacePage({
 
   if (course === undefined) {
     return (
-      <div className="flex h-screen w-full bg-[#0D0D0D] text-foreground items-center justify-center">
+      <div className="flex h-screen w-full bg-background text-foreground items-center justify-center">
         <div className="flex items-center gap-3 text-neutral-400">
           <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
           <span className="text-xs font-mono">Loading course workspace...</span>
@@ -216,11 +216,11 @@ export default function CourseWorkspacePage({
 
   if (course === null) {
     return (
-      <div className="flex h-screen w-full bg-[#0D0D0D] text-foreground flex-col items-center justify-center space-y-4">
+      <div className="flex h-screen w-full bg-background text-foreground flex-col items-center justify-center space-y-4">
         <GraduationCap className="w-12 h-12 text-neutral-600" />
         <h3 className="text-base font-bold text-white">Course Not Found</h3>
         <Link href="/study">
-          <Button variant="outline" size="sm" className="text-xs border-[#333333]">
+          <Button variant="outline" size="sm" className="text-xs border-[var(--border-hover)]">
             ← Return to Study Dashboard
           </Button>
         </Link>
@@ -229,7 +229,7 @@ export default function CourseWorkspacePage({
   }
 
   return (
-    <div className="flex h-screen w-full bg-[#0D0D0D] text-foreground overflow-hidden font-sans antialiased">
+    <div className="flex h-screen w-full bg-background text-foreground overflow-hidden font-sans antialiased">
       {/* Sidebar */}
       <Sidebar activeRoute="/study" />
 
@@ -246,23 +246,23 @@ export default function CourseWorkspacePage({
 
         <main className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
           {/* Header Card */}
-          <div className="bg-[#141414] border border-[#242424] rounded-2xl p-5 space-y-4 shadow-xs">
+          <div className="bg-card border border-border rounded-2xl p-5 space-y-4 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-[#252525] text-primary border border-primary/25">
+                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-secondary text-primary border border-primary/25">
                     {course.code}
                   </span>
                   <Badge
                     variant="outline"
-                    className="text-xs border-[#333333] text-neutral-400 bg-neutral-900"
+                    className="text-xs border-[var(--border-hover)] text-neutral-400 bg-neutral-900"
                   >
                     {course.credit.toFixed(1)} Credits
                   </Badge>
                   {course.trimester && (
                     <Badge
                       variant="outline"
-                      className="text-xs border-[#333333] text-neutral-400 bg-neutral-900"
+                      className="text-xs border-[var(--border-hover)] text-neutral-400 bg-neutral-900"
                     >
                       {course.trimester.name}
                     </Badge>
@@ -282,7 +282,7 @@ export default function CourseWorkspacePage({
                     setEditingExam(null);
                     setIsExamModalOpen(true);
                   }}
-                  className="text-xs bg-[#1A1A1A] border-[#2E2E2E] hover:bg-neutral-800 text-neutral-200"
+                  className="text-xs bg-[var(--card-elevated)] border-border hover:bg-[var(--card-elevated)] text-neutral-200"
                 >
                   <Plus className="w-3.5 h-3.5 mr-1" />
                   Add Exam / CT
@@ -331,14 +331,14 @@ export default function CourseWorkspacePage({
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex items-center gap-2 border-b border-[#242424] pb-2">
+          <div className="flex items-center gap-2 border-b border-border pb-2">
             <button
               onClick={() => setActiveTab("syllabus")}
               className={cn(
                 "flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer",
                 activeTab === "syllabus"
-                  ? "bg-[#242424] text-white shadow-xs border border-[#333333]"
-                  : "text-neutral-400 hover:text-white hover:bg-neutral-800/40"
+                  ? "bg-[#242424] text-white shadow-xs border border-[var(--border-hover)]"
+                  : "text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)]/40"
               )}
             >
               <BookOpen className="w-3.5 h-3.5 text-primary" />
@@ -353,8 +353,8 @@ export default function CourseWorkspacePage({
               className={cn(
                 "flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer",
                 activeTab === "exams"
-                  ? "bg-[#242424] text-white shadow-xs border border-[#333333]"
-                  : "text-neutral-400 hover:text-white hover:bg-neutral-800/40"
+                  ? "bg-[#242424] text-white shadow-xs border border-[var(--border-hover)]"
+                  : "text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)]/40"
               )}
             >
               <CalendarDays className="w-3.5 h-3.5 text-sky-400" />
@@ -369,8 +369,8 @@ export default function CourseWorkspacePage({
               className={cn(
                 "flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer",
                 activeTab === "spaced-repetition"
-                  ? "bg-[#242424] text-white shadow-xs border border-[#333333]"
-                  : "text-neutral-400 hover:text-white hover:bg-neutral-800/40"
+                  ? "bg-[#242424] text-white shadow-xs border border-[var(--border-hover)]"
+                  : "text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)]/40"
               )}
             >
               <RotateCcw className="w-3.5 h-3.5 text-purple-400" />
@@ -384,7 +384,7 @@ export default function CourseWorkspacePage({
               {/* Quick Add Topic Input */}
               <form
                 onSubmit={handleQuickAddTopic}
-                className="flex items-center gap-2 bg-[#141414] border border-[#262626] rounded-xl p-2 shadow-xs"
+                className="flex items-center gap-2 bg-card border border-border rounded-xl p-2 shadow-xs"
               >
                 <Plus className="w-4 h-4 text-neutral-400 ml-2 shrink-0" />
                 <input
@@ -405,7 +405,7 @@ export default function CourseWorkspacePage({
               </form>
 
               {/* Filters Row */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#141414] border border-[#222222] p-2.5 rounded-xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card border border-[#222222] p-2.5 rounded-xl">
                 {/* Search */}
                 <div className="relative flex-1 max-w-xs">
                   <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
@@ -413,19 +413,19 @@ export default function CourseWorkspacePage({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search topics..."
-                    className="bg-[#1C1C1C] border-[#2A2A2A] pl-8 text-xs text-white h-8"
+                    className="bg-[var(--card-elevated)] border-border pl-8 text-xs text-white h-8"
                   />
                 </div>
 
                 {/* Filter Pills */}
                 <div className="flex items-center gap-2 flex-wrap">
                   {/* Status */}
-                  <div className="flex items-center bg-[#1A1A1A] border border-[#2A2A2A] rounded-lg p-0.5 text-xs">
+                  <div className="flex items-center bg-[var(--card-elevated)] border border-border rounded-lg p-0.5 text-xs">
                     <button
                       onClick={() => setStatusFilter("all")}
                       className={cn(
                         "px-2.5 py-1 rounded-md transition-colors cursor-pointer",
-                        statusFilter === "all" ? "bg-[#292929] text-white font-bold" : "text-neutral-400"
+                        statusFilter === "all" ? "bg-secondary text-white font-bold" : "text-neutral-400"
                       )}
                     >
                       All
@@ -434,7 +434,7 @@ export default function CourseWorkspacePage({
                       onClick={() => setStatusFilter("studied")}
                       className={cn(
                         "px-2.5 py-1 rounded-md transition-colors cursor-pointer",
-                        statusFilter === "studied" ? "bg-[#292929] text-emerald-400 font-bold" : "text-neutral-400"
+                        statusFilter === "studied" ? "bg-secondary text-emerald-400 font-bold" : "text-neutral-400"
                       )}
                     >
                       Studied
@@ -443,7 +443,7 @@ export default function CourseWorkspacePage({
                       onClick={() => setStatusFilter("unstudied")}
                       className={cn(
                         "px-2.5 py-1 rounded-md transition-colors cursor-pointer",
-                        statusFilter === "unstudied" ? "bg-[#292929] text-amber-400 font-bold" : "text-neutral-400"
+                        statusFilter === "unstudied" ? "bg-secondary text-amber-400 font-bold" : "text-neutral-400"
                       )}
                     >
                       Unstudied
@@ -455,7 +455,7 @@ export default function CourseWorkspacePage({
                     <select
                       value={selectedExamFilter}
                       onChange={(e) => setSelectedExamFilter(e.target.value)}
-                      className="bg-[#1C1C1C] border border-[#2A2A2A] rounded-lg px-2.5 py-1.5 text-xs text-neutral-300 focus:outline-hidden"
+                      className="bg-[var(--card-elevated)] border border-border rounded-lg px-2.5 py-1.5 text-xs text-neutral-300 focus:outline-hidden"
                     >
                       <option value="all">All Exams</option>
                       {course.exams.map((exam: ExamItemData) => (
@@ -470,7 +470,7 @@ export default function CourseWorkspacePage({
 
               {/* Topics List */}
               {filteredTopics.length === 0 ? (
-                <div className="bg-[#141414] border border-dashed border-[#262626] rounded-2xl p-8 text-center space-y-2">
+                <div className="bg-card border border-dashed border-border rounded-2xl p-8 text-center space-y-2">
                   <BookOpen className="w-8 h-8 text-neutral-600 mx-auto" />
                   <h4 className="text-xs font-bold text-white">No Topics Found</h4>
                   <p className="text-xs text-neutral-400 max-w-xs mx-auto">
@@ -531,7 +531,7 @@ export default function CourseWorkspacePage({
 
               {/* Exam Cards Grid */}
               {!course.exams || course.exams.length === 0 ? (
-                <div className="bg-[#141414] border border-dashed border-[#262626] rounded-2xl p-8 text-center space-y-2">
+                <div className="bg-card border border-dashed border-border rounded-2xl p-8 text-center space-y-2">
                   <CalendarDays className="w-8 h-8 text-neutral-600 mx-auto" />
                   <h4 className="text-xs font-bold text-white">No Exams Added</h4>
                   <p className="text-xs text-neutral-400 max-w-xs mx-auto">
@@ -558,7 +558,7 @@ export default function CourseWorkspacePage({
                     return (
                       <Card
                         key={exam._id}
-                        className="bg-[#141414] border-[#262626] p-4 rounded-xl space-y-3.5 flex flex-col justify-between"
+                        className="bg-card border-border p-4 rounded-xl space-y-3.5 flex flex-col justify-between"
                       >
                         <div className="space-y-3">
                           {/* Card Header */}
@@ -638,14 +638,14 @@ export default function CourseWorkspacePage({
 
                             <div className="space-y-1 max-h-36 overflow-y-auto custom-scrollbar pr-1">
                               {assignedTopics.length === 0 ? (
-                                <p className="text-[11px] text-neutral-500 italic py-2">
+                                <p className="text-[11px] text-muted-foreground italic py-2">
                                   No topics assigned. Click &quot;Manage&quot; to link syllabus concepts.
                                 </p>
                               ) : (
                                 assignedTopics.map((topic) => (
                                   <div
                                     key={topic._id}
-                                    className="flex items-center justify-between p-1.5 rounded-lg bg-[#1C1C1C] border border-[#282828] text-xs"
+                                    className="flex items-center justify-between p-1.5 rounded-lg bg-[var(--card-elevated)] border border-border text-xs"
                                   >
                                     <span
                                       className={cn(
@@ -676,7 +676,7 @@ export default function CourseWorkspacePage({
                               setAssigningExam(exam as ExamItemData);
                               setIsAssignModalOpen(true);
                             }}
-                            className="w-full text-xs bg-[#181818] border-[#2A2A2A] hover:bg-neutral-800 text-neutral-200 justify-center"
+                            className="w-full text-xs bg-card border-border hover:bg-[var(--card-elevated)] text-neutral-200 justify-center"
                           >
                             <Tag className="w-3.5 h-3.5 mr-1.5 text-primary" />
                             Manage Topics Assignment
@@ -694,7 +694,7 @@ export default function CourseWorkspacePage({
           {activeTab === "spaced-repetition" && (
             <div className="space-y-4">
               {/* Educational Banner */}
-              <div className="bg-[#141414] border border-[#262626] rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="bg-card border border-border rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <RotateCcw className="w-4 h-4 text-purple-400" />
@@ -722,7 +722,7 @@ export default function CourseWorkspacePage({
 
               {/* Topics Spaced Repetition Matrix */}
               {course.topics.length === 0 ? (
-                <div className="bg-[#141414] border border-dashed border-[#262626] rounded-2xl p-8 text-center space-y-2">
+                <div className="bg-card border border-dashed border-border rounded-2xl p-8 text-center space-y-2">
                   <RotateCcw className="w-8 h-8 text-neutral-600 mx-auto" />
                   <h4 className="text-xs font-bold text-white">No Topics in this Course</h4>
                   <p className="text-xs text-neutral-400 max-w-xs mx-auto">
@@ -738,7 +738,7 @@ export default function CourseWorkspacePage({
                     return (
                       <div
                         key={topic._id}
-                        className="bg-[#161616] border border-[#242424] p-4 rounded-xl space-y-3"
+                        className="bg-card border border-border p-4 rounded-xl space-y-3"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div className="space-y-0.5">
@@ -753,7 +753,7 @@ export default function CourseWorkspacePage({
                               ) : (
                                 <Badge
                                   variant="outline"
-                                  className="text-neutral-500 border-neutral-700 text-[10px]"
+                                  className="text-muted-foreground border-neutral-700 text-[10px]"
                                 >
                                   Unstudied
                                 </Badge>
@@ -771,7 +771,7 @@ export default function CourseWorkspacePage({
                               size="xs"
                               variant="outline"
                               onClick={() => markTopicStudied({ topicId: topic._id, studied: true })}
-                              className="text-xs border-[#333333] hover:bg-emerald-500/20 hover:text-emerald-300 shrink-0"
+                              className="text-xs border-[var(--border-hover)] hover:bg-emerald-500/20 hover:text-emerald-300 shrink-0"
                             >
                               <Check className="w-3 h-3 mr-1" />
                               Mark Studied
@@ -800,7 +800,7 @@ export default function CourseWorkspacePage({
                                       ? "bg-rose-500/10 border-rose-500/30 text-rose-300"
                                       : isDue
                                       ? "bg-primary/10 border-primary/30 text-primary"
-                                      : "bg-[#1E1E1E] border-[#2A2A2A] text-neutral-400"
+                                      : "bg-[var(--card-elevated)] border-border text-neutral-400"
                                   )}
                                 >
                                   <div className="flex items-center justify-between">
@@ -823,7 +823,7 @@ export default function CourseWorkspacePage({
                                   {sch && !isDone && (
                                     <button
                                       onClick={() => completeReview({ reviewScheduleId: sch._id })}
-                                      className="mt-1 w-full py-1 rounded bg-[#2A2A2A] hover:bg-emerald-500/20 hover:text-emerald-300 text-[10px] font-semibold text-neutral-300 transition-colors cursor-pointer"
+                                      className="mt-1 w-full py-1 rounded bg-secondary hover:bg-emerald-500/20 hover:text-emerald-300 text-[10px] font-semibold text-neutral-300 transition-colors cursor-pointer"
                                     >
                                       Mark Done
                                     </button>

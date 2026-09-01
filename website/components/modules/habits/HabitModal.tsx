@@ -138,15 +138,15 @@ export function HabitFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in">
-      <div className="relative w-full max-w-lg rounded-2xl bg-[#171717] border border-[#2B2B2B] p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto custom-scrollbar">
-        <div className="flex items-center justify-between pb-3 border-b border-[#262626]">
+      <div className="relative w-full max-w-lg rounded-2xl bg-card border border-border p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div className="flex items-center justify-between pb-3 border-b border-border">
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-emerald-400" />
             <span>{habit ? "Edit Habit" : "Create New Habit"}</span>
           </h2>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-[#252525] transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -157,7 +157,7 @@ export function HabitFormModal({
             <button
               type="button"
               onClick={() => setShowIconPicker(!showIconPicker)}
-              className="w-12 h-12 rounded-xl flex items-center justify-center text-xl transition-transform hover:scale-105 cursor-pointer shadow-md shrink-0 border border-[#333333]"
+              className="w-12 h-12 rounded-xl flex items-center justify-center text-xl transition-transform hover:scale-105 cursor-pointer shadow-md shrink-0 border border-[var(--border-hover)]"
               style={{ backgroundColor: `${color}20`, color }}
               title="Change Icon"
             >
@@ -170,7 +170,7 @@ export function HabitFormModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g., Morning Meditation, Read 20 Pages..."
-                className="bg-[#1C1C1C] border-[#2E2E2E] text-white focus-visible:ring-emerald-500 rounded-xl"
+                className="bg-[var(--card-elevated)] border-border text-white focus-visible:ring-emerald-500 rounded-xl"
                 autoFocus
                 required
               />
@@ -178,7 +178,7 @@ export function HabitFormModal({
           </div>
 
           {showIconPicker && (
-            <div className="p-3 rounded-xl bg-[#121212] border border-[#2D2D2D] space-y-2">
+            <div className="p-3 rounded-xl bg-background border border-border space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-neutral-400">Select Icon or Emoji</span>
                 <button
@@ -228,7 +228,7 @@ export function HabitFormModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Why this habit matters..."
-              className="bg-[#1C1C1C] border-[#2E2E2E] text-white focus-visible:ring-emerald-500 rounded-xl"
+              className="bg-[var(--card-elevated)] border-border text-white focus-visible:ring-emerald-500 rounded-xl"
             />
           </div>
 
@@ -248,7 +248,7 @@ export function HabitFormModal({
                     "py-2 px-3 rounded-xl text-xs font-semibold transition-all border cursor-pointer text-center",
                     frequencyType === f.id
                       ? "bg-emerald-500/15 border-emerald-500 text-emerald-400 font-bold"
-                      : "bg-[#1C1C1C] border-[#2E2E2E] text-neutral-400 hover:text-white"
+                      : "bg-[var(--card-elevated)] border-border text-neutral-400 hover:text-white"
                   )}
                 >
                   {f.label}
@@ -269,7 +269,7 @@ export function HabitFormModal({
                         "flex-1 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer",
                         active
                           ? "bg-emerald-600 text-white shadow-xs"
-                          : "bg-[#222222] text-neutral-500 hover:bg-[#2A2A2A] hover:text-neutral-300"
+                          : "bg-popover text-muted-foreground hover:bg-[var(--card-elevated)] hover:text-neutral-300"
                       )}
                     >
                       {dayName}
@@ -292,7 +292,7 @@ export function HabitFormModal({
                         "w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer",
                         timesPerWeek === num
                           ? "bg-emerald-600 text-white"
-                          : "bg-[#222222] text-neutral-400 hover:text-white"
+                          : "bg-popover text-neutral-400 hover:text-white"
                       )}
                     >
                       {num}x
@@ -317,8 +317,8 @@ export function HabitFormModal({
                     className={cn(
                       "py-2 px-2 rounded-xl text-xs font-medium transition-all border cursor-pointer flex flex-col items-center justify-center gap-1",
                       active
-                        ? "bg-[#2A2A2A] border-emerald-500 text-white font-bold shadow-xs"
-                        : "bg-[#1C1C1C] border-[#2E2E2E] text-neutral-400 hover:text-white"
+                        ? "bg-secondary border-emerald-500 text-white font-bold shadow-xs"
+                        : "bg-[var(--card-elevated)] border-border text-neutral-400 hover:text-white"
                     )}
                   >
                     <Icon className={cn("w-4 h-4", config.color)} />
@@ -337,7 +337,7 @@ export function HabitFormModal({
                 value={targetCount}
                 onChange={(e) => setTargetCount(e.target.value)}
                 placeholder="e.g., 8, 20, 1000"
-                className="bg-[#1C1C1C] border-[#2E2E2E] text-white focus-visible:ring-emerald-500 rounded-xl"
+                className="bg-[var(--card-elevated)] border-border text-white focus-visible:ring-emerald-500 rounded-xl"
               />
             </div>
             <div className="space-y-1">
@@ -346,12 +346,12 @@ export function HabitFormModal({
                 value={targetUnit}
                 onChange={(e) => setTargetUnit(e.target.value)}
                 placeholder="e.g., glasses, pages, mins"
-                className="bg-[#1C1C1C] border-[#2E2E2E] text-white focus-visible:ring-emerald-500 rounded-xl"
+                className="bg-[var(--card-elevated)] border-border text-white focus-visible:ring-emerald-500 rounded-xl"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#262626]">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
             <Button
               type="button"
               variant="ghost"
@@ -438,7 +438,7 @@ export function HabitDetailDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-in fade-in">
-      <div className="w-full max-w-md bg-[#161616] border-l border-[#2B2B2B] h-full flex flex-col justify-between shadow-2xl p-6 overflow-y-auto custom-scrollbar space-y-6">
+      <div className="w-full max-w-md bg-card border-l border-border h-full flex flex-col justify-between shadow-2xl p-6 overflow-y-auto custom-scrollbar space-y-6">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <Badge
@@ -472,7 +472,7 @@ export function HabitDetailDrawer({
           </div>
 
           <div className="grid grid-cols-3 gap-2.5">
-            <div className="p-3 rounded-xl bg-[#1C1C1C] border border-[#2B2B2B] text-center space-y-1">
+            <div className="p-3 rounded-xl bg-[var(--card-elevated)] border border-border text-center space-y-1">
               <span className="text-[10px] uppercase font-bold text-neutral-400 flex items-center justify-center gap-1">
                 <Flame className="w-3 h-3 text-amber-400 fill-amber-400" />
                 Streak
@@ -480,7 +480,7 @@ export function HabitDetailDrawer({
               <p className="text-xl font-black font-mono text-amber-400">{habit.currentStreak || 0}d</p>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#1C1C1C] border border-[#2B2B2B] text-center space-y-1">
+            <div className="p-3 rounded-xl bg-[var(--card-elevated)] border border-border text-center space-y-1">
               <span className="text-[10px] uppercase font-bold text-neutral-400 flex items-center justify-center gap-1">
                 <Trophy className="w-3 h-3 text-purple-400" />
                 Best
@@ -488,7 +488,7 @@ export function HabitDetailDrawer({
               <p className="text-xl font-black font-mono text-purple-400">{habit.longestStreak || 0}d</p>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#1C1C1C] border border-[#2B2B2B] text-center space-y-1">
+            <div className="p-3 rounded-xl bg-[var(--card-elevated)] border border-border text-center space-y-1">
               <span className="text-[10px] uppercase font-bold text-neutral-400 flex items-center justify-center gap-1">
                 <TrendingUp className="w-3 h-3 text-emerald-400" />
                 Total
@@ -505,7 +505,7 @@ export function HabitDetailDrawer({
                 { label: "30 Days", rate: habit.rate30d ?? 0 },
                 { label: "90 Days", rate: habit.rate90d ?? 0 },
               ].map((r) => (
-                <div key={r.label} className="p-2.5 rounded-xl bg-[#1A1A1A] border border-[#262626] text-center space-y-0.5">
+                <div key={r.label} className="p-2.5 rounded-xl bg-[var(--card-elevated)] border border-border text-center space-y-0.5">
                   <span className="text-[11px] text-neutral-400">{r.label}</span>
                   <p className="text-base font-black font-mono" style={{ color: colorHex }}>
                     {r.rate}%
@@ -515,7 +515,7 @@ export function HabitDetailDrawer({
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-[#292929] space-y-3">
+          <div className="p-4 rounded-2xl bg-[var(--card-elevated)] border border-[#292929] space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="text-sm font-bold text-white">{monthName}</h4>
@@ -524,13 +524,13 @@ export function HabitDetailDrawer({
               <div className="flex items-center gap-1">
                 <button
                   onClick={prevMonth}
-                  className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#282828] cursor-pointer"
+                  className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button
                   onClick={nextMonth}
-                  className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#282828] cursor-pointer"
+                  className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -560,7 +560,7 @@ export function HabitDetailDrawer({
                       "w-8 h-8 rounded-lg flex items-center justify-center text-xs font-mono font-semibold transition-all cursor-pointer select-none",
                       !cell.isCurrentMonth && "opacity-20 cursor-default",
                       cell.isCurrentMonth && isDone && "text-white font-bold shadow-xs scale-100",
-                      cell.isCurrentMonth && !isDone && "bg-[#222222] text-neutral-400 hover:bg-[#2C2C2C] hover:text-white",
+                      cell.isCurrentMonth && !isDone && "bg-popover text-neutral-400 hover:bg-[#2C2C2C] hover:text-white",
                       isToday && !isDone && "ring-1 ring-white/60 font-bold"
                     )}
                     style={{
@@ -576,7 +576,7 @@ export function HabitDetailDrawer({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-4 border-t border-[#262626]">
+        <div className="flex items-center justify-between gap-2 pt-4 border-t border-border">
           <Button
             variant="outline"
             size="sm"
@@ -584,7 +584,7 @@ export function HabitDetailDrawer({
               onEditHabit(habit);
               onClose();
             }}
-            className="gap-2 text-xs font-semibold bg-[#1C1C1C] border-[#2D2D2D] hover:bg-[#252525] text-neutral-200 rounded-xl cursor-pointer"
+            className="gap-2 text-xs font-semibold bg-[var(--card-elevated)] border-border hover:bg-[var(--card-elevated)] text-neutral-200 rounded-xl cursor-pointer"
           >
             <Edit2 className="w-3.5 h-3.5" />
             Edit
@@ -597,7 +597,7 @@ export function HabitDetailDrawer({
               onArchiveHabit(habit._id);
               onClose();
             }}
-            className="gap-2 text-xs font-semibold bg-[#1C1C1C] border-[#2D2D2D] hover:bg-[#252525] text-neutral-200 rounded-xl cursor-pointer"
+            className="gap-2 text-xs font-semibold bg-[var(--card-elevated)] border-border hover:bg-[var(--card-elevated)] text-neutral-200 rounded-xl cursor-pointer"
           >
             <Archive className="w-3.5 h-3.5" />
             {habit.archived ? "Unarchive" : "Archive"}

@@ -84,7 +84,7 @@ export function CalendarSubSidebar({
   };
 
   return (
-    <aside className="w-72 shrink-0 h-full bg-[#161616] border-r border-[#242424] flex flex-col select-none animate-in slide-in-from-left-2 duration-150">
+    <aside className="w-72 shrink-0 h-full bg-card border-r border-border flex flex-col select-none animate-in slide-in-from-left-2 duration-150">
       <div className="p-4 pb-3 flex items-center justify-between border-b border-[#222222]">
         <div className="flex items-center gap-2">
           <CalendarIcon className="w-4 h-4 text-primary" />
@@ -100,7 +100,7 @@ export function CalendarSubSidebar({
             setCatColor(PALETTE_COLORS[0].hex);
             setShowAddCatModal(true);
           }}
-          className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-[#252525] transition-colors cursor-pointer"
+          className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
           title="Create New Category"
         >
           <Plus className="w-4 h-4" />
@@ -116,7 +116,7 @@ export function CalendarSubSidebar({
           return (
             <div
               key={cat.id}
-              className="relative flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-[#1E1E1E] transition-colors group/cat"
+              className="relative flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-[var(--card-elevated)] transition-colors group/cat"
             >
               <div className="flex items-center gap-2.5 truncate flex-1">
                 <button
@@ -147,7 +147,7 @@ export function CalendarSubSidebar({
               </div>
 
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-mono text-neutral-500">
+                <span className="text-[11px] font-mono text-muted-foreground">
                   {catEvents.length}
                 </span>
 
@@ -157,7 +157,7 @@ export function CalendarSubSidebar({
                     e.stopPropagation();
                     onQuickAdd?.(cat.id);
                   }}
-                  className="p-1 text-neutral-500 hover:text-white rounded opacity-0 group-hover/cat:opacity-100 transition-opacity cursor-pointer"
+                  className="p-1 text-muted-foreground hover:text-white rounded opacity-0 group-hover/cat:opacity-100 transition-opacity cursor-pointer"
                   title={`Add event to ${cat.label}`}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -169,7 +169,7 @@ export function CalendarSubSidebar({
                     e.stopPropagation();
                     setOpenMenuCatId(isMenuOpen ? null : cat.id);
                   }}
-                  className="p-1 text-neutral-500 hover:text-white rounded opacity-0 group-hover/cat:opacity-100 transition-opacity cursor-pointer"
+                  className="p-1 text-muted-foreground hover:text-white rounded opacity-0 group-hover/cat:opacity-100 transition-opacity cursor-pointer"
                   title="Category Options"
                 >
                   <MoreHorizontal className="w-3.5 h-3.5" />
@@ -177,7 +177,7 @@ export function CalendarSubSidebar({
               </div>
 
               {isMenuOpen && (
-                <div className="absolute right-2 top-full mt-1 w-32 rounded-xl bg-[#222222] border border-[#333333] p-1 shadow-2xl z-40 animate-in fade-in zoom-in-95">
+                <div className="absolute right-2 top-full mt-1 w-32 rounded-xl bg-popover border border-[var(--border-hover)] p-1 shadow-2xl z-40 animate-in fade-in zoom-in-95">
                   <button
                     type="button"
                     onClick={() => {
@@ -209,7 +209,7 @@ export function CalendarSubSidebar({
         })}
 
         {categories.length === 0 && (
-          <div className="px-3 py-6 text-center text-xs text-neutral-500 space-y-2">
+          <div className="px-3 py-6 text-center text-xs text-muted-foreground space-y-2">
             <p>No categories yet</p>
             <button
               type="button"
@@ -229,8 +229,8 @@ export function CalendarSubSidebar({
 
       {(showAddCatModal || editingCategory) && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-sm bg-[#1A1A1A] border border-[#2D2D2D] rounded-2xl shadow-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#282828] pb-3">
+          <div className="w-full max-w-sm bg-[var(--card-elevated)] border border-border rounded-2xl shadow-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <h3 className="text-sm font-bold text-white">
                 {editingCategory ? "Edit Category" : "Create Category"}
               </h3>
@@ -259,7 +259,7 @@ export function CalendarSubSidebar({
                   value={catName}
                   onChange={(e) => setCatName(e.target.value)}
                   placeholder="e.g. Design Syncs, Fitness, Research"
-                  className="text-xs h-9 rounded-xl bg-[#121212] border-[#2A2A2A] text-white"
+                  className="text-xs h-9 rounded-xl bg-background border-border text-white"
                 />
               </div>
 

@@ -112,10 +112,10 @@ export function UnifiedItemDetailDrawer({
   };
 
   return (
-    <div className="fixed inset-y-0 right-0 z-50 w-full sm:w-96 bg-[#161616] border-l border-[#282828] shadow-2xl flex flex-col animate-in slide-in-from-right duration-200 select-none">
-      <div className="h-14 border-b border-[#242424] px-4 flex items-center justify-between shrink-0">
+    <div className="fixed inset-y-0 right-0 z-50 w-full sm:w-96 bg-card border-l border-border shadow-2xl flex flex-col animate-in slide-in-from-right duration-200 select-none">
+      <div className="h-14 border-b border-border px-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-[#222222] border border-[#333333] text-white flex items-center justify-center">
+          <div className="w-7 h-7 rounded-lg bg-popover border border-[var(--border-hover)] text-white flex items-center justify-center">
             <IconComp className="w-4 h-4" />
           </div>
           <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider">
@@ -126,7 +126,7 @@ export function UnifiedItemDetailDrawer({
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#222222] transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-popover transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -155,12 +155,12 @@ export function UnifiedItemDetailDrawer({
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="text-sm font-bold bg-[#121212] border-[#2A2A2A] text-white rounded-xl h-9.5 flex-1"
+              className="text-sm font-bold bg-background border-border text-white rounded-xl h-9.5 flex-1"
             />
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-[#121212] border border-[#262626] space-y-3">
+        <div className="p-3.5 rounded-xl bg-background border border-border space-y-3">
           <div className="space-y-1">
             <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
               Date
@@ -169,7 +169,7 @@ export function UnifiedItemDetailDrawer({
               type="date"
               value={dateStr}
               onChange={(e) => setDateStr(e.target.value)}
-              className="w-full text-xs font-mono bg-[#1A1A1A] border border-[#2D2D2D] text-white rounded-lg px-2.5 py-1.5 cursor-pointer"
+              className="w-full text-xs font-mono bg-[var(--card-elevated)] border border-border text-white rounded-lg px-2.5 py-1.5 cursor-pointer"
             />
           </div>
 
@@ -182,7 +182,7 @@ export function UnifiedItemDetailDrawer({
                 type="time"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="text-xs h-8.5 rounded-lg font-mono bg-[#1A1A1A] border-[#2A2A2A] text-white"
+                className="text-xs h-8.5 rounded-lg font-mono bg-[var(--card-elevated)] border-border text-white"
               />
             </div>
             {!isTask && (
@@ -194,7 +194,7 @@ export function UnifiedItemDetailDrawer({
                   type="time"
                   value={endTime}
                   onChange={(e) => setEndTime(e.target.value)}
-                  className="text-xs h-8.5 rounded-lg font-mono bg-[#1A1A1A] border-[#2A2A2A] text-white"
+                  className="text-xs h-8.5 rounded-lg font-mono bg-[var(--card-elevated)] border-border text-white"
                 />
               </div>
             )}
@@ -211,7 +211,7 @@ export function UnifiedItemDetailDrawer({
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="e.g. Conference Room or Zoom"
-              className="text-xs h-9 rounded-xl bg-[#121212] border-[#2A2A2A] text-white"
+              className="text-xs h-9 rounded-xl bg-background border-border text-white"
             />
           </div>
         )}
@@ -225,7 +225,7 @@ export function UnifiedItemDetailDrawer({
             value={subtitle}
             onChange={(e) => setSubtitle(e.target.value)}
             placeholder="Add notes or details..."
-            className="w-full text-xs bg-[#121212] border border-[#2A2A2A] text-white rounded-xl p-2.5 resize-none focus:outline-hidden focus:border-primary"
+            className="w-full text-xs bg-background border border-border text-white rounded-xl p-2.5 resize-none focus:outline-hidden focus:border-primary"
           />
         </div>
 
@@ -238,13 +238,13 @@ export function UnifiedItemDetailDrawer({
               {bulletPoints.map((bp, idx) => (
                 <li
                   key={idx}
-                  className="flex items-center justify-between gap-2 text-xs text-neutral-200 bg-[#121212] px-2.5 py-1.5 rounded-lg border border-[#242424]"
+                  className="flex items-center justify-between gap-2 text-xs text-neutral-200 bg-background px-2.5 py-1.5 rounded-lg border border-border"
                 >
                   <span className="truncate">{bp}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveBullet(idx)}
-                    className="text-neutral-500 hover:text-rose-400 p-0.5 cursor-pointer"
+                    className="text-muted-foreground hover:text-rose-400 p-0.5 cursor-pointer"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -263,14 +263,14 @@ export function UnifiedItemDetailDrawer({
                 }
               }}
               placeholder="Add bullet item and press Enter..."
-              className="text-xs h-8 rounded-lg bg-[#121212] border-[#2A2A2A] text-white"
+              className="text-xs h-8 rounded-lg bg-background border-border text-white"
             />
             <Button
               type="button"
               variant="outline"
               size="xs"
               onClick={handleAddBullet}
-              className="h-8 rounded-lg px-2.5 bg-[#222222] border-[#333333] text-white cursor-pointer shrink-0"
+              className="h-8 rounded-lg px-2.5 bg-popover border-[var(--border-hover)] text-white cursor-pointer shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
             </Button>
@@ -300,7 +300,7 @@ export function UnifiedItemDetailDrawer({
         </div>
       </div>
 
-      <div className="p-4 border-t border-[#242424] flex items-center justify-between shrink-0 bg-[#141414]">
+      <div className="p-4 border-t border-border flex items-center justify-between shrink-0 bg-card">
         {onDelete ? (
           <Button
             variant="ghost"

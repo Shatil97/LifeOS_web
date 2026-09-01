@@ -66,17 +66,17 @@ export function CreateListModal({
 
   return (
     <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
-      <div className="w-full max-w-[420px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-6 shadow-2xl space-y-5 select-none font-sans">
+      <div className="w-full max-w-[420px] rounded-2xl bg-[var(--card-elevated)] border border-border p-6 shadow-2xl space-y-5 select-none font-sans">
         <h3 className="text-center text-base font-bold text-white tracking-wide">
           {isEditing ? "Edit List" : "New List"}
         </h3>
 
         <form onSubmit={onSubmit} className="space-y-4">
-          <div className="relative flex items-center gap-2.5 p-2 rounded-xl bg-[#121212] border border-[#2D2D2D] focus-within:border-primary">
+          <div className="relative flex items-center gap-2.5 p-2 rounded-xl bg-background border border-border focus-within:border-primary">
             <button
               type="button"
               onClick={() => setShowIconPicker(!showIconPicker)}
-              className="w-10 h-10 rounded-lg bg-[#222222] border border-[#333333] hover:bg-[#2A2A2A] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
+              className="w-10 h-10 rounded-lg bg-popover border border-[var(--border-hover)] hover:bg-[var(--card-elevated)] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
               title="Pick Icon"
             >
               <RenderIcon icon={icon} color={color} className="text-lg" />
@@ -123,7 +123,7 @@ export function CreateListModal({
                   }}
                   title={co.label}
                 >
-                  {co.value === "none" && <X className="w-3 h-3 text-neutral-500" />}
+                  {co.value === "none" && <X className="w-3 h-3 text-muted-foreground" />}
                 </button>
               ))}
             </div>
@@ -132,15 +132,15 @@ export function CreateListModal({
           {/* View Type Row */}
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="text-neutral-400 font-medium shrink-0">View Type</span>
-            <div className="flex items-center gap-1 bg-[#121212] p-1 rounded-lg border border-[#282828]">
+            <div className="flex items-center gap-1 bg-background p-1 rounded-lg border border-border">
               <button
                 type="button"
                 onClick={() => setViewType("list")}
                 className={cn(
                   "p-1.5 rounded-md transition-all cursor-pointer",
                   viewType === "list"
-                    ? "bg-[#252525] text-primary border border-primary/40 shadow-xs"
-                    : "text-neutral-500 hover:text-white"
+                    ? "bg-secondary text-primary border border-primary/40 shadow-xs"
+                    : "text-muted-foreground hover:text-white"
                 )}
                 title="List View"
               >
@@ -152,8 +152,8 @@ export function CreateListModal({
                 className={cn(
                   "p-1.5 rounded-md transition-all cursor-pointer",
                   viewType === "kanban"
-                    ? "bg-[#252525] text-primary border border-primary/40 shadow-xs"
-                    : "text-neutral-500 hover:text-white"
+                    ? "bg-secondary text-primary border border-primary/40 shadow-xs"
+                    : "text-muted-foreground hover:text-white"
                 )}
                 title="Kanban View"
               >
@@ -165,8 +165,8 @@ export function CreateListModal({
                 className={cn(
                   "p-1.5 rounded-md transition-all cursor-pointer",
                   viewType === "timeline"
-                    ? "bg-[#252525] text-primary border border-primary/40 shadow-xs"
-                    : "text-neutral-500 hover:text-white"
+                    ? "bg-secondary text-primary border border-primary/40 shadow-xs"
+                    : "text-muted-foreground hover:text-white"
                 )}
                 title="Timeline View"
               >
@@ -183,7 +183,7 @@ export function CreateListModal({
               onChange={(e) =>
                 setFolderId(e.target.value === "none" ? undefined : e.target.value)
               }
-              className="bg-[#121212] border border-[#2D2D2D] text-neutral-200 text-xs rounded-lg px-3 py-1.5 outline-none cursor-pointer min-w-[160px] text-right"
+              className="bg-background border border-border text-neutral-200 text-xs rounded-lg px-3 py-1.5 outline-none cursor-pointer min-w-[160px] text-right"
             >
               <option value="none">None</option>
               {folders.map((f) => (
@@ -195,7 +195,7 @@ export function CreateListModal({
           </div>
 
           {/* Footer Buttons */}
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#282828]">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
             <Button
               type="button"
               variant="ghost"
@@ -249,17 +249,17 @@ export function CreateFolderModal({
 
   return (
     <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
-      <div className="w-full max-w-[420px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-6 shadow-2xl space-y-5 select-none font-sans">
+      <div className="w-full max-w-[420px] rounded-2xl bg-[var(--card-elevated)] border border-border p-6 shadow-2xl space-y-5 select-none font-sans">
         <h3 className="text-center text-base font-bold text-white tracking-wide">
           {isEditing ? "Edit Folder" : "New Folder"}
         </h3>
 
         <form onSubmit={onSubmit} className="space-y-4">
-          <div className="relative flex items-center gap-2.5 p-2 rounded-xl bg-[#121212] border border-[#2D2D2D] focus-within:border-primary">
+          <div className="relative flex items-center gap-2.5 p-2 rounded-xl bg-background border border-border focus-within:border-primary">
             <button
               type="button"
               onClick={() => setShowIconPicker(!showIconPicker)}
-              className="w-10 h-10 rounded-lg bg-[#222222] border border-[#333333] hover:bg-[#2A2A2A] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
+              className="w-10 h-10 rounded-lg bg-popover border border-[var(--border-hover)] hover:bg-[var(--card-elevated)] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
               title="Pick Icon"
             >
               <RenderIcon icon={icon} color={color} className="text-lg" />
@@ -305,13 +305,13 @@ export function CreateFolderModal({
                   }}
                   title={co.label}
                 >
-                  {co.value === "none" && <X className="w-3 h-3 text-neutral-500" />}
+                  {co.value === "none" && <X className="w-3 h-3 text-muted-foreground" />}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#282828]">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
             <Button
               type="button"
               variant="ghost"
@@ -363,17 +363,17 @@ export function DragToGroupModal({
 
   return (
     <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
-      <div className="w-full max-w-[420px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] p-6 shadow-2xl space-y-4 select-none font-sans">
+      <div className="w-full max-w-[420px] rounded-2xl bg-[var(--card-elevated)] border border-border p-6 shadow-2xl space-y-4 select-none font-sans">
         <h3 className="text-center text-base font-bold text-white flex items-center justify-center gap-2">
           <FolderPlus className="w-5 h-5 text-primary" />
           <span>Create Group / Folder</span>
         </h3>
 
-        <div className="relative flex items-center gap-2.5 p-2 rounded-xl bg-[#121212] border border-[#2D2D2D] focus-within:border-primary">
+        <div className="relative flex items-center gap-2.5 p-2 rounded-xl bg-background border border-border focus-within:border-primary">
           <button
             type="button"
             onClick={() => setShowIconPicker(!showIconPicker)}
-            className="w-10 h-10 rounded-lg bg-[#222222] border border-[#333333] hover:bg-[#2A2A2A] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
+            className="w-10 h-10 rounded-lg bg-popover border border-[var(--border-hover)] hover:bg-[var(--card-elevated)] flex items-center justify-center text-lg cursor-pointer transition-all shrink-0"
             title="Pick Icon"
           >
             <RenderIcon
@@ -406,7 +406,7 @@ export function DragToGroupModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#282828]">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
           <Button
             type="button"
             variant="ghost"

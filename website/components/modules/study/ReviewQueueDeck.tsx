@@ -37,7 +37,7 @@ export function ReviewQueueDeck({
 
   if (reviews.length === 0 || reviews.every((r) => r.isCompleted)) {
     return (
-      <div className="bg-[#181818] border border-[#262626] rounded-2xl p-6 text-center space-y-2">
+      <div className="bg-card border border-border rounded-2xl p-6 text-center space-y-2">
         <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
           <CheckCheck className="w-6 h-6" />
         </div>
@@ -53,9 +53,9 @@ export function ReviewQueueDeck({
   }
 
   return (
-    <div className="bg-[#181818] border border-[#262626] rounded-2xl p-5 space-y-4 shadow-sm">
+    <div className="bg-card border border-border rounded-2xl p-5 space-y-4 shadow-sm">
       {/* Header with Filter Pills */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#242424] pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/25 flex items-center justify-center text-primary">
             <RotateCcw className="w-4 h-4" />
@@ -77,7 +77,7 @@ export function ReviewQueueDeck({
             className={cn(
               "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
               activeFilter === "all"
-                ? "bg-[#2A2A2A] text-white shadow-xs"
+                ? "bg-secondary text-white shadow-xs"
                 : "text-neutral-400 hover:text-white"
             )}
           >
@@ -116,7 +116,7 @@ export function ReviewQueueDeck({
               className={cn(
                 "px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer",
                 activeFilter === "upcoming"
-                  ? "bg-[#2A2A2A] text-sky-400 shadow-xs"
+                  ? "bg-secondary text-sky-400 shadow-xs"
                   : "text-neutral-400 hover:text-white"
               )}
             >
@@ -137,8 +137,8 @@ export function ReviewQueueDeck({
                 rev.isOverdue
                   ? "bg-rose-500/5 border-rose-500/20 hover:border-rose-500/40"
                   : rev.isDueToday
-                  ? "bg-[#202020] border-[#2E2E2E] hover:border-primary/40"
-                  : "bg-[#1C1C1C] border-[#262626] hover:border-[#333333]"
+                  ? "bg-[#202020] border-border hover:border-primary/40"
+                  : "bg-[var(--card-elevated)] border-border hover:border-[var(--border-hover)]"
               )}
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -157,7 +157,7 @@ export function ReviewQueueDeck({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[#292929] text-primary border border-primary/20">
+                    <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-secondary text-primary border border-primary/20">
                       {rev.courseCode}
                     </span>
                     <h5 className="text-xs font-semibold text-neutral-200 truncate group-hover:text-white">
@@ -189,7 +189,7 @@ export function ReviewQueueDeck({
                 size="xs"
                 variant="outline"
                 onClick={() => onCompleteReview(rev._id)}
-                className="text-xs font-semibold border-[#333333] hover:bg-emerald-500/20 hover:text-emerald-300 hover:border-emerald-500/40 rounded-lg shrink-0 gap-1"
+                className="text-xs font-semibold border-[var(--border-hover)] hover:bg-emerald-500/20 hover:text-emerald-300 hover:border-emerald-500/40 rounded-lg shrink-0 gap-1"
               >
                 <Check className="w-3.5 h-3.5" />
                 Done

@@ -20,7 +20,7 @@ export function StudyStatsHeader({
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
       {/* 1. Enrolled Credits */}
-      <div className="bg-[#181818] border border-[#262626] rounded-xl p-3.5 flex items-center justify-between shadow-xs">
+      <div className="bg-card border border-border rounded-xl p-3.5 flex items-center justify-between shadow-xs">
         <div className="space-y-1">
           <p className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider">
             Enrolled Credits
@@ -40,7 +40,7 @@ export function StudyStatsHeader({
       </div>
 
       {/* 2. Syllabus Completion */}
-      <div className="bg-[#181818] border border-[#262626] rounded-xl p-3.5 flex items-center justify-between shadow-xs">
+      <div className="bg-card border border-border rounded-xl p-3.5 flex items-center justify-between shadow-xs">
         <div className="space-y-1">
           <p className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider">
             Syllabus Covered
@@ -58,7 +58,7 @@ export function StudyStatsHeader({
       </div>
 
       {/* 3. Spaced Repetition Due */}
-      <div className="bg-[#181818] border border-[#262626] rounded-xl p-3.5 flex items-center justify-between shadow-xs">
+      <div className="bg-card border border-border rounded-xl p-3.5 flex items-center justify-between shadow-xs">
         <div className="space-y-1">
           <p className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider">
             Reviews Due
@@ -92,7 +92,7 @@ export function StudyStatsHeader({
       </div>
 
       {/* 4. Upcoming Exams */}
-      <div className="bg-[#181818] border border-[#262626] rounded-xl p-3.5 flex items-center justify-between shadow-xs">
+      <div className="bg-card border border-border rounded-xl p-3.5 flex items-center justify-between shadow-xs">
         <div className="space-y-1">
           <p className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider">
             Upcoming Exams

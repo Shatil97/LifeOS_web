@@ -19,17 +19,17 @@ export function HabitHeatmapMatrix({
 }) {
   if (habits.length === 0) {
     return (
-      <div className="p-8 text-center rounded-2xl bg-[#161616] border border-[#262626] text-neutral-500 text-xs">
+      <div className="p-8 text-center rounded-2xl bg-card border border-border text-muted-foreground text-xs">
         No active habits to display in matrix view.
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto custom-scrollbar rounded-2xl bg-[#161616] border border-[#262626] shadow-md p-4">
+    <div className="overflow-x-auto custom-scrollbar rounded-2xl bg-card border border-border shadow-md p-4">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="border-b border-[#262626] text-left">
+          <tr className="border-b border-border text-left">
             <th className="pb-3 text-xs font-bold text-neutral-400 uppercase tracking-wider pl-2 min-w-[200px]">
               Habit
             </th>
@@ -41,7 +41,7 @@ export function HabitHeatmapMatrix({
                 <div className={cn("text-[10px] font-sans font-bold", d.isToday ? "text-emerald-400" : "text-neutral-400")}>
                   {d.label}
                 </div>
-                <div className={cn("text-xs font-mono font-bold", d.isToday ? "text-white" : "text-neutral-500")}>
+                <div className={cn("text-xs font-mono font-bold", d.isToday ? "text-white" : "text-muted-foreground")}>
                   {d.dayNum}
                 </div>
               </th>
@@ -52,7 +52,7 @@ export function HabitHeatmapMatrix({
           {habits.map((habit) => {
             const colorHex = habit.color || "#10B981";
             return (
-              <tr key={habit._id} className="hover:bg-[#1A1A1A] transition-colors group">
+              <tr key={habit._id} className="hover:bg-[var(--card-elevated)] transition-colors group">
                 <td className="py-3 pl-2 cursor-pointer" onClick={() => onSelectHabit(habit)}>
                   <div className="flex items-center gap-2.5">
                     <div
@@ -80,16 +80,18 @@ export function HabitHeatmapMatrix({
                     <td key={d.dateStr} className="py-3 text-center px-1">
                       <button
                         type="button"
+                        aria-label={`${habit.name} on ${d.dateStr}: ${isDone ? "Done" : "Incomplete"}`}
                         onClick={() => onToggleCheckIn(habit._id, d.dateStr, !isDone)}
                         className={cn(
-                          "w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-bold font-mono transition-all cursor-pointer mx-auto",
+                          "w-7.5 h-7.5 rounded-lg flex items-center justify-center text-xs font-bold transition-all cursor-pointer mx-auto interactive",
                           isDone
-                            ? "text-white shadow-xs scale-100"
-                            : "bg-[#202020] text-neutral-500 hover:text-white hover:bg-[#2A2A2A]",
-                          d.isToday && !isDone && "ring-1 ring-neutral-500"
+                            ? "text-foreground shadow-md font-bold scale-100 ring-1 ring-white/20"
+                            : "bg-secondary/70 border border-border text-muted-foreground hover:text-foreground hover:bg-[var(--card-elevated)]",
+                          d.isToday && !isDone && "ring-1 ring-primary/60 border-primary/40"
                         )}
                         style={{
                           backgroundColor: isDone ? colorHex : undefined,
+                          color: isDone ? "#121212" : undefined,
                         }}
                         title={`${habit.name} on ${d.dateStr}: ${isDone ? "Done" : "Incomplete"}`}
                       >

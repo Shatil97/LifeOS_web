@@ -97,10 +97,10 @@ export function WeekViewGrid({
   return (
     <div
       onMouseUp={handleMouseUp}
-      className="flex-1 rounded-2xl border border-[#262626] bg-[#121212] overflow-hidden flex flex-col min-h-0 select-none"
+      className="flex-1 rounded-2xl border border-border bg-background overflow-hidden flex flex-col min-h-0 select-none"
     >
-      <div className={cn("grid border-b border-[#242424] bg-[#141414] sticky top-0 z-20", gridTemplateClass)}>
-        <div className="p-3 border-r border-[#242424]" />
+      <div className={cn("grid border-b border-border bg-card sticky top-0 z-20", gridTemplateClass)}>
+        <div className="p-3 border-r border-border" />
 
         {days.map((d, i) => {
           const isToday = toLocalDateString(d) === todayKey;
@@ -111,7 +111,7 @@ export function WeekViewGrid({
             <div
               key={i}
               className={cn(
-                "p-2.5 text-center flex flex-col items-center justify-center gap-1 border-r border-[#242424] last:border-r-0 select-none",
+                "p-2.5 text-center flex flex-col items-center justify-center gap-1 border-r border-border last:border-r-0 select-none",
                 isToday && "bg-white/[0.02]"
               )}
             >
@@ -133,8 +133,8 @@ export function WeekViewGrid({
       </div>
 
       {/* All-Day Items Row Tray */}
-      <div className={cn("grid border-b border-[#242424] bg-[#141414]/70 min-h-[36px]", gridTemplateClass)}>
-        <div className="p-2 border-r border-[#242424] flex items-center justify-end pr-2.5 text-[10px] font-bold text-neutral-500 uppercase">
+      <div className={cn("grid border-b border-border bg-card/70 min-h-[36px]", gridTemplateClass)}>
+        <div className="p-2 border-r border-border flex items-center justify-end pr-2.5 text-[10px] font-bold text-muted-foreground uppercase">
           All-Day
         </div>
 
@@ -144,7 +144,7 @@ export function WeekViewGrid({
           return (
             <div
               key={i}
-              className="p-1 space-y-1 border-r border-[#242424] last:border-r-0 min-h-[32px]"
+              className="p-1 space-y-1 border-r border-border last:border-r-0 min-h-[32px]"
             >
               {allDayItems.map((ev) => {
                 const style = getCategoryStyle(ev.colorTheme || ev.tag);
@@ -195,12 +195,12 @@ export function WeekViewGrid({
       {/* Hourly Timeline Grid */}
       <div className="flex-1 overflow-y-auto custom-scrollbar relative">
         <div className={cn("grid min-h-full", gridTemplateClass)}>
-          <div className="border-r border-[#242424] bg-[#141414] text-right pr-2.5 pt-1 select-none">
+          <div className="border-r border-border bg-card text-right pr-2.5 pt-1 select-none">
             {hours.map((h) => (
               <div
                 key={h}
                 style={{ height: `${slotHeight}px` }}
-                className="text-[11px] font-mono font-medium text-neutral-500 flex items-start justify-end"
+                className="text-[11px] font-mono font-medium text-muted-foreground flex items-start justify-end"
               >
                 <span>{format12Hour(h)}</span>
               </div>
@@ -216,7 +216,7 @@ export function WeekViewGrid({
               <div
                 key={dIdx}
                 className={cn(
-                  "relative divide-y divide-[#202020] border-r border-[#242424] last:border-r-0",
+                  "relative divide-y divide-[#202020] border-r border-border last:border-r-0",
                   isToday && "bg-white/[0.01]"
                 )}
                 style={{ height: `${24 * slotHeight}px` }}

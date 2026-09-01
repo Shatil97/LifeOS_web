@@ -70,8 +70,8 @@ export function NoteConvertTaskModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs select-none animate-in fade-in">
-      <div className="w-full max-w-md rounded-2xl bg-[#161616] border border-[#2A2A2A] shadow-2xl p-6 space-y-4 animate-in zoom-in-95">
-        <div className="flex items-center justify-between border-b border-[#252525] pb-3">
+      <div className="w-full max-w-md rounded-2xl bg-card border border-border shadow-2xl p-6 space-y-4 animate-in zoom-in-95">
+        <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <CheckSquare className="w-5 h-5 text-emerald-400" />
             <h3 className="text-base font-bold text-neutral-100">Convert Note to Task</h3>
@@ -79,7 +79,7 @@ export function NoteConvertTaskModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-md text-neutral-400 hover:text-neutral-200 hover:bg-[#222222] transition-colors cursor-pointer"
+            className="p-1 rounded-md text-neutral-400 hover:text-neutral-200 hover:bg-popover transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -91,7 +91,7 @@ export function NoteConvertTaskModal({
             <Input
               value={customTitle}
               onChange={(e) => setCustomTitle(e.target.value)}
-              className="bg-[#121212] border-[#2A2A2A] text-neutral-200 rounded-lg text-sm"
+              className="bg-background border-border text-neutral-200 rounded-lg text-sm"
               required
             />
           </div>
@@ -102,7 +102,7 @@ export function NoteConvertTaskModal({
               <select
                 value={selectedProjectId}
                 onChange={(e) => setSelectedProjectId(e.target.value)}
-                className="w-full bg-[#121212] border border-[#2A2A2A] text-neutral-200 rounded-lg text-xs p-2 outline-none cursor-pointer"
+                className="w-full bg-background border border-border text-neutral-200 rounded-lg text-xs p-2 outline-none cursor-pointer"
               >
                 <option value="">No Project</option>
                 {projects.map((p) => (
@@ -118,7 +118,7 @@ export function NoteConvertTaskModal({
               <select
                 value={selectedListId}
                 onChange={(e) => setSelectedListId(e.target.value)}
-                className="w-full bg-[#121212] border border-[#2A2A2A] text-neutral-200 rounded-lg text-xs p-2 outline-none cursor-pointer"
+                className="w-full bg-background border border-border text-neutral-200 rounded-lg text-xs p-2 outline-none cursor-pointer"
               >
                 <option value="">Inbox</option>
                 {lists.map((l) => (
@@ -138,7 +138,7 @@ export function NoteConvertTaskModal({
                 onChange={(e) =>
                   setPriority(e.target.value as "none" | "low" | "medium" | "high")
                 }
-                className="w-full bg-[#121212] border border-[#2A2A2A] text-neutral-200 rounded-lg text-xs p-2 outline-none cursor-pointer"
+                className="w-full bg-background border border-border text-neutral-200 rounded-lg text-xs p-2 outline-none cursor-pointer"
               >
                 <option value="none">None</option>
                 <option value="low">Low</option>
@@ -153,17 +153,17 @@ export function NoteConvertTaskModal({
                 type="date"
                 value={dueDateStr}
                 onChange={(e) => setDueDateStr(e.target.value)}
-                className="bg-[#121212] border-[#2A2A2A] text-neutral-200 rounded-lg text-xs"
+                className="bg-background border-border text-neutral-200 rounded-lg text-xs"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#252525]">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-border">
             <Button
               type="button"
               variant="outline"
               onClick={onClose}
-              className="rounded-lg text-xs bg-transparent border-[#2A2A2A] text-neutral-300 hover:text-white"
+              className="rounded-lg text-xs bg-transparent border-border text-neutral-300 hover:text-white"
             >
               Cancel
             </Button>
@@ -226,8 +226,8 @@ export function NoteConvertProjectModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs select-none animate-in fade-in">
-      <div className="w-full max-w-md rounded-2xl bg-[#161616] border border-[#2A2A2A] shadow-2xl p-6 space-y-4 animate-in zoom-in-95">
-        <div className="flex items-center justify-between border-b border-[#252525] pb-3">
+      <div className="w-full max-w-md rounded-2xl bg-card border border-border shadow-2xl p-6 space-y-4 animate-in zoom-in-95">
+        <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <FolderGit2 className="w-5 h-5 text-primary" />
             <h3 className="text-base font-bold text-neutral-100">Convert Note to Project</h3>
@@ -235,7 +235,7 @@ export function NoteConvertProjectModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-md text-neutral-400 hover:text-neutral-200 hover:bg-[#222222] transition-colors cursor-pointer"
+            className="p-1 rounded-md text-neutral-400 hover:text-neutral-200 hover:bg-popover transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -247,7 +247,7 @@ export function NoteConvertProjectModal({
             <Input
               value={customName}
               onChange={(e) => setCustomName(e.target.value)}
-              className="bg-[#121212] border-[#2A2A2A] text-neutral-200 rounded-lg text-sm"
+              className="bg-background border-border text-neutral-200 rounded-lg text-sm"
               required
             />
           </div>
@@ -262,7 +262,7 @@ export function NoteConvertProjectModal({
                     e.target.value as "idea" | "planning" | "active" | "paused" | "shipped" | "archived"
                   )
                 }
-                className="w-full bg-[#121212] border border-[#2A2A2A] text-neutral-200 rounded-lg text-xs p-2 outline-none cursor-pointer"
+                className="w-full bg-background border border-border text-neutral-200 rounded-lg text-xs p-2 outline-none cursor-pointer"
               >
                 <option value="idea">Idea</option>
                 <option value="planning">Planning</option>
@@ -276,17 +276,17 @@ export function NoteConvertProjectModal({
                 type="date"
                 value={targetDateStr}
                 onChange={(e) => setTargetDateStr(e.target.value)}
-                className="bg-[#121212] border-[#2A2A2A] text-neutral-200 rounded-lg text-xs"
+                className="bg-background border-border text-neutral-200 rounded-lg text-xs"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#252525]">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-border">
             <Button
               type="button"
               variant="outline"
               onClick={onClose}
-              className="rounded-lg text-xs bg-transparent border-[#2A2A2A] text-neutral-300 hover:text-white"
+              className="rounded-lg text-xs bg-transparent border-border text-neutral-300 hover:text-white"
             >
               Cancel
             </Button>
@@ -345,8 +345,8 @@ export function NoteEditorModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs select-none animate-in fade-in">
-      <div className="w-full max-w-lg rounded-2xl bg-[#161616] border border-[#2A2A2A] shadow-2xl p-6 space-y-4 animate-in zoom-in-95">
-        <div className="flex items-center justify-between border-b border-[#252525] pb-3">
+      <div className="w-full max-w-lg rounded-2xl bg-card border border-border shadow-2xl p-6 space-y-4 animate-in zoom-in-95">
+        <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <Edit2 className="w-5 h-5 text-primary" />
             <h3 className="text-base font-bold text-neutral-100">Edit Note</h3>
@@ -354,7 +354,7 @@ export function NoteEditorModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-md text-neutral-400 hover:text-neutral-200 hover:bg-[#222222] transition-colors cursor-pointer"
+            className="p-1 rounded-md text-neutral-400 hover:text-neutral-200 hover:bg-popover transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -366,14 +366,14 @@ export function NoteEditorModal({
             onChange={(e) => setText(e.target.value)}
             rows={6}
             placeholder="Edit note text..."
-            className="w-full bg-[#121212] border border-[#2A2A2A] rounded-lg p-3 text-xs sm:text-sm text-neutral-200 placeholder:text-neutral-500 outline-none resize-none focus:border-primary/60 leading-relaxed"
+            className="w-full bg-background border border-border rounded-lg p-3 text-xs sm:text-sm text-neutral-200 placeholder:text-muted-foreground outline-none resize-none focus:border-primary/60 leading-relaxed"
             required
             autoFocus
           />
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-neutral-300">Tags</label>
-            <div className="flex flex-wrap gap-1.5 p-2 rounded-lg bg-[#121212] border border-[#2A2A2A]">
+            <div className="flex flex-wrap gap-1.5 p-2 rounded-lg bg-background border border-border">
               {allTags.map((tag) => {
                 const isSelected = selectedTagIds.includes(tag._id);
                 return (
@@ -385,7 +385,7 @@ export function NoteEditorModal({
                       "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer",
                       isSelected
                         ? "bg-primary/20 text-primary border border-primary/30"
-                        : "bg-[#1E1E1E] text-neutral-400 hover:text-neutral-200 hover:bg-[#262626]"
+                        : "bg-[var(--card-elevated)] text-neutral-400 hover:text-neutral-200 hover:bg-[#262626]"
                     )}
                   >
                     <span
@@ -400,12 +400,12 @@ export function NoteEditorModal({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#252525]">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-border">
             <Button
               type="button"
               variant="outline"
               onClick={onClose}
-              className="rounded-lg text-xs bg-transparent border-[#2A2A2A] text-neutral-300 hover:text-white"
+              className="rounded-lg text-xs bg-transparent border-border text-neutral-300 hover:text-white"
             >
               Cancel
             </Button>

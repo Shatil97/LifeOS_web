@@ -26,7 +26,7 @@ export function ProjectDateRange({
   targetDate?: string;
 }) {
   return (
-    <div className="flex items-center gap-3 p-2.5 rounded-lg bg-[#161616] border border-[#262626] text-xs text-neutral-400">
+    <div className="flex items-center gap-3 p-2.5 rounded-lg bg-card border border-border text-xs text-neutral-400">
       <Calendar className="w-4 h-4 text-primary shrink-0" />
       <div className="flex items-center gap-2">
         <span>
@@ -62,7 +62,7 @@ export function ProjectCountdownBadge({
 
   if (!targetDate || daysLeft === undefined || daysLeft === null) {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] text-neutral-500 font-mono">
+      <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground font-mono">
         <Clock className="w-3 h-3" /> No target date
       </span>
     );
@@ -113,7 +113,7 @@ export function ProjectCard({
     : null;
 
   return (
-    <div className="group relative rounded-xl bg-[#161616] border border-[#262626] hover:border-[#3A3A3A] transition-all duration-200 p-5 flex flex-col justify-between hover:shadow-xl hover:shadow-black/40">
+    <div className="group relative rounded-xl bg-card border border-border hover:border-[#3A3A3A] transition-all duration-200 p-5 flex flex-col justify-between hover:shadow-xl hover:shadow-black/40">
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <ProjectStatusBadge status={project.status} />
@@ -133,14 +133,14 @@ export function ProjectCard({
                   e.stopPropagation();
                   setShowMenu(!showMenu);
                 }}
-                className="p-1 rounded-md text-neutral-500 hover:text-neutral-200 hover:bg-[#252525] transition-colors cursor-pointer"
+                className="p-1 rounded-md text-muted-foreground hover:text-neutral-200 hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
               >
                 <MoreHorizontal className="w-4 h-4" />
               </button>
 
               {showMenu && (
                 <div
-                  className="absolute right-0 top-full mt-1 w-36 rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-1.5 shadow-2xl z-50 text-xs text-neutral-200 select-none animate-in fade-in zoom-in-95"
+                  className="absolute right-0 top-full mt-1 w-36 rounded-xl bg-[var(--card-elevated)] border border-border p-1.5 shadow-2xl z-50 text-xs text-neutral-200 select-none animate-in fade-in zoom-in-95"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {onEdit && (
@@ -150,7 +150,7 @@ export function ProjectCard({
                         setShowMenu(false);
                         onEdit(project);
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-neutral-800 text-left text-neutral-300 hover:text-white cursor-pointer"
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-[var(--card-elevated)] text-left text-neutral-300 hover:text-white cursor-pointer"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                       <span>Edit Project</span>
@@ -205,7 +205,7 @@ export function ProjectCard({
           </span>
         </div>
 
-        <div className="w-full h-1.5 bg-[#252525] rounded-full overflow-hidden">
+        <div className="w-full h-1.5 bg-secondary rounded-full overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-primary to-orange-400 rounded-full transition-all duration-500"
             style={{ width: `${project.progress || 0}%` }}
@@ -213,7 +213,7 @@ export function ProjectCard({
         </div>
 
         {formattedTargetDate && (
-          <div className="flex items-center justify-between text-[11px] text-neutral-500 pt-1">
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1">
             <span>Target: {formattedTargetDate}</span>
             <Link
               href={`/projects/${project._id}`}

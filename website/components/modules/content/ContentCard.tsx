@@ -46,7 +46,7 @@ export function ContentCard({
   return (
     <div
       onClick={() => onEdit?.(item)}
-      className="p-3.5 rounded-xl border border-[#262626] bg-[#1B1B1B] hover:bg-[#202020] hover:border-[#353535] transition-all cursor-pointer group relative space-y-3 shadow-xs"
+      className="p-3.5 rounded-xl border border-border bg-[#1B1B1B] hover:bg-[#202020] hover:border-[#353535] transition-all cursor-pointer group relative space-y-3 shadow-xs"
     >
       {/* Top row: Platform & Quick Menu */}
       <div className="flex items-center justify-between gap-2">
@@ -56,7 +56,7 @@ export function ContentCard({
           {item.body && (
             <button
               onClick={handleCopyBody}
-              className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors"
+              className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] transition-colors"
               title="Copy caption"
             >
               {copied ? (
@@ -95,7 +95,7 @@ export function ContentCard({
       </div>
 
       {/* Footer Info: Scheduled Tag & Status Indicator */}
-      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#262626] text-[11px]">
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-border text-[11px]">
         {item.scheduledAt ? (
           <div
             onClick={(e) => {
@@ -124,7 +124,7 @@ export function ContentCard({
               e.stopPropagation();
               onQuickSchedule?.(item);
             }}
-            className="flex items-center gap-1 text-neutral-500 hover:text-neutral-300 text-[10px] font-mono hover:bg-[#252525] px-1.5 py-0.5 rounded transition-colors"
+            className="flex items-center gap-1 text-muted-foreground hover:text-neutral-300 text-[10px] font-mono hover:bg-[var(--card-elevated)] px-1.5 py-0.5 rounded transition-colors"
           >
             <Clock className="w-3 h-3" />
             <span>Unscheduled</span>
@@ -154,7 +154,7 @@ export function ContentCard({
           {showStatusMenu && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 bottom-full mb-1 z-30 w-32 bg-[#1C1C1C] border border-[#2E2E2E] rounded-xl p-1 shadow-xl space-y-0.5"
+              className="absolute right-0 bottom-full mb-1 z-30 w-32 bg-[var(--card-elevated)] border border-border rounded-xl p-1 shadow-xl space-y-0.5"
             >
               {(
                 ["idea", "drafting", "scheduled", "posted"] as ContentStatus[]
@@ -172,7 +172,7 @@ export function ContentCard({
                       "w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-mono transition-colors text-left",
                       st === item.status
                         ? "bg-primary/20 text-primary font-bold"
-                        : "text-neutral-300 hover:bg-[#282828] hover:text-white"
+                        : "text-neutral-300 hover:bg-[var(--card-elevated)] hover:text-white"
                     )}
                   >
                     <span>{sDet.label}</span>

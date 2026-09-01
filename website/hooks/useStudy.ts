@@ -129,6 +129,8 @@ export function useStudy(options?: {
     allTrimesters: (allTrimestersWithArchived || []) as TrimesterItemData[],
     courses: (coursesRaw || []) as CourseItemData[],
     dueReviews: dueReviewsRaw,
+    // Convenience: number of reviews due today for Today Command Center
+    dueReviewsToday: dueReviewsRaw?.counts?.totalDueNow ?? 0,
     singleCourse: singleCourseData,
     summaryStats,
     handleMarkTopicStudied,

@@ -292,6 +292,7 @@ export function PomodoroRing({
           strokeDashoffset={circumference - (circumference * progressPercent) / 100}
           strokeLinecap="round"
           className="fill-none transition-all duration-1000 ease-linear"
+          style={{ filter: isRunning ? `drop-shadow(0 0 12px ${theme.stroke})` : undefined }}
         />
       </svg>
 
@@ -317,7 +318,7 @@ export function PomodoroRing({
                   type="button"
                   onClick={() => onAdjustDuration(-5)}
                   title="Subtract 5 mins"
-                  className="w-7 h-7 rounded-full bg-[#242424] hover:bg-[#333333] hover:text-white text-neutral-400 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95 border border-[#333333]"
+                  className="w-7 h-7 rounded-full bg-[#242424] hover:bg-[#333333] hover:text-white text-neutral-400 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95 border border-[var(--border-hover)]"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
@@ -332,7 +333,7 @@ export function PomodoroRing({
                   type="button"
                   onClick={() => onAdjustDuration(5)}
                   title="Add 5 mins"
-                  className="w-7 h-7 rounded-full bg-[#242424] hover:bg-[#333333] hover:text-white text-neutral-400 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95 border border-[#333333]"
+                  className="w-7 h-7 rounded-full bg-[#242424] hover:bg-[#333333] hover:text-white text-neutral-400 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95 border border-[var(--border-hover)]"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -372,7 +373,7 @@ export function FocusModeSelector({
   ];
 
   return (
-    <div className="flex items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-[#141414] border border-[#242424] max-w-sm mx-auto shadow-inner">
+    <div className="flex items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-card border border-border max-w-sm mx-auto shadow-inner">
       {modes.map((m) => {
         const active = activeMode === m.id;
         return (
@@ -389,7 +390,7 @@ export function FocusModeSelector({
                   : m.id === "short_break"
                     ? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/40 shadow-xs"
                     : "bg-purple-500/20 text-purple-400 border border-purple-500/40 shadow-xs"
-                : "text-neutral-400 hover:text-white hover:bg-[#1E1E1E]",
+                : "text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)]",
               isRunning && "opacity-50 cursor-not-allowed"
             )}
           >
@@ -433,7 +434,7 @@ export function AmbientAudioSelector({
               "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer border",
               active
                 ? "bg-neutral-200 text-black border-white shadow-xs font-bold"
-                : "bg-[#181818] border-[#2B2B2B] text-neutral-400 hover:text-white hover:bg-[#222222]"
+                : "bg-card border-border text-neutral-400 hover:text-white hover:bg-popover"
             )}
           >
             {s.label}
@@ -473,7 +474,7 @@ export function FocusTaskSelector({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-[#171717] border border-[#2B2B2B] hover:border-[#383838] transition-all text-left cursor-pointer shadow-md group"
+        className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-card border border-border hover:border-[var(--border-hover)] transition-all text-left cursor-pointer shadow-md group"
       >
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <Target className="w-4 h-4 text-amber-400 shrink-0" />
@@ -495,26 +496,26 @@ export function FocusTaskSelector({
                 e.stopPropagation();
                 onSelectTask(null);
               }}
-              className="p-1 rounded-md text-neutral-500 hover:text-white hover:bg-[#2A2A2A] cursor-pointer"
+              className="p-1 rounded-md text-muted-foreground hover:text-white hover:bg-[var(--card-elevated)] cursor-pointer"
               title="Clear attached task"
             >
               <X className="w-3.5 h-3.5" />
             </span>
           )}
-          <ChevronDown className="w-4 h-4 text-neutral-500 group-hover:text-white transition-colors" />
+          <ChevronDown className="w-4 h-4 text-muted-foreground group-hover:text-white transition-colors" />
         </div>
       </button>
 
       {/* Task Dropdown Menu */}
       {isOpen && (
-        <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl bg-[#181818] border border-[#2D2D2D] p-3 shadow-2xl z-50 space-y-2 animate-in fade-in zoom-in-95">
+        <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl bg-card border border-border p-3 shadow-2xl z-50 space-y-2 animate-in fade-in zoom-in-95">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500" />
+            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search open tasks..."
-              className="pl-8 h-8 text-xs bg-[#121212] border-[#2A2A2A] text-white rounded-xl focus-visible:ring-amber-500"
+              className="pl-8 h-8 text-xs bg-background border-border text-white rounded-xl focus-visible:ring-amber-500"
               autoFocus
             />
           </div>
@@ -526,7 +527,7 @@ export function FocusTaskSelector({
                 onSelectTask(null);
                 setIsOpen(false);
               }}
-              className="w-full text-left px-2.5 py-1.5 rounded-xl text-xs text-neutral-400 hover:bg-[#242424] hover:text-white cursor-pointer"
+              className="w-full text-left px-2.5 py-1.5 rounded-xl text-xs text-neutral-400 hover:bg-[var(--card-elevated)] hover:text-white cursor-pointer"
             >
               None (General Focus)
             </button>
@@ -543,7 +544,7 @@ export function FocusTaskSelector({
                   "w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs transition-colors cursor-pointer text-left",
                   selectedTaskId === t._id
                     ? "bg-amber-500/15 text-amber-400 font-bold"
-                    : "text-neutral-200 hover:bg-[#242424] hover:text-white"
+                    : "text-neutral-200 hover:bg-[var(--card-elevated)] hover:text-white"
                 )}
               >
                 <span className="truncate">{t.title}</span>
@@ -559,7 +560,7 @@ export function FocusTaskSelector({
             ))}
 
             {filteredTasks.length === 0 && (
-              <p className="text-center text-xs text-neutral-500 py-3">No matching open tasks</p>
+              <p className="text-center text-xs text-muted-foreground py-3">No matching open tasks</p>
             )}
           </div>
         </div>
@@ -598,7 +599,7 @@ export function ZenModeOverlay({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#090909] text-white flex flex-col justify-between p-8 animate-in fade-in">
+    <div className="fixed inset-0 z-50 bg-background text-white flex flex-col justify-between p-8 animate-in fade-in">
       {/* Top Header */}
       <div className="flex items-center justify-between max-w-4xl w-full mx-auto">
         <div className="flex items-center gap-2">
@@ -612,7 +613,7 @@ export function ZenModeOverlay({
           variant="outline"
           size="sm"
           onClick={onExit}
-          className="gap-2 bg-[#171717] border-[#2A2A2A] hover:bg-[#252525] text-neutral-300 rounded-xl cursor-pointer"
+          className="gap-2 bg-card border-border hover:bg-[var(--card-elevated)] text-neutral-300 rounded-xl cursor-pointer"
         >
           <Minimize2 className="w-3.5 h-3.5" />
           Exit Zen Mode (Esc)
@@ -622,7 +623,7 @@ export function ZenModeOverlay({
       {/* Center Timer */}
       <div className="flex flex-col items-center justify-center space-y-6 my-auto">
         {taskTitle && (
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#181818] border border-[#2B2B2B] text-sm font-semibold text-neutral-200 shadow-md max-w-md truncate">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-card border border-border text-sm font-semibold text-neutral-200 shadow-md max-w-md truncate">
             <Target className="w-4 h-4 text-amber-400 shrink-0" />
             <span className="truncate">{taskTitle}</span>
           </div>
@@ -688,7 +689,7 @@ export function SessionCompleteModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-in fade-in">
-      <div className="w-full max-w-md rounded-2xl bg-[#171717] border border-[#2B2B2B] p-6 shadow-2xl space-y-5 text-center">
+      <div className="w-full max-w-md rounded-2xl bg-card border border-border p-6 shadow-2xl space-y-5 text-center">
         <div className="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto shadow-lg">
           <Sparkles className="w-7 h-7" />
         </div>
@@ -701,7 +702,7 @@ export function SessionCompleteModal({
         </div>
 
         {taskTitle && (
-          <div className="p-3 rounded-xl bg-[#1E1E1E] border border-[#2E2E2E] flex items-center justify-between gap-3 text-left">
+          <div className="p-3 rounded-xl bg-[var(--card-elevated)] border border-border flex items-center justify-between gap-3 text-left">
             <div className="min-w-0 flex-1 truncate">
               <span className="text-[11px] text-neutral-400 block font-medium">Linked Task</span>
               <span className="text-xs sm:text-sm font-bold text-white truncate block">{taskTitle}</span>
@@ -714,7 +715,7 @@ export function SessionCompleteModal({
                 onClick={() => setIsTaskDone(!isTaskDone)}
                 className={cn(
                   "gap-1.5 text-xs font-semibold rounded-xl cursor-pointer shrink-0",
-                  isTaskDone ? "bg-emerald-600 hover:bg-emerald-500 text-white" : "border-[#333333] text-neutral-300"
+                  isTaskDone ? "bg-emerald-600 hover:bg-emerald-500 text-white" : "border-[var(--border-hover)] text-neutral-300"
                 )}
               >
                 <Check className="w-3.5 h-3.5" />
@@ -730,7 +731,7 @@ export function SessionCompleteModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="What did you accomplish or learn?"
-            className="bg-[#1C1C1C] border-[#2E2E2E] text-white rounded-xl focus-visible:ring-amber-500"
+            className="bg-[var(--card-elevated)] border-border text-white rounded-xl focus-visible:ring-amber-500"
           />
         </div>
 
@@ -779,28 +780,28 @@ export function FocusStatsDashboard({
     <div className="space-y-6">
       {/* 4 Overview Stat Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl bg-[#161616] border border-[#262626] space-y-1">
+        <div className="p-4 rounded-2xl bg-card border border-border space-y-1">
           <span className="text-[11px] text-neutral-400 font-medium">Today's Focus</span>
           <p className="text-2xl font-black font-mono text-amber-400">
             {stats?.todayFocusMinutes ?? 0} <span className="text-xs font-sans font-normal text-neutral-400">mins</span>
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#161616] border border-[#262626] space-y-1">
+        <div className="p-4 rounded-2xl bg-card border border-border space-y-1">
           <span className="text-[11px] text-neutral-400 font-medium">Today's Sessions</span>
           <p className="text-2xl font-black font-mono text-cyan-400">
             {stats?.todaySessionsCount ?? 0}
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#161616] border border-[#262626] space-y-1">
+        <div className="p-4 rounded-2xl bg-card border border-border space-y-1">
           <span className="text-[11px] text-neutral-400 font-medium">Past 7 Days</span>
           <p className="text-2xl font-black font-mono text-purple-400">
             {stats?.rangeFocusMinutes ?? 0} <span className="text-xs font-sans font-normal text-neutral-400">mins</span>
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#161616] border border-[#262626] space-y-1">
+        <div className="p-4 rounded-2xl bg-card border border-border space-y-1">
           <span className="text-[11px] text-neutral-400 font-medium">All-Time Hours</span>
           <p className="text-2xl font-black font-mono text-emerald-400">
             {stats?.totalFocusHoursAllTime ?? 0} <span className="text-xs font-sans font-normal text-neutral-400">hrs</span>
@@ -809,13 +810,13 @@ export function FocusStatsDashboard({
       </div>
 
       {/* 7-Day Timeline Bar Chart */}
-      <div className="p-5 rounded-2xl bg-[#161616] border border-[#262626] space-y-4 shadow-md">
+      <div className="p-5 rounded-2xl bg-card border border-border space-y-4 shadow-md">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <BarChart2 className="w-4 h-4 text-amber-400" />
           <span>7-Day Daily Focus Distribution</span>
         </h3>
 
-        <div className="grid grid-cols-7 gap-2 items-end h-32 pt-4 border-b border-[#242424] pb-2">
+        <div className="grid grid-cols-7 gap-2 items-end h-32 pt-4 border-b border-border pb-2">
           {stats?.dailyTimeline.map((item) => {
             const heightPercent = Math.max(8, Math.round((item.focusMinutes / maxMinutes) * 100));
             const [y, m, d] = item.date.split("-").map(Number);
@@ -842,7 +843,7 @@ export function FocusStatsDashboard({
 
       {/* Task Time Breakdown */}
       {stats?.taskBreakdown && stats.taskBreakdown.length > 0 && (
-        <div className="p-5 rounded-2xl bg-[#161616] border border-[#262626] space-y-3 shadow-md">
+        <div className="p-5 rounded-2xl bg-card border border-border space-y-3 shadow-md">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
             <Target className="w-4 h-4 text-cyan-400" />
             <span>Focus Time by Task</span>
@@ -852,7 +853,7 @@ export function FocusStatsDashboard({
             {stats.taskBreakdown.map((t) => (
               <div
                 key={t.taskId}
-                className="flex items-center justify-between p-3 rounded-xl bg-[#1C1C1C] border border-[#282828]"
+                className="flex items-center justify-between p-3 rounded-xl bg-[var(--card-elevated)] border border-border"
               >
                 <div className="min-w-0 flex-1 truncate">
                   <p className="text-xs sm:text-sm font-bold text-white truncate">{t.taskTitle}</p>
@@ -868,14 +869,14 @@ export function FocusStatsDashboard({
       )}
 
       {/* Recent Focus Session Logs Table */}
-      <div className="p-5 rounded-2xl bg-[#161616] border border-[#262626] space-y-3 shadow-md">
+      <div className="p-5 rounded-2xl bg-card border border-border space-y-3 shadow-md">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <Clock className="w-4 h-4 text-purple-400" />
           <span>Recent Focus History</span>
         </h3>
 
         {sessions.length === 0 ? (
-          <p className="text-center text-xs text-neutral-500 py-6">No completed focus sessions yet.</p>
+          <p className="text-center text-xs text-muted-foreground py-6">No completed focus sessions yet.</p>
         ) : (
           <div className="divide-y divide-[#222222]">
             {sessions.map((s) => {
@@ -900,14 +901,14 @@ export function FocusStatsDashboard({
                   <div className="flex items-center gap-3 shrink-0">
                     <div className="text-right">
                       <p className="text-xs font-mono font-bold text-amber-400">{durMins}m</p>
-                      <p className="text-[10px] text-neutral-500">{dateStr} at {timeStr}</p>
+                      <p className="text-[10px] text-muted-foreground">{dateStr} at {timeStr}</p>
                     </div>
 
                     {onDeleteSession && (
                       <button
                         type="button"
                         onClick={() => onDeleteSession(s._id)}
-                        className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-neutral-500 hover:text-rose-400 hover:bg-rose-500/10 transition-all cursor-pointer"
+                        className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-muted-foreground hover:text-rose-400 hover:bg-rose-500/10 transition-all cursor-pointer"
                         title="Delete entry"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

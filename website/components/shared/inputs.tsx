@@ -325,7 +325,7 @@ export function TaskOptionsMenuPopover({
   ] as const;
 
   return (
-    <div className="w-56 rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] shadow-2xl p-3 space-y-3 text-foreground select-none animate-in fade-in zoom-in-95">
+    <div className="w-56 rounded-xl bg-[var(--card-elevated)] border border-border shadow-2xl p-3 space-y-3 text-foreground select-none animate-in fade-in zoom-in-95">
       {/* Header & Flag Row */}
       <div className="space-y-1.5">
         <span className="text-xs text-neutral-400 font-medium px-1">Priority</span>
@@ -340,8 +340,8 @@ export function TaskOptionsMenuPopover({
               className={cn(
                 "w-10 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer",
                 selectedPriority === p.id
-                  ? "bg-[#2E3440] shadow-xs"
-                  : "hover:bg-[#2A2A2A]"
+                  ? "bg-secondary shadow-xs"
+                  : "hover:bg-[var(--card-elevated)]"
               )}
             >
               <Flag className={cn("w-4 h-4", p.color)} />
@@ -365,13 +365,13 @@ export function TaskOptionsMenuPopover({
               onSelectOption?.(item.id);
               onClose?.();
             }}
-            className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-sm text-neutral-200 hover:bg-[#2A2A2A] transition-colors cursor-pointer text-left"
+            className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-sm text-neutral-200 hover:bg-[var(--card-elevated)] transition-colors cursor-pointer text-left"
           >
             <div className="flex items-center gap-3">
               <item.icon className="w-4 h-4 text-neutral-300" />
               <span>{item.label}</span>
             </div>
-            <ChevronRight className="w-4 h-4 text-neutral-500" />
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </button>
         ))}
       </div>
@@ -414,9 +414,9 @@ export function TaskDatePickerDialog({
   ];
 
   return (
-    <div className="w-[270px] max-h-[85vh] overflow-y-auto custom-scrollbar rounded-2xl bg-[#1E1E1E] border border-[#2D2D2D] shadow-2xl p-3 space-y-2.5 text-foreground select-none animate-in fade-in zoom-in-95 font-sans z-[9999]">
+    <div className="w-[270px] max-h-[85vh] overflow-y-auto custom-scrollbar rounded-2xl bg-[var(--card-elevated)] border border-border shadow-2xl p-3 space-y-2.5 text-foreground select-none animate-in fade-in zoom-in-95 font-sans z-[9999]">
       {/* 1. Date | Duration Segmented Tab Switcher */}
-      <div className="flex rounded-lg bg-[#282828] p-1 text-xs">
+      <div className="flex rounded-lg bg-secondary p-1 text-xs">
         <button
           onClick={() => setActiveTab("date")}
           className={cn(
@@ -449,7 +449,7 @@ export function TaskDatePickerDialog({
             setActivePreset("today");
           }}
           title="Today"
-          className={cn("p-1 rounded-lg hover:text-white hover:bg-[#2A2A2A] transition-colors cursor-pointer", activePreset === "today" && "text-amber-400")}
+          className={cn("p-1 rounded-lg hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer", activePreset === "today" && "text-amber-400")}
         >
           <Sun className="w-4.5 h-4.5" />
         </button>
@@ -459,7 +459,7 @@ export function TaskDatePickerDialog({
             setActivePreset("tomorrow");
           }}
           title="Tomorrow"
-          className={cn("p-1 rounded-lg hover:text-white hover:bg-[#2A2A2A] transition-colors cursor-pointer", activePreset === "tomorrow" && "text-primary")}
+          className={cn("p-1 rounded-lg hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer", activePreset === "tomorrow" && "text-primary")}
         >
           <Sunrise className="w-4.5 h-4.5" />
         </button>
@@ -469,7 +469,7 @@ export function TaskDatePickerDialog({
             setActivePreset("nextWeek");
           }}
           title="Next 7 Days (+7)"
-          className={cn("relative p-1 rounded-lg hover:text-white hover:bg-[#2A2A2A] transition-colors cursor-pointer flex items-center justify-center", activePreset === "nextWeek" && "text-primary")}
+          className={cn("relative p-1 rounded-lg hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer flex items-center justify-center", activePreset === "nextWeek" && "text-primary")}
         >
           <CalendarDays className="w-4.5 h-4.5" />
           <span className="absolute text-[8px] font-bold top-2 font-mono">+7</span>
@@ -480,7 +480,7 @@ export function TaskDatePickerDialog({
             setActivePreset("evening");
           }}
           title="Evening / Someday"
-          className={cn("p-1 rounded-lg hover:text-white hover:bg-[#2A2A2A] transition-colors cursor-pointer", activePreset === "evening" && "text-purple-400")}
+          className={cn("p-1 rounded-lg hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer", activePreset === "evening" && "text-purple-400")}
         >
           <Moon className="w-4.5 h-4.5" />
         </button>
@@ -497,7 +497,7 @@ export function TaskDatePickerDialog({
       </div>
 
       {/* 4. Single-Letter Days Header */}
-      <div className="grid grid-cols-7 text-center text-xs text-neutral-500 font-medium">
+      <div className="grid grid-cols-7 text-center text-xs text-muted-foreground font-medium">
         <span>S</span><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span>
       </div>
 
@@ -519,7 +519,7 @@ export function TaskDatePickerDialog({
                 isSelected
                   ? "bg-primary text-primary-foreground font-bold shadow-xs scale-105"
                   : item.isCurrent
-                  ? "text-neutral-200 hover:bg-[#2A2A2A]"
+                  ? "text-neutral-200 hover:bg-[var(--card-elevated)]"
                   : "text-neutral-600"
               )}
             >
@@ -530,7 +530,7 @@ export function TaskDatePickerDialog({
       </div>
 
       {/* 6. Time, Reminder, Repeat Options Rows */}
-      <div className="space-y-0.5 pt-1 border-t border-[#2D2D2D] text-xs">
+      <div className="space-y-0.5 pt-1 border-t border-border text-xs">
         {[
           { label: "Time", icon: Clock },
           { label: "Reminder", icon: Bell },
@@ -538,19 +538,19 @@ export function TaskDatePickerDialog({
         ].map((opt) => (
           <button
             key={opt.label}
-            className="w-full flex items-center justify-between px-1.5 py-1 rounded-lg text-neutral-300 hover:bg-[#2A2A2A] transition-colors cursor-pointer text-left"
+            className="w-full flex items-center justify-between px-1.5 py-1 rounded-lg text-neutral-300 hover:bg-[var(--card-elevated)] transition-colors cursor-pointer text-left"
           >
             <div className="flex items-center gap-2">
               <opt.icon className="w-3 h-3 text-neutral-400" />
               <span className="text-xs">{opt.label}</span>
             </div>
-            <ChevronRight className="w-3 h-3 text-neutral-500" />
+            <ChevronRight className="w-3 h-3 text-muted-foreground" />
           </button>
         ))}
       </div>
 
       {/* 7. Footer Action Buttons (Clear & OK) */}
-      <div className="flex items-center gap-2 pt-1 border-t border-[#2D2D2D]">
+      <div className="flex items-center gap-2 pt-1 border-t border-border">
         <button
           type="button"
           onClick={() => {
@@ -559,7 +559,7 @@ export function TaskDatePickerDialog({
             onClear?.();
             onClose?.();
           }}
-          className="flex-1 py-1.5 rounded-lg bg-[#282828] hover:bg-[#333] text-neutral-300 text-xs font-semibold transition-colors cursor-pointer text-center"
+          className="flex-1 py-1.5 rounded-lg bg-secondary hover:bg-[#333] text-neutral-300 text-xs font-semibold transition-colors cursor-pointer text-center"
         >
           Clear
         </button>
@@ -635,7 +635,7 @@ export function NLPTaskInput({
     <div className="relative w-full" ref={containerRef}>
       <div
         className={cn(
-          "relative flex items-center justify-between w-full h-10 px-3 rounded-lg transition-all bg-[#171717] border shadow-xs",
+          "relative flex items-center justify-between w-full h-10 px-3 rounded-lg transition-all bg-card border shadow-xs",
           isFocused || text
             ? "border-primary ring-1 ring-primary/40 text-foreground"
             : "border-border/70 text-muted-foreground hover:border-border"
@@ -721,6 +721,41 @@ export function NLPTaskInput({
             }}
             onClose={() => setShowOptionsMenu(false)}
           />
+        </div>
+      )}
+
+      {/* NLP Helper Chips Bar (P5-T24) */}
+      {(isFocused || text) && (
+        <div className="flex items-center gap-1.5 pt-2 text-[11px] overflow-x-auto custom-scrollbar animate-in fade-in">
+          <span className="text-muted-foreground shrink-0 font-medium">Quick syntax:</span>
+          <button
+            type="button"
+            onClick={() => setSelectedDate("Today")}
+            className="px-2 py-0.5 rounded-md bg-card hover:bg-[var(--card-elevated)] border border-border text-muted-foreground hover:text-foreground shrink-0 transition-colors cursor-pointer"
+          >
+            📅 Today
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedDate("Tomorrow")}
+            className="px-2 py-0.5 rounded-md bg-card hover:bg-[var(--card-elevated)] border border-border text-muted-foreground hover:text-foreground shrink-0 transition-colors cursor-pointer"
+          >
+            📅 Tomorrow
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedPriority("high")}
+            className="px-2 py-0.5 rounded-md bg-card hover:bg-[var(--card-elevated)] border border-border text-red-400 hover:text-red-300 shrink-0 transition-colors cursor-pointer"
+          >
+            🚩 High Priority
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedPriority("medium")}
+            className="px-2 py-0.5 rounded-md bg-card hover:bg-[var(--card-elevated)] border border-border text-amber-400 hover:text-amber-300 shrink-0 transition-colors cursor-pointer"
+          >
+            🚩 Medium Priority
+          </button>
         </div>
       )}
     </div>

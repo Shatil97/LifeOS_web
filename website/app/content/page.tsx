@@ -140,17 +140,17 @@ export default function ContentDashboardPage() {
   const statuses: ContentStatus[] = ["idea", "drafting", "scheduled", "posted"];
 
   return (
-    <div className="flex h-screen w-full bg-[#101010] text-foreground overflow-hidden">
+    <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
       <Sidebar activeRoute="/content" />
 
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#101010]">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-background">
         <TopBar title="Content Pipeline" />
 
 
         <main className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">
           <ContentStatsHeader stats={stats} />
 
-          <div className="rounded-2xl border border-[#222222] bg-[#141414] p-4 space-y-3">
+          <div className="rounded-2xl border border-[#222222] bg-card p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Globe className="w-4 h-4 text-primary" />
@@ -167,7 +167,7 @@ export default function ContentDashboardPage() {
                   }}
                   size="xs"
                   variant="outline"
-                  className="gap-1 rounded-lg text-xs bg-[#1A1A1A] border-[#2A2A2A] text-neutral-300 hover:text-white"
+                  className="gap-1 rounded-lg text-xs bg-[var(--card-elevated)] border-border text-neutral-300 hover:text-white"
                 >
                   <Plus className="w-3 h-3" /> Connect Profile
                 </Button>
@@ -189,7 +189,7 @@ export default function ContentDashboardPage() {
                   "px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shrink-0 cursor-pointer",
                   selectedAccountId === "all"
                     ? "bg-primary text-primary-foreground border-primary shadow-xs"
-                    : "bg-[#181818] border-[#262626] text-neutral-400 hover:text-neutral-200 hover:border-[#333333]"
+                    : "bg-card border-border text-neutral-400 hover:text-neutral-200 hover:border-[var(--border-hover)]"
                 )}
               >
                 All Platforms ({stats.totalItems})
@@ -220,23 +220,23 @@ export default function ContentDashboardPage() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <div className="relative flex-1 sm:w-64">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search content or body..."
-                  className="pl-8 h-8 text-xs bg-[#141414] border-[#242424] text-neutral-200 rounded-lg placeholder:text-neutral-500"
+                  className="pl-8 h-8 text-xs bg-card border-border text-neutral-200 rounded-lg placeholder:text-muted-foreground"
                 />
               </div>
 
-              <div className="flex items-center p-0.5 rounded-lg bg-[#141414] border border-[#242424]">
+              <div className="flex items-center p-0.5 rounded-lg bg-card border border-border">
                 <button
                   type="button"
                   onClick={() => setViewMode("kanban")}
                   className={cn(
                     "p-1.5 rounded-md transition-colors cursor-pointer",
                     viewMode === "kanban"
-                      ? "bg-[#252525] text-white"
+                      ? "bg-secondary text-white"
                       : "text-neutral-400 hover:text-neutral-200"
                   )}
                   title="Kanban View"
@@ -249,7 +249,7 @@ export default function ContentDashboardPage() {
                   className={cn(
                     "p-1.5 rounded-md transition-colors cursor-pointer",
                     viewMode === "list"
-                      ? "bg-[#252525] text-white"
+                      ? "bg-secondary text-white"
                       : "text-neutral-400 hover:text-neutral-200"
                   )}
                   title="List View"
@@ -290,9 +290,9 @@ export default function ContentDashboardPage() {
 
             </div>
           ) : (
-            <div className="rounded-2xl border border-[#242424] bg-[#141414] divide-y divide-[#202020] overflow-hidden">
+            <div className="rounded-2xl border border-border bg-card divide-y divide-[#202020] overflow-hidden">
               {contentItems.length === 0 ? (
-                <div className="p-12 text-center text-neutral-500 text-xs">
+                <div className="p-12 text-center text-muted-foreground text-xs">
                   No content items match your current filters.
                 </div>
               ) : (
@@ -303,7 +303,7 @@ export default function ContentDashboardPage() {
                       setEditingContent(item);
                       setIsContentModalOpen(true);
                     }}
-                    className="p-4 hover:bg-[#181818] transition-colors cursor-pointer flex items-center justify-between gap-4"
+                    className="p-4 hover:bg-card transition-colors cursor-pointer flex items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="space-y-1 min-w-0">

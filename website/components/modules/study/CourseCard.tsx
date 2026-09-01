@@ -34,18 +34,18 @@ export function CourseCard({
   const courseHref = course ? `/study/${course._id}` : "/study";
 
   return (
-    <Card className="bg-[#181818] border-[#262626] p-4 rounded-xl space-y-3.5 shadow-sm hover:border-[#333333] transition-all relative group flex flex-col justify-between">
+    <Card className="bg-card border-border p-4 rounded-xl space-y-3.5 shadow-sm hover:border-[var(--border-hover)] transition-all relative group flex flex-col justify-between">
       <div className="space-y-3">
         {/* Header */}
         <div className="flex items-start justify-between gap-2">
           <div className="space-y-1 min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-[#252525] text-primary border border-primary/25">
+              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-secondary text-primary border border-primary/25">
                 {displayCode}
               </span>
               <Badge
                 variant="outline"
-                className="text-[11px] border-[#333333] text-neutral-400 bg-neutral-900"
+                className="text-[11px] border-[var(--border-hover)] text-neutral-400 bg-neutral-900"
               >
                 {displayCredits.toFixed(1)} Credits
               </Badge>
@@ -65,14 +65,14 @@ export function CourseCard({
                 e.stopPropagation();
                 setIsMenuOpen(!isMenuOpen);
               }}
-              className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
             >
               <MoreHorizontal className="w-4 h-4" />
             </button>
 
             {isMenuOpen && (
               <div
-                className="absolute right-0 top-full mt-1 w-32 rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-1 shadow-2xl z-50 text-xs text-neutral-200 select-none animate-in fade-in zoom-in-95"
+                className="absolute right-0 top-full mt-1 w-32 rounded-xl bg-[var(--card-elevated)] border border-border p-1 shadow-2xl z-50 text-xs text-neutral-200 select-none animate-in fade-in zoom-in-95"
                 onClick={(e) => e.stopPropagation()}
               >
                 {onEdit && course && (
@@ -81,7 +81,7 @@ export function CourseCard({
                       setIsMenuOpen(false);
                       onEdit(course);
                     }}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-neutral-800 flex items-center gap-2 cursor-pointer"
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--card-elevated)] flex items-center gap-2 cursor-pointer"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                     <span>Edit</span>
@@ -115,8 +115,8 @@ export function CourseCard({
         </div>
 
         {/* Breakdown Progresses (Mid, Final, CTs) */}
-        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#242424] text-center">
-          <div className="bg-[#1D1D1D] p-2 rounded-lg border border-[#282828]">
+        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border text-center">
+          <div className="bg-[#1D1D1D] p-2 rounded-lg border border-border">
             <p className="text-[10px] text-neutral-400 uppercase font-semibold">
               Midterm
             </p>
@@ -128,7 +128,7 @@ export function CourseCard({
                 : "80%"}
             </p>
           </div>
-          <div className="bg-[#1D1D1D] p-2 rounded-lg border border-[#282828]">
+          <div className="bg-[#1D1D1D] p-2 rounded-lg border border-border">
             <p className="text-[10px] text-neutral-400 uppercase font-semibold">
               Final
             </p>
@@ -140,7 +140,7 @@ export function CourseCard({
                 : "40%"}
             </p>
           </div>
-          <div className="bg-[#1D1D1D] p-2 rounded-lg border border-[#282828]">
+          <div className="bg-[#1D1D1D] p-2 rounded-lg border border-border">
             <p className="text-[10px] text-neutral-400 uppercase font-semibold">
               CT Avg
             </p>
@@ -156,7 +156,7 @@ export function CourseCard({
       </div>
 
       {/* Footer Link */}
-      <div className="pt-2 border-t border-[#242424] flex items-center justify-between text-xs">
+      <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
         <span className="text-neutral-400 text-[11px]">
           {course?.totalTopics ?? 10} Syllabus Topics
         </span>

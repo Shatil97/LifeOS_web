@@ -116,10 +116,10 @@ export default function HabitsPage() {
   ];
 
   return (
-    <div className="flex h-screen w-full bg-[#101010] text-foreground overflow-hidden">
+    <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
       <Sidebar activeRoute="/habits" />
 
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#101010]">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-background">
         <TopBar title="Habits" />
 
         <main className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">
@@ -134,7 +134,7 @@ export default function HabitsPage() {
 
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#141414] border border-[#262626] overflow-x-auto max-w-full">
+            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-card border border-border overflow-x-auto max-w-full">
               {filterTabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeFilter === tab.id;
@@ -146,7 +146,7 @@ export default function HabitsPage() {
                       "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer",
                       isActive
                         ? "bg-primary text-primary-foreground shadow-xs"
-                        : "text-neutral-400 hover:text-neutral-200 hover:bg-[#1E1E1E]"
+                        : "text-neutral-400 hover:text-neutral-200 hover:bg-[var(--card-elevated)]"
                     )}
                   >
                     {Icon && <Icon className="w-3.5 h-3.5" />}
@@ -158,23 +158,23 @@ export default function HabitsPage() {
 
             <div className="flex items-center gap-2.5 w-full sm:w-auto">
               <div className="relative flex-1 sm:w-56">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search habits..."
-                  className="pl-8 h-8 text-xs bg-[#141414] border-[#262626] text-neutral-200 rounded-lg placeholder:text-neutral-500"
+                  className="pl-8 h-8 text-xs bg-card border-border text-neutral-200 rounded-lg placeholder:text-muted-foreground"
                 />
               </div>
 
-              <div className="flex items-center p-0.5 rounded-lg bg-[#141414] border border-[#262626]">
+              <div className="flex items-center p-0.5 rounded-lg bg-card border border-border">
                 <button
                   type="button"
                   onClick={() => setViewMode("list")}
                   className={cn(
                     "p-1.5 rounded-md transition-colors cursor-pointer",
                     viewMode === "list"
-                      ? "bg-[#252525] text-white"
+                      ? "bg-secondary text-white"
                       : "text-neutral-400 hover:text-neutral-200"
                   )}
                   title="List View"
@@ -187,7 +187,7 @@ export default function HabitsPage() {
                   className={cn(
                     "p-1.5 rounded-md transition-colors cursor-pointer",
                     viewMode === "matrix"
-                      ? "bg-[#252525] text-white"
+                      ? "bg-secondary text-white"
                       : "text-neutral-400 hover:text-neutral-200"
                   )}
                   title="Matrix View"
@@ -210,8 +210,8 @@ export default function HabitsPage() {
           {viewMode === "list" ? (
             <div className="space-y-2.5">
               {displayedHabits.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-[#262626] bg-[#141414]/40 p-12 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-neutral-800/60 border border-[#2D2D2D] flex items-center justify-center mx-auto text-neutral-400">
+                <div className="rounded-2xl border border-dashed border-border bg-card/40 p-12 text-center space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-neutral-800/60 border border-border flex items-center justify-center mx-auto text-neutral-400">
                     <Flame className="w-6 h-6 text-primary" />
                   </div>
                   <div className="space-y-1">
@@ -222,7 +222,7 @@ export default function HabitsPage() {
                         ? "No archived habits"
                         : "No habits tracked yet"}
                     </h3>
-                    <p className="text-xs text-neutral-500 max-w-sm mx-auto">
+                    <p className="text-xs text-muted-foreground max-w-sm mx-auto">
                       Build atomic habits that stick. Set reminders, streak targets, and track your daily consistency.
                     </p>
                   </div>

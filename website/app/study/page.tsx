@@ -193,7 +193,7 @@ export default function StudyDashboardPage() {
   };
 
   return (
-    <div className="flex h-screen w-full bg-[#0D0D0D] text-foreground overflow-hidden font-sans antialiased">
+    <div className="flex h-screen w-full bg-background text-foreground overflow-hidden font-sans antialiased">
       {/* Sidebar Rail */}
       <Sidebar activeRoute="/study" />
 
@@ -235,7 +235,7 @@ export default function StudyDashboardPage() {
                   setEditingTrimester(null);
                   setIsTrimesterModalOpen(true);
                 }}
-                className="gap-1.5 text-xs bg-[#181818] border-[#2A2A2A] hover:bg-neutral-800 text-neutral-200"
+                className="gap-1.5 text-xs bg-card border-border hover:bg-[var(--card-elevated)] text-neutral-200"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>New Trimester</span>
@@ -256,7 +256,7 @@ export default function StudyDashboardPage() {
           </div>
 
           {/* Trimester Switcher Bar */}
-          <div className="bg-[#141414] border border-[#242424] rounded-2xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
+          <div className="bg-card border border-border rounded-2xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2 overflow-x-auto custom-scrollbar py-1">
               <span className="text-[11px] font-bold tracking-wider text-neutral-400 uppercase shrink-0 pl-1">
                 Term:
@@ -276,7 +276,7 @@ export default function StudyDashboardPage() {
                         "flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer",
                         isSelected
                           ? "bg-primary text-black shadow-xs font-bold"
-                          : "bg-[#1E1E1E] text-neutral-300 hover:text-white hover:bg-[#282828] border border-[#2B2B2B]"
+                          : "bg-[var(--card-elevated)] text-neutral-300 hover:text-white hover:bg-[var(--card-elevated)] border border-border"
                       )}
                     >
                       <span>{t.name}</span>
@@ -290,7 +290,7 @@ export default function StudyDashboardPage() {
                           "px-1.5 py-0.2 rounded-full text-[10px] font-mono",
                           isSelected
                             ? "bg-black/20 text-black font-bold"
-                            : "bg-[#2A2A2A] text-neutral-400"
+                            : "bg-secondary text-neutral-400"
                         )}
                       >
                         {t.totalCredits ? `${t.totalCredits} cr` : "0 cr"}
@@ -303,7 +303,7 @@ export default function StudyDashboardPage() {
 
             {/* Trimester Options */}
             {activeTrimester && (
-              <div className="flex items-center gap-2 shrink-0 self-end md:self-auto border-t md:border-t-0 border-[#242424] pt-2 md:pt-0">
+              <div className="flex items-center gap-2 shrink-0 self-end md:self-auto border-t md:border-t-0 border-border pt-2 md:pt-0">
                 <Button
                   variant="ghost"
                   size="xs"
@@ -393,18 +393,18 @@ export default function StudyDashboardPage() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Filter courses..."
-                    className="bg-[#181818] border-[#2A2A2A] pl-8 text-xs text-white h-8 w-44 sm:w-56"
+                    className="bg-card border-border pl-8 text-xs text-white h-8 w-44 sm:w-56"
                   />
                 </div>
 
                 {/* Grid / List Switcher */}
-                <div className="flex items-center bg-[#181818] border border-[#282828] rounded-lg p-0.5">
+                <div className="flex items-center bg-card border border-border rounded-lg p-0.5">
                   <button
                     onClick={() => setViewMode("grid")}
                     className={cn(
                       "p-1.5 rounded-md text-xs transition-colors cursor-pointer",
                       viewMode === "grid"
-                        ? "bg-[#292929] text-white"
+                        ? "bg-secondary text-white"
                         : "text-neutral-400 hover:text-white"
                     )}
                   >
@@ -415,7 +415,7 @@ export default function StudyDashboardPage() {
                     className={cn(
                       "p-1.5 rounded-md text-xs transition-colors cursor-pointer",
                       viewMode === "list"
-                        ? "bg-[#292929] text-white"
+                        ? "bg-secondary text-white"
                         : "text-neutral-400 hover:text-white"
                     )}
                   >
@@ -427,8 +427,8 @@ export default function StudyDashboardPage() {
 
             {/* Courses View */}
             {filteredCourses.length === 0 ? (
-              <div className="bg-[#141414] border border-dashed border-[#262626] rounded-2xl p-10 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#1C1C1C] border border-[#292929] flex items-center justify-center text-neutral-400 mx-auto">
+              <div className="bg-card border border-dashed border-border rounded-2xl p-10 text-center space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-[var(--card-elevated)] border border-[#292929] flex items-center justify-center text-neutral-400 mx-auto">
                   <GraduationCap className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
@@ -468,7 +468,7 @@ export default function StudyDashboardPage() {
                 {filteredCourses.map((course) => (
                   <div
                     key={course._id}
-                    className="bg-[#181818] border border-[#262626] hover:border-[#333333] p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all"
+                    className="bg-card border border-border hover:border-[var(--border-hover)] p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <span className="text-xs font-mono font-bold px-2 py-1 rounded bg-[#242424] text-primary border border-primary/20">

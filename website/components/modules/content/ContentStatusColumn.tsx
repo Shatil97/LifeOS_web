@@ -27,7 +27,7 @@ export function ContentStatusColumn({
   const details = STATUS_DETAILS[status];
 
   return (
-    <div className="flex flex-col bg-[#141414] border border-[#242424] rounded-2xl p-3 min-w-[280px] flex-1">
+    <div className="flex flex-col bg-card border border-border rounded-2xl p-3 min-w-[280px] flex-1">
       {/* Column Header */}
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#222222] mb-3">
         <div className="flex items-center gap-2">
@@ -40,7 +40,7 @@ export function ContentStatusColumn({
               {details.label}
             </h3>
           </div>
-          <span className="text-[11px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-[#222222] text-neutral-400 border border-[#2E2E2E]">
+          <span className="text-[11px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-popover text-neutral-400 border border-border">
             {items.length}
           </span>
         </div>
@@ -50,7 +50,7 @@ export function ContentStatusColumn({
             size="xs"
             variant="ghost"
             onClick={() => onQuickAdd(status)}
-            className="h-6 w-6 p-0 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800"
+            className="h-6 w-6 p-0 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)]"
             title={`Add ${details.label}`}
           >
             <Plus className="w-3.5 h-3.5" />
@@ -61,7 +61,7 @@ export function ContentStatusColumn({
       {/* Cards List */}
       <div className="space-y-2.5 flex-1 overflow-y-auto custom-scrollbar pr-0.5 min-h-[150px]">
         {items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center text-center p-6 border border-dashed border-[#242424] rounded-xl text-neutral-500 space-y-2 min-h-[120px]">
+          <div className="flex flex-col items-center justify-center text-center p-6 border border-dashed border-border rounded-xl text-muted-foreground space-y-2 min-h-[120px]">
             <p className="text-xs">No {details.label.toLowerCase()} items</p>
             {onQuickAdd && (
               <button

@@ -28,7 +28,7 @@ export function SocialAccountCard({
         "p-4 rounded-xl border transition-all cursor-pointer group relative overflow-hidden bg-[#191919]",
         isSelected
           ? "border-primary bg-primary/5 shadow-md shadow-primary/5 ring-1 ring-primary/40"
-          : "border-[#262626] hover:border-[#383838] hover:bg-[#1E1E1E]"
+          : "border-border hover:border-[var(--border-hover)] hover:bg-[var(--card-elevated)]"
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -49,7 +49,7 @@ export function SocialAccountCard({
                 {config.name}
               </h4>
               {account.purpose && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#252525] text-neutral-300 border border-[#333333] truncate">
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-neutral-300 border border-[var(--border-hover)] truncate">
                   {account.purpose}
                 </span>
               )}
@@ -68,7 +68,7 @@ export function SocialAccountCard({
                 e.stopPropagation();
                 onEdit(account);
               }}
-              className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors"
+              className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] transition-colors"
               title="Edit account"
             >
               <Edit2 className="w-3.5 h-3.5" />
@@ -90,12 +90,12 @@ export function SocialAccountCard({
       </div>
 
       {/* Metrics Row */}
-      <div className="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-[#252525] text-center">
+      <div className="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-border text-center">
         <div>
           <div className="text-xs font-mono font-bold text-amber-400">
             {account.ideasCount ?? 0}
           </div>
-          <div className="text-[10px] text-neutral-500 uppercase tracking-wider mt-0.5">
+          <div className="text-[10px] text-muted-foreground uppercase tracking-wider mt-0.5">
             Ideas
           </div>
         </div>
@@ -103,7 +103,7 @@ export function SocialAccountCard({
           <div className="text-xs font-mono font-bold text-sky-400">
             {account.draftsCount ?? 0}
           </div>
-          <div className="text-[10px] text-neutral-500 uppercase tracking-wider mt-0.5">
+          <div className="text-[10px] text-muted-foreground uppercase tracking-wider mt-0.5">
             Drafts
           </div>
         </div>
@@ -111,7 +111,7 @@ export function SocialAccountCard({
           <div className="text-xs font-mono font-bold text-emerald-400">
             {account.scheduledCount ?? 0}
           </div>
-          <div className="text-[10px] text-neutral-500 uppercase tracking-wider mt-0.5">
+          <div className="text-[10px] text-muted-foreground uppercase tracking-wider mt-0.5">
             Sched.
           </div>
         </div>
@@ -119,7 +119,7 @@ export function SocialAccountCard({
           <div className="text-xs font-mono font-bold text-purple-400">
             {account.postedCount ?? 0}
           </div>
-          <div className="text-[10px] text-neutral-500 uppercase tracking-wider mt-0.5">
+          <div className="text-[10px] text-muted-foreground uppercase tracking-wider mt-0.5">
             Posted
           </div>
         </div>

@@ -51,14 +51,14 @@ export function QuickCaptureComposer({
   };
 
   return (
-    <div className="p-4 rounded-xl bg-[#161616] border border-[#2A2A2A] focus-within:border-primary/50 shadow-lg space-y-3 transition-colors">
+    <div className="p-4 rounded-xl bg-card border border-border focus-within:border-primary/50 shadow-lg space-y-3 transition-colors">
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         rows={3}
-        className="w-full bg-transparent text-xs sm:text-sm text-neutral-200 placeholder:text-neutral-500 outline-none resize-none leading-relaxed"
+        className="w-full bg-transparent text-xs sm:text-sm text-neutral-200 placeholder:text-muted-foreground outline-none resize-none leading-relaxed"
         autoFocus={autoFocus}
       />
 
@@ -71,7 +71,7 @@ export function QuickCaptureComposer({
               <span
                 key={tag._id}
                 onClick={() => toggleTag(tag._id)}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[#222222] text-neutral-300 border border-[#303030] cursor-pointer hover:bg-rose-500/15 hover:text-rose-400 hover:border-rose-500/30 transition-colors"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-popover text-neutral-300 border border-[#303030] cursor-pointer hover:bg-rose-500/15 hover:text-rose-400 hover:border-rose-500/30 transition-colors"
                 title="Click to remove tag"
               >
                 <span
@@ -88,7 +88,7 @@ export function QuickCaptureComposer({
             <button
               type="button"
               onClick={() => setShowTagSelector(!showTagSelector)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-neutral-400 hover:text-neutral-200 hover:bg-[#222222] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-neutral-400 hover:text-neutral-200 hover:bg-popover transition-colors cursor-pointer"
             >
               <TagIcon className="w-3.5 h-3.5" />
               <span>Tag</span>
@@ -96,7 +96,7 @@ export function QuickCaptureComposer({
 
             {showTagSelector && (
               <div
-                className="absolute left-0 bottom-full mb-1 w-44 rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-1.5 shadow-2xl z-50 text-xs text-neutral-200 select-none animate-in fade-in zoom-in-95 max-h-48 overflow-y-auto custom-scrollbar"
+                className="absolute left-0 bottom-full mb-1 w-44 rounded-xl bg-[var(--card-elevated)] border border-border p-1.5 shadow-2xl z-50 text-xs text-neutral-200 select-none animate-in fade-in zoom-in-95 max-h-48 overflow-y-auto custom-scrollbar"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
@@ -111,7 +111,7 @@ export function QuickCaptureComposer({
                       onClick={() => toggleTag(tag._id)}
                       className={cn(
                         "w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-left transition-colors cursor-pointer",
-                        isSelected ? "bg-primary/20 text-primary" : "hover:bg-neutral-800 text-neutral-300"
+                        isSelected ? "bg-primary/20 text-primary" : "hover:bg-[var(--card-elevated)] text-neutral-300"
                       )}
                     >
                       <div className="flex items-center gap-2">
@@ -131,7 +131,7 @@ export function QuickCaptureComposer({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline-block text-[11px] text-neutral-500 font-mono">
+          <span className="hidden sm:inline-block text-[11px] text-muted-foreground font-mono">
             Ctrl+Enter
           </span>
           <Button
@@ -173,8 +173,8 @@ export function QuickCaptureModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs select-none animate-in fade-in">
-      <div className="w-full max-w-lg rounded-2xl bg-[#161616] border border-[#2A2A2A] shadow-2xl p-5 space-y-4 animate-in zoom-in-95">
-        <div className="flex items-center justify-between pb-2 border-b border-[#252525]">
+      <div className="w-full max-w-lg rounded-2xl bg-card border border-border shadow-2xl p-5 space-y-4 animate-in zoom-in-95">
+        <div className="flex items-center justify-between pb-2 border-b border-border">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-primary" />
             <h3 className="text-sm font-bold text-neutral-200">Zero-Chrome Quick Capture (N)</h3>
@@ -182,7 +182,7 @@ export function QuickCaptureModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-md text-neutral-400 hover:text-neutral-200 hover:bg-[#222222] transition-colors cursor-pointer"
+            className="p-1 rounded-md text-neutral-400 hover:text-neutral-200 hover:bg-popover transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

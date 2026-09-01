@@ -16,7 +16,10 @@ export function SpacedRepetitionLadder({
   const intervals = [1, 3, 7, 14, 30];
 
   return (
-    <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+    <div className="relative flex items-center justify-between gap-1 py-1 z-10">
+      {/* Connected Timeline Rail */}
+      <div className="absolute top-1/2 left-3 right-3 h-0.5 -translate-y-1/2 bg-border/60 -z-10" />
+
       {intervals.map((days) => {
         const item = schedules.find((s) => s.intervalDays === days);
         const isDone = item?.done;
@@ -51,17 +54,17 @@ export function SpacedRepetitionLadder({
                 : `${days}d Interval`
             }
             className={cn(
-              "px-2 py-1 rounded-md text-[11px] font-mono text-center border transition-all select-none",
+              "px-2.5 py-1 rounded-lg text-[11px] font-mono text-center border transition-all select-none interactive shadow-sm z-10",
               item ? "cursor-pointer" : "opacity-40 cursor-default",
               isDone
-                ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400 font-bold hover:bg-emerald-500/25"
+                ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300 font-bold hover:bg-emerald-500/30"
                 : isOverdue
-                ? "bg-rose-500/15 border-rose-500/40 text-rose-400 font-bold hover:bg-rose-500/25 animate-pulse"
+                ? "bg-rose-500/20 border-rose-500/50 text-rose-300 font-bold hover:bg-rose-500/30 animate-pulse"
                 : isDue
-                ? "bg-primary/20 border-primary/40 text-primary font-bold hover:bg-primary/30"
+                ? "bg-primary/20 border-primary/60 text-primary font-bold hover:bg-primary/30"
                 : item
-                ? "bg-neutral-800/60 border-neutral-700 text-neutral-400 hover:text-neutral-200"
-                : "bg-neutral-900 border-neutral-800 text-neutral-600"
+                ? "bg-card border-border text-muted-foreground hover:text-foreground"
+                : "bg-background border-border text-muted-foreground/50"
             )}
           >
             <div className="flex items-center justify-center gap-1">
@@ -87,7 +90,7 @@ export function SpacedRepetitionSchedule({
   intervals?: { label: string; done?: boolean; active?: boolean }[];
 }) {
   return (
-    <div className="space-y-2 p-3 rounded-xl bg-[#181818] border border-[#262626]">
+    <div className="space-y-2 p-3 rounded-xl bg-card border border-border">
       <span className="text-xs font-semibold text-white">
         Spaced Repetition Ladder
       </span>

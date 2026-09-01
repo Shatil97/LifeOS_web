@@ -170,7 +170,7 @@ export default function CalendarPage() {
   };
 
   return (
-    <div className="flex h-screen w-full bg-[#101010] text-foreground overflow-hidden">
+    <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
       {/* 1. Primary Navigation Sidebar */}
       <Sidebar activeRoute="/calendar" />
 
@@ -196,7 +196,7 @@ export default function CalendarPage() {
       />
 
       {/* 3. Main Calendar Engine Area */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#101010] relative">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-background relative">
         <CalendarHeaderBar
           dateRange={formattedMonthTitle}
           viewMode={viewMode}

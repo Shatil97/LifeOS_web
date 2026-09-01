@@ -149,9 +149,9 @@ export function QuickScheduleDialog({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-      <div className="w-full max-w-lg bg-[#181818] border border-[#2D2D2D] rounded-2xl shadow-2xl p-6 space-y-4 animate-in zoom-in-95 max-h-[90vh] overflow-y-auto custom-scrollbar">
-        <div className="flex items-center justify-between border-b border-[#282828] pb-3.5">
-          <div className="flex items-center gap-1 bg-[#121212] p-1 rounded-xl border border-[#282828]">
+      <div className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl p-6 space-y-4 animate-in zoom-in-95 max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div className="flex items-center justify-between border-b border-border pb-3.5">
+          <div className="flex items-center gap-1 bg-background p-1 rounded-xl border border-border">
             <button
               type="button"
               onClick={() => setItemType("event")}
@@ -185,12 +185,12 @@ export function QuickScheduleDialog({
               type="date"
               value={dateStr}
               onChange={(e) => setDateStr(e.target.value)}
-              className="text-xs font-mono bg-[#121212] border border-[#2D2D2D] text-white rounded-lg px-2.5 py-1 cursor-pointer focus:border-primary focus:outline-hidden"
+              className="text-xs font-mono bg-background border border-border text-white rounded-lg px-2.5 py-1 cursor-pointer focus:border-primary focus:outline-hidden"
             />
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#252525] cursor-pointer"
+              className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -217,7 +217,7 @@ export function QuickScheduleDialog({
               </button>
 
               {showIconPicker && (
-                <div className="absolute left-0 top-full mt-2 p-3 bg-[#1C1C1C] border border-[#2D2D2D] rounded-2xl shadow-2xl z-50 grid grid-cols-6 gap-2 w-72 max-h-60 overflow-y-auto custom-scrollbar">
+                <div className="absolute left-0 top-full mt-2 p-3 bg-[var(--card-elevated)] border border-border rounded-2xl shadow-2xl z-50 grid grid-cols-6 gap-2 w-72 max-h-60 overflow-y-auto custom-scrollbar">
                   {Object.keys(ALL_EVENT_ICONS).map((k) => {
                     const Ic = ALL_EVENT_ICONS[k];
                     return (
@@ -232,7 +232,7 @@ export function QuickScheduleDialog({
                           "w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer",
                           iconKey === k
                             ? "bg-white text-black font-bold"
-                            : "hover:bg-[#252525] text-white hover:text-white"
+                            : "hover:bg-[var(--card-elevated)] text-white hover:text-white"
                         )}
                         title={k}
                       >
@@ -252,12 +252,12 @@ export function QuickScheduleDialog({
                     ? "e.g. Planning a project..."
                     : "e.g. Product review meeting..."
                 }
-                className="text-xs sm:text-sm h-10 rounded-xl bg-[#121212] border-[#2E2E2E] text-white flex-1"
+                className="text-xs sm:text-sm h-10 rounded-xl bg-background border-border text-white flex-1"
               />
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#131313] border border-[#262626] space-y-3">
+          <div className="p-3.5 rounded-xl bg-[#131313] border border-border space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-neutral-200 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-white" />
@@ -268,7 +268,7 @@ export function QuickScheduleDialog({
                   type="checkbox"
                   checked={allDay}
                   onChange={(e) => setAllDay(e.target.checked)}
-                  className="rounded border-[#333333]"
+                  className="rounded border-[var(--border-hover)]"
                 />
                 <span>All-Day</span>
               </label>
@@ -284,7 +284,7 @@ export function QuickScheduleDialog({
                     type="time"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="text-xs h-9 rounded-lg font-mono bg-[#1A1A1A] border-[#2A2A2A] text-white"
+                    className="text-xs h-9 rounded-lg font-mono bg-[var(--card-elevated)] border-border text-white"
                   />
                 </div>
                 {itemType === "event" && (
@@ -296,7 +296,7 @@ export function QuickScheduleDialog({
                       type="time"
                       value={endTime}
                       onChange={(e) => setEndTime(e.target.value)}
-                      className="text-xs h-9 rounded-lg font-mono bg-[#1A1A1A] border-[#2A2A2A] text-white"
+                      className="text-xs h-9 rounded-lg font-mono bg-[var(--card-elevated)] border-border text-white"
                     />
                   </div>
                 )}
@@ -311,10 +311,10 @@ export function QuickScheduleDialog({
             <select
               value={selectedCatId}
               onChange={(e) => setSelectedCatId(e.target.value)}
-              className="w-full h-9 rounded-xl bg-[#121212] border border-[#2E2E2E] px-3 text-xs text-white cursor-pointer focus:border-primary focus:outline-hidden"
+              className="w-full h-9 rounded-xl bg-background border border-border px-3 text-xs text-white cursor-pointer focus:border-primary focus:outline-hidden"
             >
               {categories.map((cat) => (
-                <option key={cat.id} value={cat.id} className="bg-[#181818] text-white">
+                <option key={cat.id} value={cat.id} className="bg-card text-white">
                   {cat.label}
                 </option>
               ))}
@@ -355,7 +355,7 @@ export function QuickScheduleDialog({
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="e.g. 116 New Montgomery St or Zoom"
-                  className="text-xs h-9 rounded-xl bg-[#121212] border-[#2E2E2E] text-white"
+                  className="text-xs h-9 rounded-xl bg-background border-border text-white"
                 />
               </div>
 
@@ -367,13 +367,13 @@ export function QuickScheduleDialog({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="e.g. Review sprint demo and feedback"
-                  className="text-xs h-9 rounded-xl bg-[#121212] border-[#2E2E2E] text-white"
+                  className="text-xs h-9 rounded-xl bg-background border-border text-white"
                 />
               </div>
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#262626]">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
             <Button
               type="button"
               variant="ghost"

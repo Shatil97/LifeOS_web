@@ -67,8 +67,8 @@ export function ProjectFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs select-none animate-in fade-in">
-      <div className="w-full max-w-lg rounded-2xl bg-[#161616] border border-[#2A2A2A] shadow-2xl p-6 space-y-5 animate-in zoom-in-95">
-        <div className="flex items-center justify-between border-b border-[#252525] pb-3">
+      <div className="w-full max-w-lg rounded-2xl bg-card border border-border shadow-2xl p-6 space-y-5 animate-in zoom-in-95">
+        <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <FolderGit2 className="w-5 h-5 text-primary" />
             <h2 className="text-base font-bold text-neutral-100">
@@ -78,7 +78,7 @@ export function ProjectFormModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-md text-neutral-400 hover:text-neutral-200 hover:bg-[#222222] transition-colors cursor-pointer"
+            className="p-1 rounded-md text-neutral-400 hover:text-neutral-200 hover:bg-popover transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -91,7 +91,7 @@ export function ProjectFormModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. LifeOS Mobile App, Thesis Research, Website Redesign"
-              className="bg-[#121212] border-[#2A2A2A] text-neutral-200 rounded-lg text-sm"
+              className="bg-background border-border text-neutral-200 rounded-lg text-sm"
               required
               autoFocus
             />
@@ -104,7 +104,7 @@ export function ProjectFormModal({
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Key objectives, scope, or high-level outline..."
               rows={3}
-              className="w-full bg-[#121212] border border-[#2A2A2A] rounded-lg p-2.5 text-xs sm:text-sm text-neutral-200 placeholder:text-neutral-500 outline-none resize-none focus:border-primary/60 transition-colors"
+              className="w-full bg-background border border-border rounded-lg p-2.5 text-xs sm:text-sm text-neutral-200 placeholder:text-muted-foreground outline-none resize-none focus:border-primary/60 transition-colors"
             />
           </div>
 
@@ -117,7 +117,7 @@ export function ProjectFormModal({
                 type="date"
                 value={startDateStr}
                 onChange={(e) => setStartDateStr(e.target.value)}
-                className="bg-[#121212] border-[#2A2A2A] text-neutral-200 rounded-lg text-xs"
+                className="bg-background border-border text-neutral-200 rounded-lg text-xs"
               />
             </div>
             <div className="space-y-1.5">
@@ -126,17 +126,17 @@ export function ProjectFormModal({
                 type="date"
                 value={targetDateStr}
                 onChange={(e) => setTargetDateStr(e.target.value)}
-                className="bg-[#121212] border-[#2A2A2A] text-neutral-200 rounded-lg text-xs"
+                className="bg-background border-border text-neutral-200 rounded-lg text-xs"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#252525]">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-border">
             <Button
               type="button"
               variant="outline"
               onClick={onClose}
-              className="rounded-lg text-xs bg-transparent border-[#2A2A2A] text-neutral-300 hover:text-white"
+              className="rounded-lg text-xs bg-transparent border-border text-neutral-300 hover:text-white"
             >
               Cancel
             </Button>

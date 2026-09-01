@@ -27,7 +27,7 @@ export function HabitSummaryBanner({
   onAddHabit?: () => void;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#1E1E1E] to-[#141414] border border-[#2B2B2B] p-5 sm:p-6 shadow-xl">
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#1E1E1E] to-[#141414] border border-border p-5 sm:p-6 shadow-xl">
       <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-1/3 w-60 h-60 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
 
@@ -61,8 +61,8 @@ export function HabitSummaryBanner({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 mt-5 border-t border-[#262626]">
-        <div className="p-3 rounded-xl bg-[#181818] border border-[#242424] flex items-center gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 mt-5 border-t border-border">
+        <div className="p-3 rounded-xl bg-card border border-border flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
             <TrendingUp className="w-5 h-5" />
           </div>
@@ -72,7 +72,7 @@ export function HabitSummaryBanner({
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#181818] border border-[#242424] flex items-center gap-3">
+        <div className="p-3 rounded-xl bg-card border border-border flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
             <Flame className="w-5 h-5 fill-amber-400" />
           </div>
@@ -82,7 +82,7 @@ export function HabitSummaryBanner({
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#181818] border border-[#242424] flex items-center gap-3">
+        <div className="p-3 rounded-xl bg-card border border-border flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center shrink-0">
             <Target className="w-5 h-5" />
           </div>
@@ -92,7 +92,7 @@ export function HabitSummaryBanner({
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#181818] border border-[#242424] flex items-center gap-3">
+        <div className="p-3 rounded-xl bg-card border border-border flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0">
             <Trophy className="w-5 h-5" />
           </div>

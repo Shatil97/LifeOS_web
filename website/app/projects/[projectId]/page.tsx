@@ -6,6 +6,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id, Doc } from "@/convex/_generated/dataModel";
 import { Sidebar, TopBar } from "@/components/shared/layout";
+import { ConfirmDialog } from "@/components/shared/overlays";
 import {
   ProjectStatusBadge,
   ProjectStatusSelector,
@@ -82,10 +83,10 @@ export default function ProjectDetailPage() {
   // Project not found / Loading
   if (project === undefined) {
     return (
-      <div className="flex h-screen bg-[#0D0D0D] text-foreground font-sans select-none">
+      <div className="flex h-screen bg-background text-foreground font-sans select-none">
         <Sidebar activeRoute="/projects" />
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-sm font-mono text-neutral-500 animate-pulse">Loading project details...</div>
+          <div className="text-sm font-mono text-muted-foreground animate-pulse">Loading project details...</div>
         </div>
       </div>
     );
@@ -93,13 +94,13 @@ export default function ProjectDetailPage() {
 
   if (project === null) {
     return (
-      <div className="flex h-screen bg-[#0D0D0D] text-foreground font-sans select-none">
+      <div className="flex h-screen bg-background text-foreground font-sans select-none">
         <Sidebar activeRoute="/projects" />
         <div className="flex-1 flex flex-col items-center justify-center space-y-4">
           <h2 className="text-lg font-bold text-white">Project Not Found</h2>
           <p className="text-xs text-neutral-400">This project may have been removed or does not exist.</p>
           <Link href="/projects">
-            <Button variant="outline" className="text-xs gap-1.5 bg-[#1A1A1A] border-[#2E2E2E]">
+            <Button variant="outline" className="text-xs gap-1.5 bg-[var(--card-elevated)] border-border">
               <ArrowLeft className="w-3.5 h-3.5" /> Return to Projects Hub
             </Button>
           </Link>
@@ -115,11 +116,15 @@ export default function ProjectDetailPage() {
     });
   };
 
-  const handleDeleteProject = async () => {
-    if (window.confirm(`Are you sure you want to delete "${project.name}"?`)) {
-      await removeProject({ projectId });
-      router.push("/projects");
-    }
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  const handleDeleteProject = () => {
+    setShowDeleteConfirm(true);
+  };
+
+  const confirmDeleteProject = async () => {
+    await removeProject({ projectId });
+    router.push("/projects");
   };
 
   const handleAddMilestone = async (title: string, dueDate?: number) => {
@@ -193,7 +198,7 @@ export default function ProjectDetailPage() {
     : null;
 
   return (
-    <div className="flex h-screen bg-[#0D0D0D] text-foreground overflow-hidden font-sans select-none">
+    <div className="flex h-screen bg-background text-foreground overflow-hidden font-sans select-none">
       {/* Primary Sidebar Rail */}
       <Sidebar activeRoute="/projects" />
 
@@ -210,7 +215,7 @@ export default function ProjectDetailPage() {
         <div className="flex-1 flex overflow-hidden">
           <main className="flex-1 overflow-y-auto custom-scrollbar p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
             {/* 1. Project Hero Banner */}
-            <div className="p-6 rounded-2xl bg-[#141414] border border-[#242424] space-y-5 shadow-xl">
+            <div className="p-6 rounded-2xl bg-card border border-border space-y-5 shadow-xl">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div className="space-y-2 min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -240,7 +245,7 @@ export default function ProjectDetailPage() {
                     variant="outline"
                     size="xs"
                     onClick={() => setIsEditModalOpen(true)}
-                    className="rounded-lg text-xs bg-[#1A1A1A] border-[#2D2D2D] text-neutral-300 hover:text-white gap-1.5"
+                    className="rounded-lg text-xs bg-[var(--card-elevated)] border-border text-neutral-300 hover:text-white gap-1.5"
                   >
                     <Edit2 className="w-3.5 h-3.5" /> Edit
                   </Button>
@@ -248,7 +253,7 @@ export default function ProjectDetailPage() {
                     variant="ghost"
                     size="xs"
                     onClick={handleDeleteProject}
-                    className="rounded-lg text-xs text-neutral-500 hover:text-rose-400 hover:bg-rose-500/10 p-2"
+                    className="rounded-lg text-xs text-muted-foreground hover:text-rose-400 hover:bg-rose-500/10 p-2"
                     title="Delete Project"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -260,7 +265,7 @@ export default function ProjectDetailPage() {
               <div className="pt-4 border-t border-[#222222] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-neutral-400">
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-neutral-500" />
+                    <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
                     <span>
                       {formattedStartDate || "No start date"} → <strong className="text-neutral-200">{formattedTargetDate || "No target"}</strong>
                     </span>
@@ -275,7 +280,7 @@ export default function ProjectDetailPage() {
                     Tasks: <strong className="text-neutral-200">{project.completedTasksCount}/{project.tasksCount}</strong>
                   </span>
                   <div className="flex items-center gap-2">
-                    <div className="w-24 h-2 bg-[#252525] rounded-full overflow-hidden">
+                    <div className="w-24 h-2 bg-secondary rounded-full overflow-hidden">
                       <div
                         className="h-full bg-gradient-to-r from-primary to-orange-400 rounded-full transition-all"
                         style={{ width: `${project.progress}%` }}
@@ -296,7 +301,7 @@ export default function ProjectDetailPage() {
                     "flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer",
                     activeTab === "tasks"
                       ? "bg-neutral-800 text-white shadow-xs"
-                      : "text-neutral-400 hover:text-neutral-200 hover:bg-[#181818]"
+                      : "text-neutral-400 hover:text-neutral-200 hover:bg-card"
                   )}
                 >
                   <ListTodo className="w-4 h-4 text-sky-400" />
@@ -309,7 +314,7 @@ export default function ProjectDetailPage() {
                     "flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer",
                     activeTab === "milestones"
                       ? "bg-neutral-800 text-white shadow-xs"
-                      : "text-neutral-400 hover:text-neutral-200 hover:bg-[#181818]"
+                      : "text-neutral-400 hover:text-neutral-200 hover:bg-card"
                   )}
                 >
                   <Flag className="w-4 h-4 text-primary" />
@@ -322,7 +327,7 @@ export default function ProjectDetailPage() {
                     "flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer",
                     activeTab === "notes"
                       ? "bg-neutral-800 text-white shadow-xs"
-                      : "text-neutral-400 hover:text-neutral-200 hover:bg-[#181818]"
+                      : "text-neutral-400 hover:text-neutral-200 hover:bg-card"
                   )}
                 >
                   <BookOpen className="w-4 h-4 text-purple-400" />
@@ -331,12 +336,12 @@ export default function ProjectDetailPage() {
               </div>
 
               {activeTab === "tasks" && (
-                <div className="flex items-center p-0.5 bg-[#141414] rounded-lg border border-[#262626]">
+                <div className="flex items-center p-0.5 bg-card rounded-lg border border-border">
                   <button
                     onClick={() => setTasksViewMode("list")}
                     className={cn(
                       "p-1.5 rounded-md transition-colors cursor-pointer",
-                      tasksViewMode === "list" ? "bg-neutral-800 text-white" : "text-neutral-500 hover:text-neutral-300"
+                      tasksViewMode === "list" ? "bg-neutral-800 text-white" : "text-muted-foreground hover:text-neutral-300"
                     )}
                     title="List View"
                   >
@@ -346,7 +351,7 @@ export default function ProjectDetailPage() {
                     onClick={() => setTasksViewMode("kanban")}
                     className={cn(
                       "p-1.5 rounded-md transition-colors cursor-pointer",
-                      tasksViewMode === "kanban" ? "bg-neutral-800 text-white" : "text-neutral-500 hover:text-neutral-300"
+                      tasksViewMode === "kanban" ? "bg-neutral-800 text-white" : "text-muted-foreground hover:text-neutral-300"
                     )}
                     title="Kanban View"
                   >
@@ -368,10 +373,10 @@ export default function ProjectDetailPage() {
                 />
 
                 {projectTasks.length === 0 ? (
-                  <div className="p-10 rounded-xl border border-dashed border-[#262626] bg-[#121212] text-center space-y-2">
-                    <CheckSquare className="w-6 h-6 text-neutral-500 mx-auto" />
+                  <div className="p-10 rounded-xl border border-dashed border-border bg-background text-center space-y-2">
+                    <CheckSquare className="w-6 h-6 text-muted-foreground mx-auto" />
                     <h4 className="text-sm font-semibold text-neutral-300">No tasks linked yet</h4>
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-xs text-muted-foreground">
                       Use the quick-input bar above to assign tasks directly to this project.
                     </p>
                   </div>
@@ -387,7 +392,7 @@ export default function ProjectDetailPage() {
                           ? "text-amber-500 border-amber-500"
                           : task.priority === "low"
                           ? "text-blue-500 border-blue-500"
-                          : "text-neutral-500 border-[#383838]";
+                          : "text-muted-foreground border-[var(--border-hover)]";
 
                       return (
                         <div
@@ -396,8 +401,8 @@ export default function ProjectDetailPage() {
                           className={cn(
                             "group flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer select-none",
                             selectedTaskId === task._id
-                              ? "bg-[#1C1C1C] border-primary/50 shadow-md"
-                              : "bg-[#141414] border-[#242424] hover:border-[#353535] hover:bg-[#181818]"
+                              ? "bg-[var(--card-elevated)] border-primary/50 shadow-md"
+                              : "bg-card border-border hover:border-[#353535] hover:bg-card"
                           )}
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -425,7 +430,7 @@ export default function ProjectDetailPage() {
                             <span
                               className={cn(
                                 "text-xs sm:text-sm font-medium truncate",
-                                isCompleted ? "line-through text-neutral-500" : "text-neutral-200"
+                                isCompleted ? "line-through text-muted-foreground" : "text-neutral-200"
                               )}
                             >
                               {task.title}
@@ -435,7 +440,7 @@ export default function ProjectDetailPage() {
                           <div className="flex items-center gap-3 shrink-0 text-xs">
                             {task.dueDate && (
                               <span className="font-mono text-[11px] text-neutral-400 flex items-center gap-1">
-                                <Calendar className="w-3 h-3 text-neutral-500" />
+                                <Calendar className="w-3 h-3 text-muted-foreground" />
                                 {new Date(task.dueDate).toLocaleDateString("en-US", {
                                   month: "short",
                                   day: "numeric",
@@ -449,7 +454,7 @@ export default function ProjectDetailPage() {
                                 e.stopPropagation();
                                 await removeTask({ taskId: task._id });
                               }}
-                              className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-1 transition-opacity cursor-pointer"
+                              className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-rose-400 p-1 transition-opacity cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -462,7 +467,7 @@ export default function ProjectDetailPage() {
                   /* Task Kanban View (To Do / In Progress / Done) */
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Open Tasks Column */}
-                    <div className="p-4 rounded-xl bg-[#141414] border border-[#242424] space-y-3">
+                    <div className="p-4 rounded-xl bg-card border border-border space-y-3">
                       <div className="flex items-center justify-between text-xs font-bold text-neutral-300">
                         <span>Open / In Progress</span>
                         <Badge variant="secondary" className="font-mono text-[10px]">
@@ -476,7 +481,7 @@ export default function ProjectDetailPage() {
                             <div
                               key={task._id}
                               onClick={() => setSelectedTaskId(task._id)}
-                              className="p-3 rounded-lg bg-[#181818] border border-[#2A2A2A] hover:border-primary/50 transition-all cursor-pointer space-y-2"
+                              className="p-3 rounded-lg bg-card border border-border hover:border-primary/50 transition-all cursor-pointer space-y-2"
                             >
                               <div className="text-xs font-medium text-neutral-200">
                                 {task.title}
@@ -513,7 +518,7 @@ export default function ProjectDetailPage() {
                     </div>
 
                     {/* Completed Tasks Column */}
-                    <div className="p-4 rounded-xl bg-[#141414] border border-[#242424] space-y-3">
+                    <div className="p-4 rounded-xl bg-card border border-border space-y-3">
                       <div className="flex items-center justify-between text-xs font-bold text-neutral-300">
                         <span>Completed</span>
                         <Badge variant="secondary" className="font-mono text-[10px]">
@@ -527,7 +532,7 @@ export default function ProjectDetailPage() {
                             <div
                               key={task._id}
                               onClick={() => setSelectedTaskId(task._id)}
-                              className="p-3 rounded-lg bg-[#141414] border border-[#222222] opacity-75 hover:opacity-100 transition-all cursor-pointer space-y-2"
+                              className="p-3 rounded-lg bg-card border border-[#222222] opacity-75 hover:opacity-100 transition-all cursor-pointer space-y-2"
                             >
                               <div className="text-xs font-medium text-neutral-400 line-through">
                                 {task.title}
@@ -559,7 +564,7 @@ export default function ProjectDetailPage() {
 
             {/* B. MILESTONES TAB */}
             {activeTab === "milestones" && (
-              <div className="p-6 rounded-2xl bg-[#141414] border border-[#242424] space-y-4">
+              <div className="p-6 rounded-2xl bg-card border border-border space-y-4">
                 <MilestoneList
                   milestones={project.milestones as MilestoneItemData[]}
                   onToggle={handleToggleMilestone}
@@ -573,13 +578,13 @@ export default function ProjectDetailPage() {
             {activeTab === "notes" && (
               <div className="space-y-4">
                 {/* Note composer */}
-                <div className="p-4 rounded-xl bg-[#141414] border border-[#242424] space-y-3">
+                <div className="p-4 rounded-xl bg-card border border-border space-y-3">
                   <textarea
                     value={newNoteText}
                     onChange={(e) => setNewNoteText(e.target.value)}
                     placeholder="Log progress, paste links, or draft next steps for this project..."
                     rows={3}
-                    className="w-full bg-transparent text-xs sm:text-sm text-neutral-200 placeholder:text-neutral-500 outline-none resize-none leading-relaxed"
+                    className="w-full bg-transparent text-xs sm:text-sm text-neutral-200 placeholder:text-muted-foreground outline-none resize-none leading-relaxed"
                   />
                   <div className="flex justify-end pt-2 border-t border-[#222222]">
                     <Button
@@ -596,16 +601,16 @@ export default function ProjectDetailPage() {
                 {/* Notes List */}
                 <div className="space-y-3">
                   {project.notes.length === 0 ? (
-                    <div className="p-10 rounded-xl border border-dashed border-[#262626] bg-[#121212] text-center text-xs text-neutral-500">
+                    <div className="p-10 rounded-xl border border-dashed border-border bg-background text-center text-xs text-muted-foreground">
                       No logs or converted notes yet for this project.
                     </div>
                   ) : (
                     project.notes.map((note: Doc<"notes">) => (
                       <div
                         key={note._id}
-                        className="p-4 rounded-xl bg-[#161616] border border-[#262626] space-y-2 text-xs"
+                        className="p-4 rounded-xl bg-card border border-border space-y-2 text-xs"
                       >
-                        <div className="flex items-center justify-between text-[11px] text-neutral-500">
+                        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                           <span className="font-semibold text-neutral-300">Project Log</span>
                           <span>
                             {note._creationTime
@@ -719,6 +724,18 @@ export default function ProjectDetailPage() {
           setIsEditModalOpen(false);
         }}
       />
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <ConfirmDialog
+            title={`Delete "${project.name}"?`}
+            description="Are you sure you want to delete this project? All milestone items will be permanently deleted."
+            onCancel={() => setShowDeleteConfirm(false)}
+            onConfirm={confirmDeleteProject}
+          />
+        </div>
+      )}
     </div>
   );
 }

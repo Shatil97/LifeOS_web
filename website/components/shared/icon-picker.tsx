@@ -357,20 +357,20 @@ export function IconPickerPopover({
   };
 
   return (
-    <div className="w-[360px] rounded-2xl bg-[#1A1A1A] border border-[#2D2D2D] shadow-2xl p-3.5 text-neutral-200 select-none animate-in fade-in zoom-in-95 z-50 flex flex-col font-sans">
+    <div className="w-[360px] rounded-2xl bg-[var(--card-elevated)] border border-border shadow-2xl p-3.5 text-neutral-200 select-none animate-in fade-in zoom-in-95 z-50 flex flex-col font-sans">
       {/* 1. Search Bar */}
       <div className="relative mb-2.5">
-        <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+        <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search icons & emojis"
-          className="w-full bg-[#121212] border border-[#2D2D2D] text-xs text-neutral-200 placeholder:text-neutral-500 rounded-lg pl-8 pr-3 py-1.5 outline-none focus:border-primary/50"
+          className="w-full bg-background border border-border text-xs text-neutral-200 placeholder:text-muted-foreground rounded-lg pl-8 pr-3 py-1.5 outline-none focus:border-primary/50"
         />
         {search && (
           <button
             onClick={() => setSearch("")}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white"
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white"
           >
             <X className="w-3 h-3" />
           </button>
@@ -378,7 +378,7 @@ export function IconPickerPopover({
       </div>
 
       {/* 2. Category Tabs (Icons tab FIRST!) + Random & Reset */}
-      <div className="flex items-center justify-between pb-2 border-b border-[#282828] text-xs">
+      <div className="flex items-center justify-between pb-2 border-b border-border text-xs">
         <div className="flex items-center gap-1 overflow-x-auto custom-scrollbar pr-1">
           {/* Icons Tab FIRST */}
           <button
@@ -390,8 +390,8 @@ export function IconPickerPopover({
             className={cn(
               "px-2 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center gap-1",
               activeTab === "icons" && !search
-                ? "bg-[#282828] text-white shadow-xs"
-                : "text-neutral-400 hover:text-white hover:bg-[#222222]"
+                ? "bg-secondary text-white shadow-xs"
+                : "text-neutral-400 hover:text-white hover:bg-popover"
             )}
           >
             <Star className="w-3.5 h-3.5 text-amber-400" />
@@ -409,8 +409,8 @@ export function IconPickerPopover({
               className={cn(
                 "p-1 rounded text-sm transition-transform cursor-pointer",
                 activeTab === cat.id && !search
-                  ? "bg-[#282828] scale-110"
-                  : "opacity-60 hover:opacity-100 hover:bg-[#222222]"
+                  ? "bg-secondary scale-110"
+                  : "opacity-60 hover:opacity-100 hover:bg-popover"
               )}
             >
               {cat.icon}
@@ -418,7 +418,7 @@ export function IconPickerPopover({
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0 pl-1.5 border-l border-[#282828]">
+        <div className="flex items-center gap-1.5 shrink-0 pl-1.5 border-l border-border">
           <button
             onClick={handleRandom}
             className="text-[11px] text-blue-400 hover:underline cursor-pointer"
@@ -441,7 +441,7 @@ export function IconPickerPopover({
         {search ? (
           <div className="space-y-3">
             <div>
-              <p className="text-[10px] uppercase font-bold text-neutral-500 mb-1">Icons</p>
+              <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">Icons</p>
               <div className="grid grid-cols-8 gap-1">
                 {filteredLucide.map((key) => {
                   const Comp = LUCIDE_ICONS_MAP[key];
@@ -453,7 +453,7 @@ export function IconPickerPopover({
                         onClose?.();
                       }}
                       className={cn(
-                        "w-7 h-7 rounded flex items-center justify-center hover:bg-[#282828] transition-all cursor-pointer text-neutral-300 hover:text-white",
+                        "w-7 h-7 rounded flex items-center justify-center hover:bg-[var(--card-elevated)] transition-all cursor-pointer text-neutral-300 hover:text-white",
                         selectedIcon === key && "bg-[#333333] ring-1 ring-white/50 text-white"
                       )}
                     >
@@ -465,7 +465,7 @@ export function IconPickerPopover({
             </div>
 
             <div>
-              <p className="text-[10px] uppercase font-bold text-neutral-500 mb-1">Emojis</p>
+              <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">Emojis</p>
               <div className="grid grid-cols-8 gap-1">
                 {filteredEmojis?.map((em, idx) => (
                   <button
@@ -475,7 +475,7 @@ export function IconPickerPopover({
                       onClose?.();
                     }}
                     className={cn(
-                      "w-7 h-7 rounded flex items-center justify-center text-sm hover:bg-[#282828] transition-all cursor-pointer",
+                      "w-7 h-7 rounded flex items-center justify-center text-sm hover:bg-[var(--card-elevated)] transition-all cursor-pointer",
                       selectedIcon === em && "bg-[#333333] ring-1 ring-white/50"
                     )}
                   >
@@ -501,7 +501,7 @@ export function IconPickerPopover({
                       onClose?.();
                     }}
                     className={cn(
-                      "w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[#282828] transition-all cursor-pointer text-neutral-300 hover:text-white",
+                      "w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[var(--card-elevated)] transition-all cursor-pointer text-neutral-300 hover:text-white",
                       selectedIcon === key && "bg-[#333333] ring-1 ring-white/50 text-white"
                     )}
                   >
@@ -529,7 +529,7 @@ export function IconPickerPopover({
                           onClose?.();
                         }}
                         className={cn(
-                          "w-8 h-8 rounded-lg flex items-center justify-center text-base hover:bg-[#282828] transition-all cursor-pointer",
+                          "w-8 h-8 rounded-lg flex items-center justify-center text-base hover:bg-[var(--card-elevated)] transition-all cursor-pointer",
                           selectedIcon === em && "bg-[#333333] ring-1 ring-white/50"
                         )}
                       >

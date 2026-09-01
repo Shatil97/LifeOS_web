@@ -100,8 +100,8 @@ export function TaskItem({
       className={cn(
         "group flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border transition-all shadow-xs cursor-pointer select-none",
         checked
-          ? "bg-[#161616] border-[#222222] opacity-60"
-          : "bg-[#1E1E1E] border-[#262626] hover:border-primary/50"
+          ? "bg-card border-[#222222] opacity-60"
+          : "bg-[var(--card-elevated)] border-border hover:border-primary/50"
       )}
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -124,7 +124,7 @@ export function TaskItem({
         <span
           className={cn(
             "text-xs sm:text-sm font-medium truncate",
-            checked ? "line-through text-neutral-500" : "text-neutral-200"
+            checked ? "line-through text-muted-foreground" : "text-neutral-200"
           )}
         >
           {title}
@@ -152,7 +152,7 @@ export function TaskItem({
               e.stopPropagation();
               onDelete();
             }}
-            className="opacity-0 group-hover:opacity-100 text-neutral-500 hover:text-rose-400 p-1 rounded transition-all cursor-pointer"
+            className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-rose-400 p-1 rounded transition-all cursor-pointer"
             title="Delete Task"
           >
             <Trash2 className="w-3.5 h-3.5" />

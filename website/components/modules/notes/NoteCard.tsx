@@ -37,7 +37,7 @@ export function LinkedProjectChip({
   projectName?: string;
 }) {
   return (
-    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#181818] border border-[#2A2A2A] text-xs font-medium text-neutral-400 hover:text-neutral-200 hover:border-primary/50 transition-all cursor-pointer">
+    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-card border border-border text-xs font-medium text-neutral-400 hover:text-neutral-200 hover:border-primary/50 transition-all cursor-pointer">
       <LinkIcon className="w-3 h-3 text-primary" />
       <span>{projectName}</span>
     </div>
@@ -107,14 +107,14 @@ export function NoteCard({
   const body = lines.slice(1).join("\n").trim();
 
   return (
-    <div className="group relative rounded-xl bg-[#161616] border border-[#262626] hover:border-[#383838] transition-all duration-200 p-4 flex flex-col justify-between space-y-3 hover:shadow-xl hover:shadow-black/40 select-none">
+    <div className="group relative rounded-xl bg-card border border-border hover:border-[var(--border-hover)] transition-all duration-200 p-4 flex flex-col justify-between space-y-3 hover:shadow-xl hover:shadow-black/40 select-none">
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             {note.tags.map((tag) => (
               <span
                 key={tag._id}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#202020] text-neutral-300 border border-[#2D2D2D]"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#202020] text-neutral-300 border border-border"
               >
                 <span
                   className="w-1.5 h-1.5 rounded-full"
@@ -133,7 +133,7 @@ export function NoteCard({
               <button
                 type="button"
                 onClick={() => onEdit(note)}
-                className="p-1 rounded-md text-neutral-500 hover:text-neutral-200 hover:bg-[#252525] transition-colors cursor-pointer"
+                className="p-1 rounded-md text-muted-foreground hover:text-neutral-200 hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
                 title="Edit Note"
               >
                 <Edit2 className="w-3.5 h-3.5" />
@@ -143,7 +143,7 @@ export function NoteCard({
               <button
                 type="button"
                 onClick={() => onDelete(note._id)}
-                className="p-1 rounded-md text-neutral-500 hover:text-rose-400 hover:bg-[#252525] transition-colors cursor-pointer"
+                className="p-1 rounded-md text-muted-foreground hover:text-rose-400 hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
                 title="Delete Note"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -169,8 +169,8 @@ export function NoteCard({
         />
       </div>
 
-      <div className="pt-3 border-t border-[#222222] flex items-center justify-between gap-2 text-xs text-neutral-500">
-        <span className="text-[10px] font-mono text-neutral-500">
+      <div className="pt-3 border-t border-[#222222] flex items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span className="text-[10px] font-mono text-muted-foreground">
           {formattedTime || "Just now"}
         </span>
 
@@ -180,7 +180,7 @@ export function NoteCard({
               variant="outline"
               size="xs"
               onClick={() => onConvertToTask(note)}
-              className="h-6 px-2 text-[11px] rounded-md bg-[#1B1B1B] hover:bg-[#252525] border-[#2A2A2A] text-neutral-300 hover:text-emerald-400 gap-1 font-medium"
+              className="h-6 px-2 text-[11px] rounded-md bg-[#1B1B1B] hover:bg-[var(--card-elevated)] border-border text-neutral-300 hover:text-emerald-400 gap-1 font-medium"
               title="Convert this note into an actionable task"
             >
               <CheckSquare className="w-3 h-3 text-emerald-400" /> Task
@@ -192,7 +192,7 @@ export function NoteCard({
               variant="outline"
               size="xs"
               onClick={() => onConvertToProject(note)}
-              className="h-6 px-2 text-[11px] rounded-md bg-[#1B1B1B] hover:bg-[#252525] border-[#2A2A2A] text-neutral-300 hover:text-primary gap-1 font-medium"
+              className="h-6 px-2 text-[11px] rounded-md bg-[#1B1B1B] hover:bg-[var(--card-elevated)] border-border text-neutral-300 hover:text-primary gap-1 font-medium"
               title="Convert this idea into a structured project"
             >
               <FolderGit2 className="w-3 h-3 text-primary" /> Project

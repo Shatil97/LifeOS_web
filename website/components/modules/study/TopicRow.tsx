@@ -29,8 +29,8 @@ export function TopicRow({
       className={cn(
         "flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border transition-all group",
         topic.studied
-          ? "bg-[#1A1A1A] border-[#292929] hover:border-[#383838]"
-          : "bg-[#161616] border-[#242424] hover:border-[#303030]"
+          ? "bg-[var(--card-elevated)] border-[#292929] hover:border-[var(--border-hover)]"
+          : "bg-card border-border hover:border-[#303030]"
       )}
     >
       {/* Left: Studied Checkbox & Title */}
@@ -101,7 +101,7 @@ export function TopicRow({
       </div>
 
       {/* Right: Spaced Repetition Mini-Ladder & Menu */}
-      <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#242424]">
+      <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
         {topic.studied &&
         topic.reviewSchedules &&
         topic.reviewSchedules.length > 0 ? (
@@ -122,14 +122,14 @@ export function TopicRow({
               e.stopPropagation();
               setIsMenuOpen(!isMenuOpen);
             }}
-            className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="p-1 rounded-md text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
           >
             <MoreHorizontal className="w-4 h-4" />
           </button>
 
           {isMenuOpen && (
             <div
-              className="absolute right-0 top-full mt-1 w-36 rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-1 shadow-2xl z-50 text-xs text-neutral-200 select-none animate-in fade-in zoom-in-95"
+              className="absolute right-0 top-full mt-1 w-36 rounded-xl bg-[var(--card-elevated)] border border-border p-1 shadow-2xl z-50 text-xs text-neutral-200 select-none animate-in fade-in zoom-in-95"
               onClick={(e) => e.stopPropagation()}
             >
               {onOpenExamAssign && (
@@ -138,7 +138,7 @@ export function TopicRow({
                     setIsMenuOpen(false);
                     onOpenExamAssign(topic);
                   }}
-                  className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-neutral-800 flex items-center gap-2 cursor-pointer"
+                  className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--card-elevated)] flex items-center gap-2 cursor-pointer"
                 >
                   <Tag className="w-3.5 h-3.5 text-primary" />
                   <span>Assign Exams</span>
@@ -150,7 +150,7 @@ export function TopicRow({
                     setIsMenuOpen(false);
                     onEdit(topic);
                   }}
-                  className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-neutral-800 flex items-center gap-2 cursor-pointer"
+                  className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--card-elevated)] flex items-center gap-2 cursor-pointer"
                 >
                   <Edit2 className="w-3.5 h-3.5" />
                   <span>Edit Title</span>

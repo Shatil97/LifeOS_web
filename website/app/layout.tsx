@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Geist, Geist_Mono, Inter, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ConvexClientProvider } from "@/components/providers/convex-client-provider";
+import { FocusProvider } from "@/contexts/FocusContext";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -14,6 +15,13 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "700"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -35,12 +43,15 @@ export default function RootLayout({
         "antialiased",
         geistSans.variable,
         geistMono.variable,
+        dmSans.variable,
         "font-sans",
         inter.variable
       )}
     >
       <body suppressHydrationWarning className="min-h-full flex flex-col">
-        <ConvexClientProvider>{children}</ConvexClientProvider>
+        <ConvexClientProvider>
+          <FocusProvider>{children}</FocusProvider>
+        </ConvexClientProvider>
       </body>
     </html>
   );

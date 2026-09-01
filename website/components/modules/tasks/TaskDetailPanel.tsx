@@ -102,9 +102,9 @@ export function TaskDetailPanel({
     : null;
 
   return (
-    <div className="w-96 border-l border-[#252525] bg-[#141414] text-foreground flex flex-col shrink-0 h-screen overflow-hidden select-none animate-in slide-in-from-right duration-200">
+    <div className="w-96 border-l border-border bg-card text-foreground flex flex-col shrink-0 h-screen overflow-hidden select-none animate-in slide-in-from-right duration-200">
       {/* 1. Top Header */}
-      <div className="px-4 py-3 border-b border-[#252525] flex items-center justify-between gap-2 shrink-0 bg-[#171717]">
+      <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-2 shrink-0 bg-card">
         <div className="flex items-center gap-2.5">
           {/* Square Priority-Colored Checkbox */}
           <button
@@ -132,7 +132,7 @@ export function TaskDetailPanel({
                 "flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium transition-all cursor-pointer",
                 formattedDueDate
                   ? "bg-primary/15 text-primary border border-primary/30"
-                  : "text-neutral-400 hover:text-white hover:bg-[#252525]"
+                  : "text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)]"
               )}
             >
               <Calendar className="w-3.5 h-3.5" />
@@ -164,7 +164,7 @@ export function TaskDetailPanel({
             <button
               type="button"
               onClick={() => setShowPriorityMenu(!showPriorityMenu)}
-              className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#252525] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
               title="Set Priority"
             >
               <Flag
@@ -200,7 +200,7 @@ export function TaskDetailPanel({
             <button
               type="button"
               onClick={onDeleteTask}
-              className="p-1.5 rounded-lg text-neutral-400 hover:text-rose-400 hover:bg-[#252525] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-neutral-400 hover:text-rose-400 hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
               title="Delete Task"
             >
               <Trash2 className="w-4 h-4" />
@@ -211,7 +211,7 @@ export function TaskDetailPanel({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#252525] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
             title="Close Panel"
           >
             <X className="w-4 h-4" />
@@ -237,7 +237,7 @@ export function TaskDetailPanel({
               "p-1 rounded transition-colors cursor-pointer",
               showSubtasks
                 ? "text-primary bg-primary/10"
-                : "text-neutral-500 hover:text-white hover:bg-[#252525]"
+                : "text-muted-foreground hover:text-white hover:bg-[var(--card-elevated)]"
             )}
             title={showSubtasks ? "Hide Subtasks" : "Show Subtasks"}
           >
@@ -255,7 +255,7 @@ export function TaskDetailPanel({
         />
 
         {showSubtasks && (
-          <div className="pt-3 border-t border-[#252525] animate-in fade-in duration-150">
+          <div className="pt-3 border-t border-border animate-in fade-in duration-150">
             <SubtaskList
               items={subtasks}
               onToggle={onToggleSubtask}
@@ -267,7 +267,7 @@ export function TaskDetailPanel({
       </div>
 
       {/* 3. Bottom Footer */}
-      <div className="px-4 py-3 border-t border-[#252525] flex flex-col gap-2 shrink-0 bg-[#171717] text-xs text-neutral-400">
+      <div className="px-4 py-3 border-t border-border flex flex-col gap-2 shrink-0 bg-card text-xs text-neutral-400">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-neutral-300 font-medium">
             <Inbox className="w-3.5 h-3.5 text-neutral-400" />
@@ -282,7 +282,7 @@ export function TaskDetailPanel({
                 "flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer",
                 projectName
                   ? "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
-                  : "text-neutral-500 hover:text-neutral-300 hover:bg-[#252525]"
+                  : "text-muted-foreground hover:text-neutral-300 hover:bg-[var(--card-elevated)]"
               )}
             >
               <FolderGit2 className="w-3 h-3" />
@@ -291,7 +291,7 @@ export function TaskDetailPanel({
 
             {showProjectPicker && projectsList && (
               <div
-                className="absolute right-0 bottom-full mb-1 w-44 rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-1 shadow-2xl z-50 text-xs text-neutral-200 select-none animate-in fade-in zoom-in-95 max-h-40 overflow-y-auto custom-scrollbar"
+                className="absolute right-0 bottom-full mb-1 w-44 rounded-xl bg-[var(--card-elevated)] border border-border p-1 shadow-2xl z-50 text-xs text-neutral-200 select-none animate-in fade-in zoom-in-95 max-h-40 overflow-y-auto custom-scrollbar"
                 onClick={(e) => e.stopPropagation()}
               >
                 <button
@@ -300,7 +300,7 @@ export function TaskDetailPanel({
                     onProjectChange?.(undefined);
                     setShowProjectPicker(false);
                   }}
-                  className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-neutral-800 text-neutral-400 hover:text-neutral-200 cursor-pointer"
+                  className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[var(--card-elevated)] text-neutral-400 hover:text-neutral-200 cursor-pointer"
                 >
                   No Project
                 </button>
@@ -316,7 +316,7 @@ export function TaskDetailPanel({
                       "w-full text-left px-2 py-1.5 rounded-lg transition-colors cursor-pointer truncate",
                       projectId === p.id
                         ? "bg-primary/20 text-primary font-semibold"
-                        : "hover:bg-neutral-800 text-neutral-300"
+                        : "hover:bg-[var(--card-elevated)] text-neutral-300"
                     )}
                   >
                     {p.name}
@@ -347,7 +347,7 @@ export function TaskDetailPanel({
             <button
               type="button"
               onClick={onDeleteTask}
-              className="p-1 text-neutral-500 hover:text-rose-400 transition-colors cursor-pointer"
+              className="p-1 text-muted-foreground hover:text-rose-400 transition-colors cursor-pointer"
               title="Delete Task"
             >
               <Trash2 className="w-3.5 h-3.5" />

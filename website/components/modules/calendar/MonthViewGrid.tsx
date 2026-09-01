@@ -90,8 +90,8 @@ export function MonthViewGrid({
   const numRows = cells.length > 35 ? 6 : 5;
 
   return (
-    <div className="flex-1 rounded-2xl border border-[#262626] bg-[#121212] overflow-hidden flex flex-col min-h-0 select-none shadow-xl">
-      <div className="grid grid-cols-7 border-b border-[#242424] bg-[#161616] text-center py-2 shrink-0">
+    <div className="flex-1 rounded-2xl border border-border bg-background overflow-hidden flex flex-col min-h-0 select-none shadow-xl">
+      <div className="grid grid-cols-7 border-b border-border bg-card text-center py-2 shrink-0">
         {weekDayHeaders.map((name) => (
           <div
             key={name}
@@ -121,8 +121,8 @@ export function MonthViewGrid({
               className={cn(
                 "group relative p-1.5 sm:p-2 flex flex-col justify-start min-h-0 overflow-hidden transition-colors cursor-pointer",
                 cell.isCurrentMonth
-                  ? "bg-[#121212] hover:bg-[#181818]"
-                  : "bg-[#0E0E0E] opacity-45 hover:opacity-75 hover:bg-[#141414]"
+                  ? "bg-background hover:bg-card"
+                  : "bg-[#0E0E0E] opacity-45 hover:opacity-75 hover:bg-card"
               )}
             >
               <div className="flex items-center justify-between pb-1 shrink-0">
