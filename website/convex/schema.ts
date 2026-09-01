@@ -273,7 +273,8 @@ export default defineSchema({
     body: v.optional(v.string()),
   })
     .index("by_user", ["userId"])
-    .index("by_account", ["accountId"]),
+    .index("by_account", ["accountId"])
+    .index("by_status", ["userId", "status"]),
 
   // ---------- CALENDAR EVENTS ----------
   calendarEvents: defineTable({
