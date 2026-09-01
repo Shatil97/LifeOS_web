@@ -215,7 +215,9 @@ export default defineSchema({
     code: v.string(),
     name: v.string(),
     credit: v.number(),
-  }).index("by_trimester", ["trimesterId"]),
+  })
+    .index("by_trimester", ["trimesterId"])
+    .index("by_user", ["userId"]),
 
   exams: defineTable({
     courseId: v.id("courses"),

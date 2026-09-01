@@ -20,6 +20,7 @@ import type * as notes from "../notes.js";
 import type * as projects from "../projects.js";
 import type * as reminders from "../reminders.js";
 import type * as seed from "../seed.js";
+import type * as study from "../study.js";
 import type * as tags from "../tags.js";
 import type * as tasks from "../tasks.js";
 
@@ -42,6 +43,7 @@ declare const fullApi: ApiFromModules<{
   projects: typeof projects;
   reminders: typeof reminders;
   seed: typeof seed;
+  study: typeof study;
   tags: typeof tags;
   tasks: typeof tasks;
 }>;
