@@ -5,6 +5,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { Sidebar, TopBar } from "@/components/shared/layout";
+import { useStudy } from "@/hooks";
 import {
   StudyStatsHeader,
   CourseCard,
@@ -96,16 +97,17 @@ export default function StudyDashboardPage() {
     nextExam: null,
   };
 
-  // Convex Mutations
-  const createTrimester = useMutation(api.study.createTrimester);
-  const updateTrimester = useMutation(api.study.updateTrimester);
-  const toggleArchiveTrimester = useMutation(api.study.toggleArchiveTrimester);
-  const removeTrimester = useMutation(api.study.removeTrimester);
-
-  const createCourse = useMutation(api.study.createCourse);
-  const updateCourse = useMutation(api.study.updateCourse);
-  const removeCourse = useMutation(api.study.removeCourse);
-  const completeReview = useMutation(api.study.completeReview);
+  // Domain Hook
+  const {
+    createTrimester,
+    updateTrimester,
+    toggleArchiveTrimester,
+    removeTrimester,
+    createCourse,
+    updateCourse,
+    removeCourse,
+    completeReview,
+  } = useStudy();
 
   // Filter courses by search
   const filteredCourses = useMemo(() => {

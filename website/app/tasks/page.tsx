@@ -34,274 +34,129 @@ import {
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id, Doc } from "@/convex/_generated/dataModel";
+import { useTasks } from "@/hooks";
 
 type ViewMode = "list" | "kanban";
 
 export default function TasksPage() {
-  const [smartFilter, setSmartFilter] = useState<string | undefined>("all");
-  const [selectedListId, setSelectedListId] = useState<string | undefined>();
-  const [viewMode, setViewMode] = useState<ViewMode>("list");
-  const [selectedTaskId, setSelectedTaskId] = useState<Id<"tasks"> | null>(null);
-  const [showSubSidebar, setShowSubSidebar] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-
-  // Collapsible section map for List groups and Kanban columns
-  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
-
-  // List-Scoped Sections (Each List & Inbox has its own isolated sections, defaulting to ["No Section"])
-  const [sectionsByList, setSectionsByList] = useState<Record<string, string[]>>({
-    inbox: ["No Section"],
-  });
-  const [taskSectionMap, setTaskSectionMap] = useState<Record<string, string>>({});
-  const [editingSectionIdx, setEditingSectionIdx] = useState<number | null>(null);
-  const [editingSectionName, setEditingSectionName] = useState("");
-  const [newSectionName, setNewSectionName] = useState("");
-  const [showAddSectionInput, setShowAddSectionInput] = useState(false);
-
-  // In-app Modal States
-  const [showCreateFolderModal, setShowCreateFolderModal] = useState(false);
-  const [editingFolderId, setEditingFolderId] = useState<Id<"folders"> | null>(null);
-  const [newFolderName, setNewFolderName] = useState("");
-  const [newFolderIcon, setNewFolderIcon] = useState("📁");
-  const [newFolderColor, setNewFolderColor] = useState("#3B82F6");
-  const [showFolderIconPicker, setShowFolderIconPicker] = useState(false);
-
-  const [showCreateListModal, setShowCreateListModal] = useState(false);
-  const [editingListId, setEditingListId] = useState<Id<"lists"> | null>(null);
-  const [newListFolderId, setNewListFolderId] = useState<string | undefined>();
-  const [newListName, setNewListName] = useState("");
-  const [newListIcon, setNewListIcon] = useState("lucide:briefcase");
-  const [newListColor, setNewListColor] = useState("#3B82F6");
-  const [newListViewType, setNewListViewType] = useState<"list" | "kanban" | "timeline">("list");
-  const [showListIconPicker, setShowListIconPicker] = useState(false);
-
-  // Drag-to-Group Modal with Icon Picker
-  const [groupModalState, setGroupModalState] = useState<{
-    isOpen: boolean;
-    draggedListId?: string;
-    targetListId?: string;
-    folderName: string;
-    folderIcon: string;
-    folderColor: string;
-    showIconPicker: boolean;
-  }>({
-    isOpen: false,
-    folderName: "New Group",
-    folderIcon: "📁",
-    folderColor: "#3B82F6",
-    showIconPicker: false,
-  });
+  const {
+    smartFilter,
+    setSmartFilter,
+    selectedListId,
+    setSelectedListId,
+    viewMode,
+    setViewMode,
+    selectedTaskId,
+    setSelectedTaskId,
+    showSubSidebar,
+    setShowSubSidebar,
+    searchQuery,
+    setSearchQuery,
+    collapsedSections,
+    setCollapsedSections,
+    currentTitle,
+    allTasks,
+    displayedTasks,
+    openTasks,
+    completedTasks,
+    todayGroupTasks,
+    tomorrowGroupTasks,
+    upcomingGroupTasks,
+    noDateGroupTasks,
+    todayCompletedTasks,
+    tomorrowCompletedTasks,
+    upcomingCompletedTasks,
+    noDateCompletedTasks,
+    smartCounts,
+    folders,
+    lists,
+    allProjects,
+    singleTaskDetails,
+    sectionsByList,
+    setSectionsByList,
+    taskSectionMap,
+    setTaskSectionMap,
+    editingSectionIdx,
+    setEditingSectionIdx,
+    editingSectionName,
+    setEditingSectionName,
+    newSectionName,
+    setNewSectionName,
+    showAddSectionInput,
+    setShowAddSectionInput,
+    showCreateFolderModal,
+    setShowCreateFolderModal,
+    editingFolderId,
+    setEditingFolderId,
+    newFolderName,
+    setNewFolderName,
+    newFolderIcon,
+    setNewFolderIcon,
+    newFolderColor,
+    setNewFolderColor,
+    showFolderIconPicker,
+    setShowFolderIconPicker,
+    showCreateListModal,
+    setShowCreateListModal,
+    editingListId,
+    setEditingListId,
+    newListFolderId,
+    setNewListFolderId,
+    newListName,
+    setNewListName,
+    newListIcon,
+    setNewListIcon,
+    newListColor,
+    setNewListColor,
+    newListViewType,
+    setNewListViewType,
+    showListIconPicker,
+    setShowListIconPicker,
+    groupModalState,
+    setGroupModalState,
+    handleCreateTask,
+    handleOptimisticComplete,
+    createTask,
+    updateTask,
+    completeTask,
+    uncompleteTask,
+    removeTask,
+    createFolder,
+    removeFolder,
+    renameFolder,
+    createList,
+    updateList,
+    removeList,
+    addChecklistItem,
+    toggleChecklistItem,
+    removeChecklistItem,
+    clientStartOfToday,
+    optimisticOverrides,
+    setOptimisticOverrides,
+  } = useTasks();
 
   const inputContainerRef = useRef<HTMLDivElement>(null);
-
-  // Client-side exact midnight calculation for timezone synchronization
   const now = new Date();
-  const clientStartOfToday = useMemo(() => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d.getTime();
-  }, []);
 
-  // Convex Live Queries with clientStartOfToday passed for 100% accurate count matching
-  const allTasksRaw = useQuery(api.tasks.listAll, {}) || [];
-  const todayTasksRaw =
-    useQuery(api.tasks.listToday, { clientStartOfToday }) || [];
-  const tomorrowTasksRaw =
-    useQuery(api.tasks.listTomorrow, { clientStartOfToday }) || [];
-  const next7DaysTasksRaw =
-    useQuery(api.tasks.listNext7Days, { clientStartOfToday }) || [];
-  const smartCounts = useQuery(api.tasks.getSmartCounts, { clientStartOfToday });
-
-  const folders = useQuery(api.folders.listFolders) || [];
-  const lists = useQuery(api.lists.listLists) || [];
-  const allProjects = useQuery(api.projects.list, {}) || [];
-
-  // Local optimistic overrides map for zero-lag instant UI responsiveness
-  const [optimisticOverrides, setOptimisticOverrides] = useState<
-    Record<string, Partial<Doc<"tasks">>>
-  >({});
-
-  // Convex Live Mutations
-  const createTask = useMutation(api.tasks.create);
-  const updateTask = useMutation(api.tasks.update);
-  const completeTask = useMutation(api.tasks.complete);
-  const uncompleteTask = useMutation(api.tasks.uncomplete);
-  const removeTask = useMutation(api.tasks.remove);
-  const createFolder = useMutation(api.folders.createFolder);
-  const removeFolder = useMutation(api.folders.removeFolder);
-  const renameFolder = useMutation(api.folders.renameFolder);
-  const createList = useMutation(api.lists.createList);
-  const updateList = useMutation(api.lists.updateList);
-  const removeList = useMutation(api.lists.removeList);
-
-  const addChecklistItem = useMutation(api.tasks.addChecklistItem);
-  const toggleChecklistItem = useMutation(api.tasks.toggleChecklistItem);
-  const removeChecklistItem = useMutation(api.tasks.removeChecklistItem);
-
-  const singleTaskDetails = useQuery(
-    api.tasks.get,
-    selectedTaskId ? { taskId: selectedTaskId } : "skip"
-  );
-
-  // Apply optimistic overrides on all tasks for immediate frontend feedback
-  const allTasks = allTasksRaw.map((t) => ({
-    ...t,
-    ...(optimisticOverrides[t._id] || {}),
-  }));
-  const todayTasks = todayTasksRaw.map((t) => ({
-    ...t,
-    ...(optimisticOverrides[t._id] || {}),
-  }));
-  const tomorrowTasks = tomorrowTasksRaw.map((t) => ({
-    ...t,
-    ...(optimisticOverrides[t._id] || {}),
-  }));
-  const next7DaysTasks = next7DaysTasksRaw.map((t) => ({
-    ...t,
-    ...(optimisticOverrides[t._id] || {}),
-  }));
-
-  // Determine displayed tasks based on filter / list
-  let rawTasks: Doc<"tasks">[] = [];
-  let currentTitle = "All";
-
-  if (selectedListId) {
-    const list = lists.find((l) => l._id === selectedListId);
-    currentTitle = list ? list.name : "Custom List";
-    rawTasks = allTasks.filter((t) => t.listId === selectedListId);
-  } else {
-    switch (smartFilter) {
-      case "all":
-        currentTitle = "All";
-        rawTasks = allTasks;
-        break;
-      case "today":
-        currentTitle = "Today";
-        rawTasks = todayTasks;
-        break;
-      case "tomorrow":
-        currentTitle = "Tomorrow";
-        rawTasks = tomorrowTasks;
-        break;
-      case "next7days":
-        currentTitle = "Next 7 Days";
-        rawTasks = next7DaysTasks;
-        break;
-      case "inbox":
-        currentTitle = "Inbox";
-        rawTasks = allTasks.filter((t) => !t.listId && !t.dueDate);
-        break;
-      default:
-        currentTitle = "All";
-        rawTasks = allTasks;
-        break;
-    }
-  }
-
-  // Current scope key for list-scoped sections (Default strictly to ["No Section"])
   const currentScopeKey = selectedListId ? selectedListId : "inbox";
   const currentSections = sectionsByList[currentScopeKey] || ["No Section"];
 
-  // Filter tasks with Search Query if provided
-  const displayedTasks = searchQuery.trim()
-    ? rawTasks.filter(
-        (t) =>
-          t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          (t.notes && t.notes.toLowerCase().includes(searchQuery.toLowerCase()))
-      )
-    : rawTasks;
-
-  const openTasks = displayedTasks.filter((t) => t.status === "open");
-  const completedTasks = displayedTasks.filter((t) => t.status === "completed");
-
-  // Date boundaries
   const startOfToday = clientStartOfToday;
   const startOfTomorrow = startOfToday + 86400000;
   const startOfDayAfterTomorrow = startOfTomorrow + 86400000;
-
-  const todayGroupTasks = openTasks.filter(
-    (t) => t.dueDate && t.dueDate >= startOfToday && t.dueDate < startOfTomorrow
-  );
-  const tomorrowGroupTasks = openTasks.filter(
-    (t) => t.dueDate && t.dueDate >= startOfTomorrow && t.dueDate < startOfDayAfterTomorrow
-  );
-  const upcomingGroupTasks = openTasks.filter(
-    (t) => t.dueDate && t.dueDate >= startOfDayAfterTomorrow
-  );
-  const noDateGroupTasks = openTasks.filter((t) => !t.dueDate);
-
-  // Completed groups
-  const todayCompletedTasks = completedTasks.filter(
-    (t) => t.dueDate && t.dueDate >= startOfToday && t.dueDate < startOfTomorrow
-  );
-  const noDateCompletedTasks = completedTasks.filter((t) => !t.dueDate);
-  const tomorrowCompletedTasks = completedTasks.filter(
-    (t) => t.dueDate && t.dueDate >= startOfTomorrow && t.dueDate < startOfDayAfterTomorrow
-  );
-  const upcomingCompletedTasks = completedTasks.filter(
-    (t) => t.dueDate && t.dueDate >= startOfDayAfterTomorrow
-  );
 
   const todayFormatted = now.toLocaleDateString("en-US", {
     weekday: "long",
   }) + ", Today";
 
   const toggleSection = (sectionKey: string) => {
-    setCollapsedSections((prev) => ({
+    setCollapsedSections((prev: Record<string, boolean>) => ({
       ...prev,
       [sectionKey]: !prev[sectionKey],
     }));
   };
 
-  // Instant optimistic handlers
-  const handleOptimisticComplete = (taskId: Id<"tasks">, willComplete: boolean) => {
-    setOptimisticOverrides((prev) => ({
-      ...prev,
-      [taskId]: { status: willComplete ? "completed" : "open" },
-    }));
 
-    if (willComplete) {
-      completeTask({ taskId });
-    } else {
-      uncompleteTask({ taskId });
-    }
-  };
-
-  const handleCreateTask = async (
-    title: string,
-    date?: string,
-    priority?: string,
-    specificDueDate?: number
-  ) => {
-    let prio: "high" | "medium" | "low" | "none" = "none";
-    if (priority === "high" || priority === "medium" || priority === "low") {
-      prio = priority;
-    }
-
-    let dueTimeMs: number | undefined = specificDueDate;
-    if (dueTimeMs === undefined) {
-      if (date) {
-        if (date.toLowerCase().includes("today")) {
-          dueTimeMs = clientStartOfToday + 12 * 3600 * 1000;
-        } else if (date.toLowerCase().includes("tomorrow")) {
-          dueTimeMs = clientStartOfToday + 86400000 + 12 * 3600 * 1000;
-        } else {
-          dueTimeMs = clientStartOfToday + 12 * 3600 * 1000;
-        }
-      } else if (smartFilter === "today") {
-        dueTimeMs = clientStartOfToday + 12 * 3600 * 1000;
-      } else if (smartFilter === "tomorrow") {
-        dueTimeMs = clientStartOfToday + 86400000 + 12 * 3600 * 1000;
-      }
-    }
-
-    await createTask({
-      title,
-      priority: prio,
-      dueDate: dueTimeMs,
-      listId: selectedListId ? (selectedListId as Id<"lists">) : undefined,
-    });
-  };
 
   const handleCreateFolderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -353,6 +208,7 @@ export default function TasksPage() {
     setNewListName("");
     setShowCreateListModal(false);
   };
+
 
   // Group 2 lists into a new folder with custom icon and name
   const handleConfirmGroupLists = async () => {
@@ -406,7 +262,7 @@ export default function TasksPage() {
       newDueDate = undefined;
     }
 
-    setOptimisticOverrides((prev) => ({
+    setOptimisticOverrides((prev: Record<string, Partial<Doc<"tasks">>>) => ({
       ...prev,
       [taskId]: { dueDate: newDueDate },
     }));
@@ -418,14 +274,14 @@ export default function TasksPage() {
   };
 
   // Split lists into folder-nested lists vs root standalone lists
-  const folderDataMapped = folders.map((f) => ({
+  const folderDataMapped = folders.map((f: Doc<"folders">) => ({
     id: f._id,
     name: f.name,
     icon: f.icon || "📁",
     color: f.color,
     lists: lists
-      .filter((l) => l.folderId === f._id)
-      .map((l) => ({
+      .filter((l: Doc<"lists">) => l.folderId === f._id)
+      .map((l: Doc<"lists">) => ({
         id: l._id,
         name: l.name,
         color: l.color,
@@ -434,15 +290,16 @@ export default function TasksPage() {
   }));
 
   const standaloneListsMapped = lists
-    .filter((l) => !l.folderId)
-    .map((l) => ({
+    .filter((l: Doc<"lists">) => !l.folderId)
+    .map((l: Doc<"lists">) => ({
       id: l._id,
       name: l.name,
       color: l.color,
       icon: l.icon || "📝",
     }));
 
-  const selectedListObj = lists.find((l) => l._id === selectedListId);
+  const selectedListObj = lists.find((l: Doc<"lists">) => l._id === selectedListId);
+
 
   const focusInput = () => {
     const el = inputContainerRef.current?.querySelector("input");
@@ -460,8 +317,9 @@ export default function TasksPage() {
 
   // Helper to render individual task row
   const renderTaskRow = (task: Doc<"tasks">) => {
-    const taskList = lists.find((l) => l._id === task.listId);
+    const taskList = lists.find((l: Doc<"lists">) => l._id === task.listId);
     const isCompleted = task.status === "completed";
+
 
     return (
       <div
@@ -547,8 +405,9 @@ export default function TasksPage() {
 
   // Helper to render Draggable Kanban Card
   const renderKanbanCard = (task: Doc<"tasks">) => {
-    const taskList = lists.find((l) => l._id === task.listId);
+    const taskList = lists.find((l: Doc<"lists">) => l._id === task.listId);
     const isCompleted = task.status === "completed";
+
 
     return (
       <div
@@ -639,8 +498,8 @@ export default function TasksPage() {
       index: i,
       timestamp: dayStart,
       label,
-      openTasks: openTasks.filter((t) => t.dueDate && t.dueDate >= dayStart && t.dueDate < dayEnd),
-      completedTasks: completedTasks.filter((t) => t.dueDate && t.dueDate >= dayStart && t.dueDate < dayEnd),
+      openTasks: openTasks.filter((t: Doc<"tasks">) => t.dueDate && t.dueDate >= dayStart && t.dueDate < dayEnd),
+      completedTasks: completedTasks.filter((t: Doc<"tasks">) => t.dueDate && t.dueDate >= dayStart && t.dueDate < dayEnd),
     };
   });
 
@@ -652,17 +511,18 @@ export default function TasksPage() {
         showTasksSubSidebar={showSubSidebar}
         tasksSubSidebarProps={{
           smartCounts: {
-            all: allTasks.filter((t) => t.status === "open").length,
+            all: allTasks.filter((t: Doc<"tasks">) => t.status === "open").length,
             today: smartCounts?.today ?? 0,
             tomorrow: smartCounts?.tomorrow ?? 0,
             next7days: smartCounts?.next7Days ?? 0,
             inbox: smartCounts?.inbox ?? 0,
           },
           activeFilter: selectedListId ? "" : smartFilter,
-          onSelectFilter: (f) => {
+          onSelectFilter: (f: any) => {
             setSelectedListId(undefined);
             setSmartFilter(f);
           },
+
           foldersData: folderDataMapped,
           standaloneLists: standaloneListsMapped,
           activeListId: selectedListId,
@@ -1076,10 +936,11 @@ export default function TasksPage() {
                 {/* Mode D: Inbox View & Custom List View -> List-Scoped Section-Based Kanban */}
                 {(smartFilter === "inbox" || Boolean(selectedListId)) && (
                   <>
-                    {currentSections.map((secName, secIdx) => {
+                    {currentSections.map((secName: string, secIdx: number) => {
                       const colTasks = openTasks.filter(
-                        (t) => (taskSectionMap[t._id] || currentSections[0]) === secName
+                        (t: Doc<"tasks">) => (taskSectionMap[t._id] || currentSections[0]) === secName
                       );
+
 
                       return (
                         <div
@@ -1109,11 +970,11 @@ export default function TasksPage() {
                                     const oldName = currentSections[secIdx];
                                     const updated = [...currentSections];
                                     updated[secIdx] = editingSectionName.trim();
-                                    setSectionsByList((prev) => ({
+                                    setSectionsByList((prev: Record<string, string[]>) => ({
                                       ...prev,
                                       [currentScopeKey]: updated,
                                     }));
-                                    setTaskSectionMap((prev) => {
+                                    setTaskSectionMap((prev: Record<string, string>) => {
                                       const newMap = { ...prev };
                                       Object.keys(newMap).forEach((id) => {
                                         if (newMap[id] === oldName) {
@@ -1132,11 +993,11 @@ export default function TasksPage() {
                                     const oldName = currentSections[secIdx];
                                     const updated = [...currentSections];
                                     updated[secIdx] = editingSectionName.trim();
-                                    setSectionsByList((prev) => ({
+                                    setSectionsByList((prev: Record<string, string[]>) => ({
                                       ...prev,
                                       [currentScopeKey]: updated,
                                     }));
-                                    setTaskSectionMap((prev) => {
+                                    setTaskSectionMap((prev: Record<string, string>) => {
                                       const newMap = { ...prev };
                                       Object.keys(newMap).forEach((id) => {
                                         if (newMap[id] === oldName) {
@@ -1168,8 +1029,8 @@ export default function TasksPage() {
                               {currentSections.length > 1 && (
                                 <button
                                   onClick={() => {
-                                    const updated = currentSections.filter((_, idx) => idx !== secIdx);
-                                    setSectionsByList((prev) => ({
+                                    const updated = currentSections.filter((_: string, idx: number) => idx !== secIdx);
+                                    setSectionsByList((prev: Record<string, string[]>) => ({
                                       ...prev,
                                       [currentScopeKey]: updated,
                                     }));
@@ -1224,7 +1085,7 @@ export default function TasksPage() {
                               size="xs"
                               onClick={() => {
                                 if (newSectionName.trim()) {
-                                  setSectionsByList((prev) => ({
+                                  setSectionsByList((prev: Record<string, string[]>) => ({
                                     ...prev,
                                     [currentScopeKey]: [...(prev[currentScopeKey] || ["No Section"]), newSectionName.trim()],
                                   }));
@@ -1241,6 +1102,7 @@ export default function TasksPage() {
                       ) : (
                         <button
                           onClick={() => setShowAddSectionInput(true)}
+
                           className="flex items-center gap-2 text-xs font-semibold text-neutral-400 hover:text-white p-2.5 rounded-xl border border-dashed border-[#2D2D2D] hover:border-neutral-500 w-full justify-center cursor-pointer transition-colors"
                         >
                           <Plus className="w-4 h-4" />
@@ -1371,7 +1233,7 @@ export default function TasksPage() {
               projectId={singleTaskDetails.projectId}
               projectsList={allProjects.map((p: Doc<"projects">) => ({ id: p._id, name: p.name }))}
               onProjectChange={(pid) => {
-                setOptimisticOverrides((prev) => ({
+                setOptimisticOverrides((prev: Record<string, Partial<Doc<"tasks">>>) => ({
                   ...prev,
                   [selectedTaskId]: { projectId: pid ? (pid as Id<"projects">) : undefined },
                 }));
@@ -1381,7 +1243,7 @@ export default function TasksPage() {
                 });
               }}
               completed={singleTaskDetails.status === "completed"}
-              subtasks={(singleTaskDetails.checklistItems || []).map((i) => ({
+              subtasks={(singleTaskDetails.checklistItems || []).map((i: any) => ({
                 id: i._id,
                 text: i.text,
                 done: i.done,
@@ -1391,14 +1253,14 @@ export default function TasksPage() {
                 handleOptimisticComplete(selectedTaskId, willComplete);
               }}
               onDueDateChange={(dueTimestamp) => {
-                setOptimisticOverrides((prev) => ({
+                setOptimisticOverrides((prev: Record<string, Partial<Doc<"tasks">>>) => ({
                   ...prev,
                   [selectedTaskId]: { dueDate: dueTimestamp },
                 }));
                 updateTask({ taskId: selectedTaskId, patch: { dueDate: dueTimestamp } });
               }}
               onPriorityChange={(newPriority) => {
-                setOptimisticOverrides((prev) => ({
+                setOptimisticOverrides((prev: Record<string, Partial<Doc<"tasks">>>) => ({
                   ...prev,
                   [selectedTaskId]: { priority: newPriority },
                 }));
@@ -1414,19 +1276,20 @@ export default function TasksPage() {
                 removeChecklistItem({ itemId: itemId as Id<"checklistItems"> })
               }
               onTitleChange={(newTitle) => {
-                setOptimisticOverrides((prev) => ({
+                setOptimisticOverrides((prev: Record<string, Partial<Doc<"tasks">>>) => ({
                   ...prev,
                   [selectedTaskId]: { title: newTitle },
                 }));
                 updateTask({ taskId: selectedTaskId, patch: { title: newTitle } });
               }}
               onNotesChange={(newNotes) => {
-                setOptimisticOverrides((prev) => ({
+                setOptimisticOverrides((prev: Record<string, Partial<Doc<"tasks">>>) => ({
                   ...prev,
                   [selectedTaskId]: { notes: newNotes },
                 }));
                 updateTask({ taskId: selectedTaskId, patch: { notes: newNotes } });
               }}
+
               onDeleteTask={async () => {
                 await removeTask({ taskId: selectedTaskId });
                 setSelectedTaskId(null);
@@ -1571,7 +1434,7 @@ export default function TasksPage() {
                   className="bg-[#121212] border border-[#2D2D2D] text-neutral-200 text-xs rounded-lg px-3 py-1.5 outline-none cursor-pointer min-w-[160px] text-right"
                 >
                   <option value="none">None</option>
-                  {folders.map((f) => (
+                  {folders.map((f: Doc<"folders">) => (
                     <option key={f._id} value={f._id}>
                       {f.name}
                     </option>
@@ -1724,7 +1587,7 @@ export default function TasksPage() {
               <button
                 type="button"
                 onClick={() =>
-                  setGroupModalState((prev) => ({
+                  setGroupModalState((prev: any) => ({
                     ...prev,
                     showIconPicker: !prev.showIconPicker,
                   }))
@@ -1743,7 +1606,7 @@ export default function TasksPage() {
                 autoFocus
                 value={groupModalState.folderName}
                 onChange={(e) =>
-                  setGroupModalState((prev) => ({ ...prev, folderName: e.target.value }))
+                  setGroupModalState((prev: any) => ({ ...prev, folderName: e.target.value }))
                 }
                 placeholder="Folder name"
                 className="bg-transparent border-none text-white text-sm"
@@ -1755,19 +1618,20 @@ export default function TasksPage() {
                     selectedIcon={groupModalState.folderIcon}
                     selectedColor={groupModalState.folderColor}
                     onSelect={(ic) => {
-                      setGroupModalState((prev) => ({
+                      setGroupModalState((prev: any) => ({
                         ...prev,
                         folderIcon: ic,
                         showIconPicker: false,
                       }));
                     }}
                     onClose={() =>
-                      setGroupModalState((prev) => ({ ...prev, showIconPicker: false }))
+                      setGroupModalState((prev: any) => ({ ...prev, showIconPicker: false }))
                     }
                   />
                 </div>
               )}
             </div>
+
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#282828]">
               <Button

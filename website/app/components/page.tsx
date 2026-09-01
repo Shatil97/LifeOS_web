@@ -49,9 +49,10 @@ import { SubtaskList, AttachmentGallery, TaskDetailPanel } from "@/components/mo
 import { CourseCard, SpacedRepetitionSchedule, StudyProgressBar } from "@/components/modules/study-components";
 import { SocialAccountCard, ContentStatusStepper } from "@/components/modules/content-components";
 import { CalendarNavBar, DayTimelineSlots } from "@/components/modules/calendar-components";
-import { HabitStreakDisplay, HabitCompletionStats, HabitCheckinHistoryCalendar } from "@/components/modules/habit-components";
-import { ProjectStatusSelector, ProjectDateRange, MilestoneList, ProjectLogEntry } from "@/components/modules/project-components";
-import { NoteEditor, ConversionBadge, LinkedProjectChip } from "@/components/modules/note-components";
+import { HabitCard, HabitSummaryBanner, HabitHeatmapMatrix } from "@/components/modules/habit-components";
+import { ProjectStatusBadge, ProjectCard as ModuleProjectCard, MilestoneList } from "@/components/modules/project-components";
+import { NoteCard as ModuleNoteCard, QuickCaptureComposer } from "@/components/modules/note-components";
+
 
 import {
   Sparkles,
@@ -398,12 +399,42 @@ export default function ComponentsShowcase() {
       {/* ========================================================================= */}
       <section className="space-y-6">
         <SectionHeader title="DRD 7.3: Habits Module Components" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-4">
-            <HabitStreakDisplay streak={14} longestStreak={30} />
-            <HabitCompletionStats rate7d={85} rate30d={92} rate90d={78} />
+        <div className="space-y-4">
+          <HabitSummaryBanner
+            totalActive={5}
+            completedToday={3}
+            completionRate={60}
+            maxStreak={14}
+            totalCompletions={42}
+          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <HabitCard
+              habit={{
+                _id: "sample_habit_1",
+                name: "Drink 3L Water Daily",
+                frequencyType: "daily",
+                color: "#10B981",
+                icon: "Droplet",
+                currentStreak: 14,
+                longestStreak: 30,
+                totalCompletions: 42,
+                isTodayDone: true,
+              }}
+              todayStr="2026-09-01"
+              recentDays={[
+                { dateStr: "2026-08-28", label: "Fri", dayNum: 28, isToday: false },
+                { dateStr: "2026-08-29", label: "Sat", dayNum: 29, isToday: false },
+                { dateStr: "2026-08-30", label: "Sun", dayNum: 30, isToday: false },
+                { dateStr: "2026-08-31", label: "Mon", dayNum: 31, isToday: false },
+                { dateStr: "2026-09-01", label: "Tue", dayNum: 1, isToday: true },
+              ]}
+              onToggleCheckIn={() => {}}
+              onSelectHabit={() => {}}
+              onEditHabit={() => {}}
+              onArchiveHabit={() => {}}
+              onDeleteHabit={() => {}}
+            />
           </div>
-          <HabitCheckinHistoryCalendar />
         </div>
       </section>
 
@@ -414,20 +445,34 @@ export default function ComponentsShowcase() {
         <SectionHeader title="DRD 7.5: Projects Module Components" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card className="p-4 space-y-3.5 rounded-lg">
-            <ProjectStatusSelector value="Active" />
-            <ProjectDateRange startDate="Aug 15, 2026" targetDate="Sep 30, 2026" />
-            <MilestoneList />
-          </Card>
-          <Card className="p-5 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Project Activity Log</h4>
-            <ProjectLogEntry />
-            <ProjectLogEntry
-              timestamp="Aug 26, 2026 • 04:15 PM"
-              content="Applied pitch-dark Notion theme tokens and high-contrast destructive colors."
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-neutral-400">Status:</span>
+              <ProjectStatusBadge status="active" />
+            </div>
+            <MilestoneList
+              milestones={[
+                { _id: "m1" as any, projectId: "p1" as any, title: "Refactor Convex Architecture", done: true, order: 1 },
+                { _id: "m2" as any, projectId: "p1" as any, title: "Domain Hook Layer", done: true, order: 2 },
+                { _id: "m3" as any, projectId: "p1" as any, title: "Production Deployment", done: false, order: 3 },
+              ]}
+              onToggle={() => {}}
+              onDelete={() => {}}
             />
           </Card>
+          <ModuleProjectCard
+            project={{
+              _id: "p1" as any,
+              name: "Life OS Web Application",
+              description: "Complete personal productivity dashboard with habits, notes, and study.",
+              status: "active",
+              progress: 85,
+            }}
+            onEdit={() => {}}
+            onDelete={() => {}}
+          />
         </div>
       </section>
+
 
       {/* ========================================================================= */}
       {/* GROUP 10: 7.6 NOTES / IDEAS MODULE                                        */}
@@ -435,20 +480,25 @@ export default function ComponentsShowcase() {
       <section className="space-y-6">
         <SectionHeader title="DRD 7.6: Notes / Ideas Module" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <NoteEditor />
-          <Card className="p-4 space-y-3.5 rounded-lg">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Note Conversions & Links</h4>
-            <div className="space-y-2">
-              <ConversionBadge type="task" targetTitle="Prepare CSE327 lab report" />
-              <div />
-              <ConversionBadge type="project" targetTitle="Life OS Web Landing" />
-            </div>
-            <div className="pt-2">
-              <LinkedProjectChip projectName="Life OS Web Landing" />
-            </div>
-          </Card>
+          <QuickCaptureComposer onSubmit={() => {}} />
+          <ModuleNoteCard
+            note={{
+              _id: "n1" as any,
+              text: "Three-tier architecture with components, domain hooks, and convex backend services.",
+              tagIds: [],
+              tags: [],
+              _creationTime: Date.now(),
+            }}
+            onEdit={() => {}}
+            onDelete={() => {}}
+            onConvertToTask={() => {}}
+            onConvertToProject={() => {}}
+          />
         </div>
       </section>
+
+
+
 
       {/* ========================================================================= */}
       {/* GROUP 11: 7.7 STUDY MANAGEMENT MODULE                                     */}

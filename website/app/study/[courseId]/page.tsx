@@ -5,6 +5,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { Sidebar, TopBar } from "@/components/shared/layout";
+import { useStudy } from "@/hooks";
 import {
   StudyProgressBar,
   TopicRow,
@@ -83,25 +84,22 @@ export default function CourseWorkspacePage({
   const [assigningExam, setAssigningExam] = useState<ExamItemData | null>(null);
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
 
-  // Convex Queries
-  const course = useQuery(api.study.getCourse, { courseId });
-  const trimesters = (useQuery(api.study.listTrimesters, {}) || []) as TrimesterItemData[];
-
-  // Convex Mutations
-  const updateCourse = useMutation(api.study.updateCourse);
-  const removeCourse = useMutation(api.study.removeCourse);
-
-  const createTopic = useMutation(api.study.createTopic);
-  const updateTopic = useMutation(api.study.updateTopic);
-  const removeTopic = useMutation(api.study.removeTopic);
-  const markTopicStudied = useMutation(api.study.markTopicStudied);
-
-  const createExam = useMutation(api.study.createExam);
-  const updateExam = useMutation(api.study.updateExam);
-  const removeExam = useMutation(api.study.removeExam);
-  const setExamTopics = useMutation(api.study.setExamTopics);
-
-  const completeReview = useMutation(api.study.completeReview);
+  // Domain Hook
+  const {
+    singleCourse: course,
+    trimesters,
+    updateCourse,
+    removeCourse,
+    createTopic,
+    updateTopic,
+    removeTopic,
+    markTopicStudied,
+    createExam,
+    updateExam,
+    removeExam,
+    setExamTopics,
+    completeReview,
+  } = useStudy({ courseId });
 
   // Filtered topics for Tab 1
   const filteredTopics = useMemo(() => {

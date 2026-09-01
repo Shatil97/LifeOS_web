@@ -1,4 +1,4 @@
-import { mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
 import { getCurrentUserId } from "./lib/currentUser";
 import { Doc, Id } from "./_generated/dataModel";
@@ -1308,3 +1308,26 @@ export const completeReview = mutation({
     });
   },
 });
+
+/**
+ * Scan due review schedules for the hourly cron job
+ */
+export const checkDueReviews = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const now = Date.now();
+    const dueReviews = await ctx.db
+      .query("reviewSchedules")
+      .withIndex("by_due")
+      .filter((q) =>
+        q.and(q.lte(q.field("dueAt"), now), q.eq(q.field("done"), false))
+      )
+      .collect();
+
+    return {
+      dueCount: dueReviews.length,
+      timestamp: now,
+    };
+  },
+});
+
