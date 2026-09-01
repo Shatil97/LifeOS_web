@@ -337,9 +337,11 @@ export default function CalendarPage() {
     if (unifiedData.contentItems) {
       for (const c of unifiedData.contentItems) {
         if (c.scheduledAt) {
+          const rawItem = c as any;
+          const platformLabel = rawItem.accountPlatform ? rawItem.accountPlatform.toUpperCase() : "POST";
           items.push({
             id: c._id,
-            title: `[Content] ${c.title}`,
+            title: `[${platformLabel}] ${c.title}`,
             type: "content",
             date: c.scheduledAt,
             allDay: false,
@@ -348,7 +350,7 @@ export default function CalendarPage() {
               minute: "2-digit",
               hour12: false,
             }),
-            subtitle: `Status: ${c.status}`,
+            subtitle: rawItem.accountHandle ? `${rawItem.accountHandle} • ${c.status}` : `Status: ${c.status}`,
             tag: "work",
             category: "work",
             colorTheme: "brown",

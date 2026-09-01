@@ -473,10 +473,24 @@ export default function ComponentsShowcase() {
       <section className="space-y-6">
         <SectionHeader title="DRD 7.8: Content Management Module" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <SocialAccountCard platform="X / Twitter" handle="@ShetuDev" />
+          <SocialAccountCard
+            account={{
+              _id: "demo_acc" as any,
+              _creationTime: Date.now(),
+              userId: "demo_user" as any,
+              platform: "twitter",
+              handle: "@ShetuDev",
+              purpose: "Tech & Dev",
+              totalItems: 12,
+              ideasCount: 4,
+              draftsCount: 3,
+              scheduledCount: 2,
+              postedCount: 3,
+            }}
+          />
           <Card className="p-4 space-y-3">
             <h4 className="text-xs font-bold text-foreground">Content Lifecycle Stepper</h4>
-            <ContentStatusStepper status="Scheduled" />
+            <ContentStatusStepper status="scheduled" />
           </Card>
         </div>
       </section>

@@ -109,16 +109,33 @@ export const getUnifiedRange = query({
     }
 
     // 5. Content Items in range
-    const contentItems = await ctx.db
+    const rawContentItems = await ctx.db
       .query("contentItems")
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .filter((q) =>
         q.and(
+          q.neq(q.field("scheduledAt"), undefined),
           q.gte(q.field("scheduledAt"), args.startDate),
           q.lte(q.field("scheduledAt"), args.endDate)
         )
       )
       .collect();
+
+    const socialAccounts = await ctx.db
+      .query("socialAccounts")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .collect();
+
+    const socialAccountMap = new Map(socialAccounts.map((a) => [a._id, a]));
+
+    const contentItems = rawContentItems.map((c) => {
+      const acc = socialAccountMap.get(c.accountId);
+      return {
+        ...c,
+        accountPlatform: acc?.platform,
+        accountHandle: acc?.handle,
+      };
+    });
 
     // 6. Direct Calendar Events in range
     const allEvents = await ctx.db

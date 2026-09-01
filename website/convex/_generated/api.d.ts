@@ -10,6 +10,7 @@
 
 import type * as calendar from "../calendar.js";
 import type * as categories from "../categories.js";
+import type * as content from "../content.js";
 import type * as crons from "../crons.js";
 import type * as focus from "../focus.js";
 import type * as folders from "../folders.js";
@@ -33,6 +34,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   calendar: typeof calendar;
   categories: typeof categories;
+  content: typeof content;
   crons: typeof crons;
   focus: typeof focus;
   folders: typeof folders;
