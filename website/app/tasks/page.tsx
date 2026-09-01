@@ -114,6 +114,7 @@ export default function TasksPage() {
 
   const folders = useQuery(api.folders.listFolders) || [];
   const lists = useQuery(api.lists.listLists) || [];
+  const allProjects = useQuery(api.projects.list, {}) || [];
 
   // Local optimistic overrides map for zero-lag instant UI responsiveness
   const [optimisticOverrides, setOptimisticOverrides] = useState<
@@ -1364,6 +1365,21 @@ export default function TasksPage() {
               dueDate={singleTaskDetails.dueDate}
               priority={singleTaskDetails.priority}
               listName={selectedListObj?.name || "Inbox"}
+              projectName={
+                allProjects.find((p: Doc<"projects">) => p._id === singleTaskDetails.projectId)?.name
+              }
+              projectId={singleTaskDetails.projectId}
+              projectsList={allProjects.map((p: Doc<"projects">) => ({ id: p._id, name: p.name }))}
+              onProjectChange={(pid) => {
+                setOptimisticOverrides((prev) => ({
+                  ...prev,
+                  [selectedTaskId]: { projectId: pid ? (pid as Id<"projects">) : undefined },
+                }));
+                updateTask({
+                  taskId: selectedTaskId,
+                  patch: { projectId: pid ? (pid as Id<"projects">) : null },
+                });
+              }}
               completed={singleTaskDetails.status === "completed"}
               subtasks={(singleTaskDetails.checklistItems || []).map((i) => ({
                 id: i._id,

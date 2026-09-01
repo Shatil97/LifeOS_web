@@ -16,6 +16,8 @@ import type * as folders from "../folders.js";
 import type * as habits from "../habits.js";
 import type * as lib_currentUser from "../lib/currentUser.js";
 import type * as lists from "../lists.js";
+import type * as notes from "../notes.js";
+import type * as projects from "../projects.js";
 import type * as reminders from "../reminders.js";
 import type * as seed from "../seed.js";
 import type * as tags from "../tags.js";
@@ -36,6 +38,8 @@ declare const fullApi: ApiFromModules<{
   habits: typeof habits;
   "lib/currentUser": typeof lib_currentUser;
   lists: typeof lists;
+  notes: typeof notes;
+  projects: typeof projects;
   reminders: typeof reminders;
   seed: typeof seed;
   tags: typeof tags;

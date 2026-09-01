@@ -587,7 +587,13 @@ export const CalendarDateTimePickerDialog = TaskDatePickerDialog;
 /* TickTick Style Task Input Bar with Exact Reference Dialogues               */
 /* -------------------------------------------------------------------------- */
 
-export function NLPTaskInput({ onSubmit }: { onSubmit?: (title: string, date?: string, priority?: string) => void }) {
+export function NLPTaskInput({
+  onSubmit,
+  placeholder = "+ Add task",
+}: {
+  onSubmit?: (title: string, date?: string, priority?: string) => void;
+  placeholder?: string;
+}) {
   const [text, setText] = useState("");
   const [isFocused, setIsFocused] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -635,14 +641,14 @@ export function NLPTaskInput({ onSubmit }: { onSubmit?: (title: string, date?: s
             : "border-border/70 text-muted-foreground hover:border-border"
         )}
       >
-        {/* Transparent text input with "+ Add task" placeholder */}
+        {/* Transparent text input with custom placeholder */}
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           onKeyDown={handleKeyDown}
-          placeholder="+ Add task"
+          placeholder={placeholder}
           className="w-full bg-transparent border-none outline-none text-xs sm:text-sm font-medium text-foreground placeholder:text-muted-foreground"
         />
 

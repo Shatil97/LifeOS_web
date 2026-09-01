@@ -18,6 +18,7 @@ import {
   Inbox,
   Type,
   ArrowRight,
+  FolderGit2,
 } from "lucide-react";
 import {
   TaskDatePickerDialog,
@@ -128,6 +129,10 @@ export function TaskDetailPanel({
   dueDate,
   priority = "none",
   listName = "Inbox",
+  projectName,
+  projectId,
+  projectsList,
+  onProjectChange,
   completed = false,
   subtasks = [],
   onToggleComplete,
@@ -147,6 +152,10 @@ export function TaskDetailPanel({
   dueDate?: number;
   priority?: "high" | "medium" | "low" | "none";
   listName?: string;
+  projectName?: string;
+  projectId?: string;
+  projectsList?: { id: string; name: string }[];
+  onProjectChange?: (projectId?: string) => void;
   completed?: boolean;
   subtasks?: { id: string | number; text: string; done: boolean }[];
   onToggleComplete?: () => void;
@@ -166,6 +175,7 @@ export function TaskDetailPanel({
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showPriorityMenu, setShowPriorityMenu] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [showProjectPicker, setShowProjectPicker] = useState(false);
   const [showSubtasks, setShowSubtasks] = useState(subtasks.length > 0);
 
   if (title !== prevTitle) {
@@ -360,21 +370,76 @@ export function TaskDetailPanel({
       </div>
 
       {/* 3. Bottom Footer matching reference screenshot */}
-      <div className="px-4 py-3 border-t border-[#252525] flex items-center justify-between gap-3 shrink-0 bg-[#171717] text-xs text-neutral-400">
-        {/* Left: List Assignment Chip */}
-        <div className="flex items-center gap-1.5 text-neutral-300 font-medium cursor-pointer hover:text-white transition-colors">
-          <Inbox className="w-3.5 h-3.5 text-neutral-400" />
-          <span>{listName}</span>
+      <div className="px-4 py-3 border-t border-[#252525] flex flex-col gap-2 shrink-0 bg-[#171717] text-xs text-neutral-400">
+        <div className="flex items-center justify-between gap-2">
+          {/* Left: List Assignment Chip */}
+          <div className="flex items-center gap-1.5 text-neutral-300 font-medium">
+            <Inbox className="w-3.5 h-3.5 text-neutral-400" />
+            <span>{listName}</span>
+          </div>
+
+          {/* Project Link Chip */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowProjectPicker(!showProjectPicker)}
+              className={cn(
+                "flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer",
+                projectName
+                  ? "bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20"
+                  : "text-neutral-500 hover:text-neutral-300 hover:bg-[#252525]"
+              )}
+            >
+              <FolderGit2 className="w-3 h-3" />
+              <span>{projectName || "Assign Project"}</span>
+            </button>
+
+            {showProjectPicker && projectsList && (
+              <div
+                className="absolute right-0 bottom-full mb-1 w-44 rounded-xl bg-[#1E1E1E] border border-[#2D2D2D] p-1 shadow-2xl z-50 text-xs text-neutral-200 select-none animate-in fade-in zoom-in-95 max-h-40 overflow-y-auto custom-scrollbar"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    onProjectChange?.(undefined);
+                    setShowProjectPicker(false);
+                  }}
+                  className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-neutral-800 text-neutral-400 hover:text-neutral-200 cursor-pointer"
+                >
+                  No Project
+                </button>
+                {projectsList.map((p: { id: string; name: string }) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      onProjectChange?.(p.id);
+                      setShowProjectPicker(false);
+                    }}
+                    className={cn(
+                      "w-full text-left px-2 py-1.5 rounded-lg transition-colors cursor-pointer truncate",
+                      projectId === p.id ? "bg-primary/20 text-primary font-semibold" : "hover:bg-neutral-800 text-neutral-300"
+                    )}
+                  >
+                    {p.name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Right: Format, Comments, and Direct Delete Action */}
-        <div className="flex items-center gap-2 relative">
-          <button className="p-1 hover:text-white transition-colors cursor-pointer" title="Formatting">
-            <Type className="w-3.5 h-3.5" />
-          </button>
-          <button className="p-1 hover:text-white transition-colors cursor-pointer" title="Comments">
-            <MessageSquare className="w-3.5 h-3.5" />
-          </button>
+        <div className="flex items-center justify-between pt-1 border-t border-[#222222]">
+          <div className="flex items-center gap-2">
+            <button className="p-1 hover:text-white transition-colors cursor-pointer" title="Formatting">
+              <Type className="w-3.5 h-3.5" />
+            </button>
+            <button className="p-1 hover:text-white transition-colors cursor-pointer" title="Comments">
+              <MessageSquare className="w-3.5 h-3.5" />
+            </button>
+          </div>
 
           {onDeleteTask && (
             <button
