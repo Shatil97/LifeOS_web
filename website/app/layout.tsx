@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Inter, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ConvexClientProvider } from "@/components/providers/convex-client-provider";
+import { AuthGuard } from "@/components/providers/auth-guard";
 import { FocusProvider } from "@/contexts/FocusContext";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -50,7 +51,9 @@ export default function RootLayout({
     >
       <body suppressHydrationWarning className="min-h-full flex flex-col">
         <ConvexClientProvider>
-          <FocusProvider>{children}</FocusProvider>
+          <AuthGuard>
+            <FocusProvider>{children}</FocusProvider>
+          </AuthGuard>
         </ConvexClientProvider>
       </body>
     </html>

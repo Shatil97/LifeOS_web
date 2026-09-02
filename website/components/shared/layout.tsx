@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RenderIcon } from "@/components/shared/icon-picker";
 import { FloatingTimer } from "@/components/shared/FloatingTimer";
+import { useAuthActions } from "@convex-dev/auth/react";
 import {
   CheckSquare,
   Calendar,
@@ -35,6 +36,7 @@ import {
   Home,
   Trash2,
   ListTodo,
+  LogOut,
 } from "lucide-react";
 
 /* -------------------------------------------------------------------------- */
@@ -680,6 +682,23 @@ export function TasksSubSidebar({
   );
 }
 
+function SignOutButton({ isCollapsed }: { isCollapsed: boolean }) {
+  const { signOut } = useAuthActions();
+  return (
+    <button
+      onClick={() => signOut()}
+      title={isCollapsed ? "Sign Out" : undefined}
+      className={cn(
+        "w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all cursor-pointer",
+        isCollapsed && "justify-center px-1.5"
+      )}
+    >
+      <LogOut className="w-4 h-4 shrink-0" />
+      {!isCollapsed && <span>Sign Out</span>}
+    </button>
+  );
+}
+
 export function Sidebar({
   activeRoute = "/today",
   collapsible = true,
@@ -709,6 +728,10 @@ export function Sidebar({
 
   const isTasksScreen =
     showTasksSubSidebar !== undefined ? showTasksSubSidebar : activeRoute === "/tasks";
+
+  const isProduction =
+    process.env.NEXT_PUBLIC_LIFEOS_MODE === "production" ||
+    process.env.LIFEOS_MODE === "production";
 
   return (
     <div className={cn("flex h-full shrink-0 overflow-hidden", className)}>
@@ -784,8 +807,8 @@ export function Sidebar({
           </div>
         </div>
 
-        {/* Footer Settings Link */}
-        <div className="border-t border-border/60 pt-2.5 w-full shrink-0">
+        {/* Footer Settings & Auth Link */}
+        <div className="border-t border-border/60 pt-2.5 space-y-1 w-full shrink-0">
           <Link
             href="/settings"
             title={isCollapsed ? "Settings" : undefined}
@@ -797,6 +820,21 @@ export function Sidebar({
             <Settings className="w-4 h-4 shrink-0" />
             {!isCollapsed && <span>Settings</span>}
           </Link>
+          {isProduction ? (
+            <SignOutButton isCollapsed={isCollapsed} />
+          ) : (
+            <Link
+              href="/sign-in"
+              title={isCollapsed ? "Sign In / Auth" : undefined}
+              className={cn(
+                "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-muted-foreground/70 hover:bg-muted hover:text-foreground transition-all",
+                isCollapsed && "justify-center px-1.5"
+              )}
+            >
+              <LogOut className="w-4 h-4 shrink-0" />
+              {!isCollapsed && <span>Sign In / Auth</span>}
+            </Link>
+          )}
         </div>
       </aside>
 

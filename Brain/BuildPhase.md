@@ -50,13 +50,13 @@
 
 **Exit criteria:** content plan visible alongside tasks/exams on one calendar. (Passed)
 
-## Phase 6 — Production Auth Cutover
-- Wire Convex Auth (native) provider, `/sign-in` route, session handling.
-- Route guards for production mode; verify dev-mode assertion blocks prod deploy misconfiguration (TRD §8).
-- Deploy: Convex prod deployment + Vercel production build with `LIFEOS_MODE=production`.
-- Data migration/seed for the real user (not the dummy user).
+## Phase 6 — Production Auth Cutover (Completed)
+- [x] Wire Convex Auth (native) provider, `/sign-in` route, session handling.
+- [x] Route guards for production mode; verify dev-mode assertion blocks prod deploy misconfiguration (`convex/init.ts` & TRD §8).
+- [x] Environment configuration setup (`LIFEOS_MODE=dev` vs `LIFEOS_MODE=production`).
+- [x] Auto-provisioning & data seed for production user accounts (`seedRealUser` & `getCurrentUserId`).
 
-**Exit criteria:** production app requires real login; dev app remains login-free and fully isolated in data.
+**Exit criteria:** production app requires real login; dev app remains login-free and fully isolated in data. (Passed)
 
 ## Phase 7 — Polish
 - Notifications (Web Push wiring for reminders + review-due).

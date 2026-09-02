@@ -16,16 +16,38 @@ export async function getCurrentUserId(
       });
     }
 
-    // In production with Convex Auth or custom auth, lookup or match user by email/tokenIdentifier
-    const user = await ctx.db
-      .query("users")
-      .withIndex("by_email", (q) => q.eq("email", identity.email))
-      .first();
+    const email = identity.email;
+    if (!email) {
+      // Fallback if identity has no email but tokenIdentifier
+      const user = await ctx.db
+        .query("users")
+        .filter((q) => q.eq(q.field("isDummy"), false))
+        .first();
+      if (user) return user._id;
+    }
+
+    let user = email
+      ? await ctx.db
+          .query("users")
+          .withIndex("by_email", (q) => q.eq("email", email))
+          .first()
+      : null;
+
+    if (!user && email && "insert" in ctx.db) {
+      // Auto-provision user on first production sign in (mutation context)
+      const db = ctx.db as MutationCtx["db"];
+      const userId = await db.insert("users", {
+        name: identity.name || email.split("@")[0] || "Production User",
+        email: email,
+        isDummy: false,
+      });
+      return userId;
+    }
 
     if (!user) {
       throw new ConvexError({
         code: "USER_NOT_FOUND",
-        message: "User record not found",
+        message: "User record not found. Please sign in to create your account.",
       });
     }
 

@@ -9,7 +9,7 @@ export default function Home() {
 
   useEffect(() => {
     router.replace("/today");
-  }, [router]);
+  }, []);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background text-foreground">

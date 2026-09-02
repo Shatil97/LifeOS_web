@@ -35,3 +35,27 @@ export const getDummyUser = query({
       .first();
   },
 });
+
+export const seedRealUser = mutation({
+  args: {
+    name: v.string(),
+    email: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const existing = await ctx.db
+      .query("users")
+      .withIndex("by_email", (q) => q.eq("email", args.email))
+      .first();
+
+    if (existing) {
+      return existing._id;
+    }
+
+    return await ctx.db.insert("users", {
+      name: args.name,
+      email: args.email,
+      isDummy: false,
+    });
+  },
+});
+
