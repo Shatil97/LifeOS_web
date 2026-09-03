@@ -14,15 +14,65 @@ export interface UseTasksOptions {
 }
 
 export function useTasks(options: UseTasksOptions = {}) {
-  const [smartFilter, setSmartFilter] = useState<string | undefined>(
-    options.initialFilter || "all"
-  );
-  const [selectedListId, setSelectedListId] = useState<string | undefined>(
-    options.initialListId
-  );
-  const [viewMode, setViewMode] = useState<TaskViewMode>(
-    options.initialViewMode || "list"
-  );
+  const [smartFilterState, setSmartFilterState] = useState<string | undefined>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("lifeos_tasks_smart_filter");
+      if (saved) return saved;
+    }
+    return options.initialFilter || "all";
+  });
+
+  const setSmartFilter = useCallback((filter: string | undefined) => {
+    setSmartFilterState(filter);
+    if (typeof window !== "undefined") {
+      if (filter) {
+        localStorage.setItem("lifeos_tasks_smart_filter", filter);
+      } else {
+        localStorage.removeItem("lifeos_tasks_smart_filter");
+      }
+    }
+  }, []);
+
+  const [selectedListIdState, setSelectedListIdState] = useState<string | undefined>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("lifeos_tasks_selected_list_id");
+      if (saved) return saved;
+    }
+    return options.initialListId;
+  });
+
+  const setSelectedListId = useCallback((listId: string | undefined) => {
+    setSelectedListIdState(listId);
+    if (typeof window !== "undefined") {
+      if (listId) {
+        localStorage.setItem("lifeos_tasks_selected_list_id", listId);
+      } else {
+        localStorage.removeItem("lifeos_tasks_selected_list_id");
+      }
+    }
+  }, []);
+
+  const [viewModeState, setViewModeState] = useState<TaskViewMode>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("lifeos_tasks_view_mode");
+      if (saved && ["list", "kanban"].includes(saved)) {
+        return saved as TaskViewMode;
+      }
+    }
+    return options.initialViewMode || "list";
+  });
+
+  const setViewMode = useCallback((mode: TaskViewMode) => {
+    setViewModeState(mode);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("lifeos_tasks_view_mode", mode);
+    }
+  }, []);
+
+  const smartFilter = smartFilterState;
+  const selectedListId = selectedListIdState;
+  const viewMode = viewModeState;
+
   const [selectedTaskId, setSelectedTaskId] = useState<Id<"tasks"> | null>(null);
   const [showSubSidebar, setShowSubSidebar] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
