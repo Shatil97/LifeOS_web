@@ -67,16 +67,16 @@ function ProductionSignInForm() {
     }
 
     try {
-      // 6-second timeout protection to prevent infinite loading spinners on unconfigured backend
+      // 15-second timeout protection to handle remote network requests cleanly
       const timeoutPromise = new Promise((_, reject) =>
         setTimeout(
           () =>
             reject(
               new Error(
-                "Auth server connection timed out. Click 'Continue as Guest' below to enter instantly."
+                "Authentication connection timed out. Please check your internet connection or credentials and try again."
               )
             ),
-          6000
+          15000
         )
       );
 
@@ -94,7 +94,7 @@ function ProductionSignInForm() {
     } catch (err: any) {
       console.error("Auth error:", err);
       setError(
-        err.message || "Failed to authenticate. Please try again or use Guest Access."
+        err.message || "Failed to authenticate. Please check your credentials."
       );
     } finally {
       setLoading(false);
