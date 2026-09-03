@@ -334,6 +334,19 @@ export function TaskOptionsMenuPopover({
   const [selectedPriority, setSelectedPriority] = useState(priority);
   const [viewMode, setViewMode] = useState<"main" | "list" | "tags">("main");
   const [newTagName, setNewTagName] = useState("");
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        onClose?.();
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [onClose]);
 
   // Convex live queries as fallback
   const dbLists = useQuery(api.lists.listLists) || [];
@@ -373,7 +386,10 @@ export function TaskOptionsMenuPopover({
   };
 
   return (
-    <div className="w-64 rounded-xl bg-[var(--card-elevated)] border border-border shadow-2xl p-3 space-y-3 text-foreground select-none animate-in fade-in zoom-in-95 font-sans z-[9999]">
+    <div
+      ref={containerRef}
+      className="w-64 rounded-xl bg-[var(--card-elevated)] border border-border shadow-2xl p-3 space-y-3 text-foreground select-none animate-in fade-in zoom-in-95 font-sans z-[9999]"
+    >
       {viewMode === "main" && (
         <>
           {/* Priority Header */}
@@ -715,8 +731,25 @@ export function TaskDatePickerDialog({
     ? selectedDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })
     : "";
 
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        onClose?.();
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [onClose]);
+
   return (
-    <div className="w-[280px] max-h-[85vh] overflow-y-auto custom-scrollbar rounded-2xl bg-[var(--card-elevated)] border border-border shadow-2xl p-3 space-y-2.5 text-foreground select-none animate-in fade-in zoom-in-95 font-sans z-[9999]">
+    <div
+      ref={containerRef}
+      className="w-[280px] max-h-[85vh] overflow-y-auto custom-scrollbar rounded-2xl bg-[var(--card-elevated)] border border-border shadow-2xl p-3 space-y-2.5 text-foreground select-none animate-in fade-in zoom-in-95 font-sans z-[9999]"
+    >
       {/* 1. Date | Duration Segmented Tab Switcher */}
       <div className="flex rounded-lg bg-secondary p-1 text-xs">
         <button

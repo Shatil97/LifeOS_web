@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import {
   Check,
@@ -118,7 +118,6 @@ export function TaskDetailPanel({
     low: "text-blue-500 border-blue-500",
     none: "text-neutral-400 border-[#3E3E3E]",
   };
-
   const formattedDueDate = dueDate
     ? new Date(dueDate).toLocaleDateString("en-US", {
         month: "short",
@@ -126,8 +125,25 @@ export function TaskDetailPanel({
       })
     : null;
 
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        onClose?.();
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [onClose]);
+
   return (
-    <div className="w-96 border-l border-border bg-card text-foreground flex flex-col shrink-0 h-screen overflow-hidden select-none animate-in slide-in-from-right duration-200">
+    <div
+      ref={containerRef}
+      className="w-96 border-l border-border bg-card text-foreground flex flex-col shrink-0 h-screen overflow-hidden select-none animate-in slide-in-from-right duration-200"
+    >
       {/* 1. Top Header */}
       <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-2 shrink-0 bg-card">
         <div className="flex items-center gap-2.5">
