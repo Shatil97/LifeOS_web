@@ -8,8 +8,9 @@ export async function getCurrentUserId(
   const identity = await ctx.auth.getUserIdentity();
 
   if (identity) {
-    // 1. Primary lookup: identity.subject is the Id<"users"> in Convex Auth
-    const userId = identity.subject as Id<"users">;
+    // 1. Primary lookup: identity.subject in Convex Auth may be "userId|accountId"
+    const userIdString = identity.subject.split("|")[0];
+    const userId = userIdString as Id<"users">;
     try {
       const user = await ctx.db.get(userId);
       if (user) {
