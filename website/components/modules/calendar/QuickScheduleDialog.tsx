@@ -44,6 +44,7 @@ export function QuickScheduleDialog({
     dueTime?: string;
     priority: "none" | "low" | "medium" | "high";
     category?: string;
+    durationEstimateMin?: number;
   }) => void;
   onCreateEvent: (data: {
     title: string;
@@ -121,12 +122,20 @@ export function QuickScheduleDialog({
     const dateTimestamp = new Date(y, m - 1, d, 9, 0).getTime();
 
     if (itemType === "task") {
+      let durationMin: number | undefined = undefined;
+      if (!allDay && startTime && endTime) {
+        const [sh, sm] = startTime.split(":").map(Number);
+        const [eh, em] = endTime.split(":").map(Number);
+        const diff = (eh * 60 + em) - (sh * 60 + sm);
+        if (diff > 0) durationMin = diff;
+      }
       onCreateTask({
         title: title.trim(),
         dueDate: dateTimestamp,
         dueTime: allDay ? undefined : startTime || undefined,
         priority,
         category: selectedCatId,
+        durationEstimateMin: durationMin,
       });
     } else {
       onCreateEvent({

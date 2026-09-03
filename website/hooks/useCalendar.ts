@@ -214,13 +214,39 @@ export function useCalendar(options: UseCalendarOptions = {}) {
       const opt = optimisticOverrides[t._id];
       const isCompleted = opt?.status ? opt.status === "completed" : t.status === "completed";
 
+      const dueTime = opt?.dueTime !== undefined ? opt.dueTime : t.dueTime;
+      const durationMin =
+        opt?.durationEstimateMin !== undefined
+          ? opt.durationEstimateMin
+          : t.durationEstimateMin;
+
+      let endTime: string | undefined = undefined;
+      if (dueTime && durationMin) {
+        const [h, m] = dueTime.split(":").map(Number);
+        const totalMinutes = (h || 0) * 60 + (m || 0) + durationMin;
+        const endH = Math.floor(totalMinutes / 60) % 24;
+        const endM = totalMinutes % 60;
+        endTime = `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
+      } else if (dueTime) {
+        // Default 30-min block for tasks with a specific time
+        const [h, m] = dueTime.split(":").map(Number);
+        const totalMinutes = (h || 0) * 60 + (m || 0) + 30;
+        const endH = Math.floor(totalMinutes / 60) % 24;
+        const endM = totalMinutes % 60;
+        endTime = `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
+      }
+
+      const isAllDay = dueTime ? false : (t.allDay ?? true);
+
       items.push({
         id: t._id,
         title: t.title,
         type: "task",
-        date: t.dueDate,
-        dueTime: t.dueTime,
-        allDay: t.allDay,
+        date: t.startDate || t.dueDate,
+        startTime: dueTime,
+        endTime: endTime,
+        dueTime: dueTime,
+        allDay: isAllDay,
         completed: isCompleted,
         priority: t.priority,
         category: "Work & Projects",

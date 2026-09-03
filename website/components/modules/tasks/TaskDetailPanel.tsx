@@ -41,6 +41,7 @@ export function TaskDetailPanel({
   subtasks = [],
   onToggleComplete,
   onDueDateChange,
+  onDateAndTimeChange,
   onPriorityChange,
   onToggleSubtask,
   onAddSubtask,
@@ -69,6 +70,13 @@ export function TaskDetailPanel({
   subtasks?: SubtaskItem[];
   onToggleComplete?: () => void;
   onDueDateChange?: (dateTimestamp?: number) => void;
+  onDateAndTimeChange?: (data: {
+    dueDate?: number;
+    dueTime?: string;
+    allDay?: boolean;
+    durationEstimateMin?: number;
+    recurrenceRule?: string;
+  }) => void;
   onPriorityChange?: (priority: "high" | "medium" | "low" | "none") => void;
   onToggleSubtask?: (id: string | number) => void;
   onAddSubtask?: (text: string) => void;
@@ -153,15 +161,30 @@ export function TaskDetailPanel({
               <div className="absolute left-0 top-full mt-2 z-50">
                 <TaskDatePickerDialog
                   onApply={(data) => {
-                    if (data.timestamp) {
-                      onDueDateChange?.(data.timestamp);
-                    } else {
-                      onDueDateChange?.(Date.now());
-                    }
+                    const dueTs = data.timestamp || Date.now();
+                    const dueTimeStr = data.time;
+                    const durationMins = data.durationMin;
+                    const repeatRule = data.repeat && data.repeat !== "None" ? data.repeat : undefined;
+
+                    onDateAndTimeChange?.({
+                      dueDate: dueTs,
+                      dueTime: dueTimeStr,
+                      allDay: dueTimeStr ? false : true,
+                      durationEstimateMin: durationMins,
+                      recurrenceRule: repeatRule,
+                    });
+                    onDueDateChange?.(dueTs);
                     setShowDatePicker(false);
                   }}
                   onClear={() => {
                     onDueDateChange?.(undefined);
+                    onDateAndTimeChange?.({
+                      dueDate: undefined,
+                      dueTime: undefined,
+                      allDay: true,
+                      durationEstimateMin: undefined,
+                      recurrenceRule: undefined,
+                    });
                     setShowDatePicker(false);
                   }}
                   onClose={() => setShowDatePicker(false)}

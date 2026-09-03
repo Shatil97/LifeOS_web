@@ -340,7 +340,10 @@ export function useTasks(options: UseTasksOptions = {}) {
       title: string,
       date?: string,
       priority?: string,
-      specificDueDate?: number
+      specificDueDate?: number,
+      dueTime?: string,
+      durationEstimateMin?: number,
+      allDay?: boolean
     ) => {
       let prio: "high" | "medium" | "low" | "none" = "none";
       if (priority === "high" || priority === "medium" || priority === "low") {
@@ -365,12 +368,16 @@ export function useTasks(options: UseTasksOptions = {}) {
         }
       }
 
+      const isAllDay = dueTime ? false : (allDay ?? true);
+
       return await createTaskMutation({
         title,
         priority: prio,
         listId: selectedListId ? (selectedListId as Id<"lists">) : undefined,
         dueDate: dueTimeMs,
-        allDay: true,
+        dueTime: dueTime,
+        durationEstimateMin: durationEstimateMin,
+        allDay: isAllDay,
       });
     },
     [clientStartOfToday, createTaskMutation, selectedListId, smartFilter]

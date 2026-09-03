@@ -1289,6 +1289,28 @@ export default function TasksPage() {
                 }));
                 updateTask({ taskId: selectedTaskId, patch: { dueDate: dueTimestamp } });
               }}
+              onDateAndTimeChange={(dateData) => {
+                setOptimisticOverrides((prev: Record<string, Partial<Doc<"tasks">>>) => ({
+                  ...prev,
+                  [selectedTaskId]: {
+                    dueDate: dateData.dueDate,
+                    dueTime: dateData.dueTime,
+                    allDay: dateData.allDay,
+                    durationEstimateMin: dateData.durationEstimateMin,
+                    recurrenceRule: dateData.recurrenceRule,
+                  },
+                }));
+                updateTask({
+                  taskId: selectedTaskId,
+                  patch: {
+                    dueDate: dateData.dueDate !== undefined ? dateData.dueDate : null,
+                    dueTime: dateData.dueTime !== undefined ? dateData.dueTime : null,
+                    allDay: dateData.allDay ?? true,
+                    durationEstimateMin: dateData.durationEstimateMin !== undefined ? dateData.durationEstimateMin : null,
+                    recurrenceRule: dateData.recurrenceRule !== undefined ? dateData.recurrenceRule : null,
+                  },
+                });
+              }}
               onPriorityChange={(newPriority) => {
                 setOptimisticOverrides((prev: Record<string, Partial<Doc<"tasks">>>) => ({
                   ...prev,

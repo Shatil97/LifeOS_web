@@ -1172,12 +1172,22 @@ export function NLPTaskInput({
   onSubmit,
   placeholder = "+ Add task",
 }: {
-  onSubmit?: (title: string, date?: string, priority?: string) => void;
+  onSubmit?: (
+    title: string,
+    date?: string,
+    priority?: string,
+    specificDueDate?: number,
+    dueTime?: string,
+    durationEstimateMin?: number
+  ) => void;
   placeholder?: string;
 }) {
   const [text, setText] = useState("");
   const [isFocused, setIsFocused] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [selectedTimestamp, setSelectedTimestamp] = useState<number | undefined>(undefined);
+  const [selectedTime, setSelectedTime] = useState<string | undefined>(undefined);
+  const [selectedDurationMin, setSelectedDurationMin] = useState<number | undefined>(undefined);
   const [selectedPriority, setSelectedPriority] = useState<"high" | "medium" | "low" | "none">("none");
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showOptionsMenu, setShowOptionsMenu] = useState(false);
@@ -1203,9 +1213,19 @@ export function NLPTaskInput({
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && text.trim()) {
       e.preventDefault();
-      onSubmit?.(text.trim(), selectedDate || undefined, selectedPriority !== "none" ? selectedPriority : undefined);
+      onSubmit?.(
+        text.trim(),
+        selectedDate || undefined,
+        selectedPriority !== "none" ? selectedPriority : undefined,
+        selectedTimestamp,
+        selectedTime,
+        selectedDurationMin
+      );
       setText("");
       setSelectedDate(null);
+      setSelectedTimestamp(undefined);
+      setSelectedTime(undefined);
+      setSelectedDurationMin(undefined);
       setSelectedPriority("none");
       setShowDatePicker(false);
       setShowOptionsMenu(false);
@@ -1251,7 +1271,12 @@ export function NLPTaskInput({
             )}
           >
             <Calendar className="w-3.5 h-3.5" />
-            {selectedDate && <span>{selectedDate}</span>}
+            {selectedDate && (
+              <span>
+                {selectedDate}
+                {selectedTime ? ` ${selectedTime}` : ""}
+              </span>
+            )}
             {selectedDate && <ChevronDown className="w-3 h-3 text-primary/70" />}
           </button>
 
@@ -1277,10 +1302,16 @@ export function NLPTaskInput({
             initialDate={selectedDate ? selectedDate.replace(/[^0-9]/g, "") : undefined}
             onApply={(data) => {
               setSelectedDate(data.date);
+              setSelectedTimestamp(data.timestamp);
+              setSelectedTime(data.time);
+              setSelectedDurationMin(data.durationMin);
               setShowDatePicker(false);
             }}
             onClear={() => {
               setSelectedDate(null);
+              setSelectedTimestamp(undefined);
+              setSelectedTime(undefined);
+              setSelectedDurationMin(undefined);
               setShowDatePicker(false);
             }}
             onClose={() => setShowDatePicker(false)}

@@ -77,11 +77,20 @@ export function UnifiedItemDetailDrawer({
     const dateTimestamp = new Date(y, m - 1, d, 9, 0).getTime();
 
     if (isTask) {
+      let durationMin: number | undefined = undefined;
+      if (startTime && endTime) {
+        const [sh, sm] = startTime.split(":").map(Number);
+        const [eh, em] = endTime.split(":").map(Number);
+        const diff = (eh * 60 + em) - (sh * 60 + sm);
+        if (diff > 0) durationMin = diff;
+      }
       onUpdateTask?.(item.id, {
         title,
         notes: subtitle,
         dueDate: dateTimestamp,
         dueTime: startTime || undefined,
+        allDay: startTime ? false : true,
+        durationEstimateMin: durationMin,
       });
     } else {
       onUpdateEvent?.(item.id, {
