@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -77,11 +77,20 @@ export function UnifiedItemDetailDrawer({
     const dateTimestamp = new Date(y, m - 1, d, 9, 0).getTime();
 
     if (isTask) {
+      let durationMin: number | undefined = undefined;
+      if (startTime && endTime) {
+        const [sh, sm] = startTime.split(":").map(Number);
+        const [eh, em] = endTime.split(":").map(Number);
+        const diff = (eh * 60 + em) - (sh * 60 + sm);
+        if (diff > 0) durationMin = diff;
+      }
       onUpdateTask?.(item.id, {
         title,
         notes: subtitle,
         dueDate: dateTimestamp,
         dueTime: startTime || undefined,
+        allDay: startTime ? false : true,
+        durationEstimateMin: durationMin,
       });
     } else {
       onUpdateEvent?.(item.id, {
@@ -111,8 +120,25 @@ export function UnifiedItemDetailDrawer({
     setBulletPoints((prev) => prev.filter((_, i) => i !== idx));
   };
 
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        onClose();
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-y-0 right-0 z-50 w-full sm:w-96 bg-card border-l border-border shadow-2xl flex flex-col animate-in slide-in-from-right duration-200 select-none">
+    <div
+      ref={containerRef}
+      className="fixed inset-y-0 right-0 z-50 w-full sm:w-96 bg-card border-l border-border shadow-2xl flex flex-col animate-in slide-in-from-right duration-200 select-none"
+    >
       <div className="h-14 border-b border-border px-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-popover border border-[var(--border-hover)] text-white flex items-center justify-center">

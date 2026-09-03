@@ -4,6 +4,7 @@ import { getCurrentUserId } from "./lib/currentUser";
 import { Id } from "./_generated/dataModel";
 
 const DEFAULT_CATEGORIES = [
+  { name: "Uncategorized", color: "#6B7280", icon: "folder" },
   { name: "Work & Projects", color: "#8B5CF6", icon: "briefcase" },
   { name: "Meetings & Syncs", color: "#007AFF", icon: "users" },
   { name: "Personal & Routine", color: "#10B981", icon: "sun" },
@@ -22,25 +23,41 @@ export const listCategories = query({
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .collect();
 
-    // If user has already initialized categories (even if they deleted all of them to 0), return exact DB state
-    if (user?.categoriesInitialized) {
-      return custom;
+    let result = custom;
+
+    if (!user?.categoriesInitialized && custom.length === 0) {
+      result = DEFAULT_CATEGORIES.map((c, i) => ({
+        _id: `default_${i}` as any,
+        _creationTime: Date.now(),
+        userId,
+        name: c.name,
+        color: c.color,
+        icon: c.icon,
+        isDefault: true,
+      }));
     }
 
-    if (custom.length > 0) {
-      return custom;
+    // Ensure Uncategorized is always present at top
+    const hasUncategorized = result.some(
+      (c) => c.name.toLowerCase() === "uncategorized"
+    );
+
+    if (!hasUncategorized) {
+      result = [
+        {
+          _id: "uncategorized_default" as any,
+          _creationTime: Date.now(),
+          userId,
+          name: "Uncategorized",
+          color: "#6B7280",
+          icon: "folder",
+          isDefault: true,
+        },
+        ...result,
+      ];
     }
 
-    // Brand new user: return virtual defaults
-    return DEFAULT_CATEGORIES.map((c, i) => ({
-      _id: `default_${i}` as any,
-      _creationTime: Date.now(),
-      userId,
-      name: c.name,
-      color: c.color,
-      icon: c.icon,
-      isDefault: true,
-    }));
+    return result;
   },
 });
 
@@ -81,6 +98,11 @@ export const createCategory = mutation({
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
     const user = await ctx.db.get(userId);
+
+    // Prevent duplicate Uncategorized creation
+    if (args.name.trim().toLowerCase() === "uncategorized") {
+      throw new Error("Uncategorized category is a system default and cannot be created again.");
+    }
 
     // If first time, seed defaults if user wasn't initialized yet
     if (!user?.categoriesInitialized) {
@@ -126,6 +148,13 @@ export const updateCategory = mutation({
     const userId = await getCurrentUserId(ctx);
     const user = await ctx.db.get(userId);
 
+    if (
+      args.categoryId === "uncategorized_default" ||
+      args.categoryId === "default_0"
+    ) {
+      throw new Error("Uncategorized category is a system default and cannot be edited.");
+    }
+
     if (args.categoryId.startsWith("default_")) {
       const idx = parseInt(args.categoryId.replace("default_", ""), 10);
       for (let i = 0; i < DEFAULT_CATEGORIES.length; i++) {
@@ -149,6 +178,10 @@ export const updateCategory = mutation({
       throw new Error("Category not found or unauthorized");
     }
 
+    if (cat.name.toLowerCase() === "uncategorized") {
+      throw new Error("Uncategorized category is a system default and cannot be edited.");
+    }
+
     await ctx.db.patch(catId, {
       ...args.patch,
     });
@@ -165,6 +198,13 @@ export const deleteCategory = mutation({
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
     const user = await ctx.db.get(userId);
+
+    if (
+      args.categoryId === "uncategorized_default" ||
+      args.categoryId === "default_0"
+    ) {
+      throw new Error("Uncategorized category is a system default and cannot be deleted.");
+    }
 
     if (args.categoryId.startsWith("default_")) {
       const idx = parseInt(args.categoryId.replace("default_", ""), 10);
@@ -188,6 +228,10 @@ export const deleteCategory = mutation({
     const cat = await ctx.db.get(catId);
     if (!cat || (cat as any).userId !== userId) {
       throw new Error("Category not found or unauthorized");
+    }
+
+    if (cat.name.toLowerCase() === "uncategorized") {
+      throw new Error("Uncategorized category is a system default and cannot be deleted.");
     }
 
     await ctx.db.delete(catId);

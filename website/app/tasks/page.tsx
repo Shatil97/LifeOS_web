@@ -137,6 +137,7 @@ export default function TasksPage() {
 
   const inputContainerRef = useRef<HTMLDivElement>(null);
   const now = new Date();
+  const allTags = useQuery(api.tags.list) || [];
 
   const currentScopeKey = selectedListId ? selectedListId : "inbox";
   const currentSections = sectionsByList[currentScopeKey] || ["No Section"];
@@ -359,6 +360,33 @@ export default function TasksPage() {
         </div>
 
         <div className="flex items-center gap-2 text-xs">
+          {/* Tag Badges in List View */}
+          {task.tagIds && task.tagIds.length > 0 && (
+            <div className="flex items-center gap-1">
+              {task.tagIds.map((tId: string) => {
+                const tag = allTags.find((t: any) => t._id === tId);
+                if (!tag) return null;
+                return (
+                  <span
+                    key={tId}
+                    className="px-1.5 py-0.5 rounded text-[10px] font-semibold border flex items-center gap-1 shrink-0"
+                    style={{
+                      backgroundColor: `${tag.color || "#3B82F6"}20`,
+                      color: tag.color || "#3B82F6",
+                      borderColor: `${tag.color || "#3B82F6"}40`,
+                    }}
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: tag.color || "#3B82F6" }}
+                    />
+                    <span>{tag.name}</span>
+                  </span>
+                );
+              })}
+            </div>
+          )}
+
           <span className="text-[11px] font-medium text-neutral-400 flex items-center gap-1">
             {taskList?.icon && <RenderIcon icon={taskList.icon} color={taskList.color} className="text-xs" />}
             <span>{taskList ? taskList.name : "Inbox"}</span>
@@ -449,6 +477,33 @@ export default function TasksPage() {
             >
               {task.title}
             </h4>
+
+            {/* Tag Badges in Kanban Card */}
+            {task.tagIds && task.tagIds.length > 0 && (
+              <div className="flex items-center gap-1 flex-wrap pt-1.5">
+                {task.tagIds.map((tId: string) => {
+                  const tag = allTags.find((t: any) => t._id === tId);
+                  if (!tag) return null;
+                  return (
+                    <span
+                      key={tId}
+                      className="px-1.5 py-0.5 rounded text-[10px] font-semibold border flex items-center gap-1 shrink-0"
+                      style={{
+                        backgroundColor: `${tag.color || "#3B82F6"}20`,
+                        color: tag.color || "#3B82F6",
+                        borderColor: `${tag.color || "#3B82F6"}40`,
+                      }}
+                    >
+                      <span
+                        className="w-1.5 h-1.5 rounded-full shrink-0"
+                        style={{ backgroundColor: tag.color || "#3B82F6" }}
+                      />
+                      <span>{tag.name}</span>
+                    </span>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="flex items-center gap-2 pt-1 text-[11px] text-neutral-400">
               {task.dueDate && (
@@ -1226,7 +1281,37 @@ export default function TasksPage() {
               notes={singleTaskDetails.notes || ""}
               dueDate={singleTaskDetails.dueDate}
               priority={singleTaskDetails.priority}
-              listName={selectedListObj?.name || "Inbox"}
+              listName={
+                lists.find((l: Doc<"lists">) => l._id === singleTaskDetails.listId)?.name || "Inbox"
+              }
+              listId={singleTaskDetails.listId}
+              onListChange={(newListId) => {
+                setOptimisticOverrides((prev: Record<string, Partial<Doc<"tasks">>>) => ({
+                  ...prev,
+                  [selectedTaskId]: { listId: newListId ? (newListId as Id<"lists">) : undefined },
+                }));
+                updateTask({
+                  taskId: selectedTaskId,
+                  patch: { listId: newListId ? (newListId as Id<"lists">) : null },
+                });
+              }}
+              tagIds={singleTaskDetails.tagIds || []}
+              onToggleTag={(tId) => {
+                const currentTags = singleTaskDetails.tagIds || [];
+                const targetTagId = tId as Id<"tags">;
+                const newTags = currentTags.includes(targetTagId)
+                  ? currentTags.filter((id) => id !== targetTagId)
+                  : [...currentTags, targetTagId];
+
+                setOptimisticOverrides((prev: Record<string, Partial<Doc<"tasks">>>) => ({
+                  ...prev,
+                  [selectedTaskId]: { tagIds: newTags },
+                }));
+                updateTask({
+                  taskId: selectedTaskId,
+                  patch: { tagIds: newTags },
+                });
+              }}
               projectName={
                 allProjects.find((p: Doc<"projects">) => p._id === singleTaskDetails.projectId)?.name
               }
@@ -1258,6 +1343,28 @@ export default function TasksPage() {
                   [selectedTaskId]: { dueDate: dueTimestamp },
                 }));
                 updateTask({ taskId: selectedTaskId, patch: { dueDate: dueTimestamp } });
+              }}
+              onDateAndTimeChange={(dateData) => {
+                setOptimisticOverrides((prev: Record<string, Partial<Doc<"tasks">>>) => ({
+                  ...prev,
+                  [selectedTaskId]: {
+                    dueDate: dateData.dueDate,
+                    dueTime: dateData.dueTime,
+                    allDay: dateData.allDay,
+                    durationEstimateMin: dateData.durationEstimateMin,
+                    recurrenceRule: dateData.recurrenceRule,
+                  },
+                }));
+                updateTask({
+                  taskId: selectedTaskId,
+                  patch: {
+                    dueDate: dateData.dueDate !== undefined ? dateData.dueDate : null,
+                    dueTime: dateData.dueTime !== undefined ? dateData.dueTime : null,
+                    allDay: dateData.allDay ?? true,
+                    durationEstimateMin: dateData.durationEstimateMin !== undefined ? dateData.durationEstimateMin : null,
+                    recurrenceRule: dateData.recurrenceRule !== undefined ? dateData.recurrenceRule : null,
+                  },
+                });
               }}
               onPriorityChange={(newPriority) => {
                 setOptimisticOverrides((prev: Record<string, Partial<Doc<"tasks">>>) => ({

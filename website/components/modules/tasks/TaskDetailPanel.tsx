@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import {
   Check,
@@ -13,7 +13,10 @@ import {
   Type,
   FolderGit2,
   Trash2,
+  Tag as TagIcon,
 } from "lucide-react";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 import {
   TaskDatePickerDialog,
   TaskOptionsMenuPopover,
@@ -28,6 +31,11 @@ export function TaskDetailPanel({
   dueDate,
   priority = "none",
   listName = "Inbox",
+  listId,
+  onListChange,
+  tagIds = [],
+  onToggleTag,
+  onCreateTag,
   projectName,
   projectId,
   projectsList,
@@ -36,6 +44,7 @@ export function TaskDetailPanel({
   subtasks = [],
   onToggleComplete,
   onDueDateChange,
+  onDateAndTimeChange,
   onPriorityChange,
   onToggleSubtask,
   onAddSubtask,
@@ -51,6 +60,11 @@ export function TaskDetailPanel({
   dueDate?: number;
   priority?: "high" | "medium" | "low" | "none";
   listName?: string;
+  listId?: string;
+  onListChange?: (listId?: string) => void;
+  tagIds?: string[];
+  onToggleTag?: (tagId: string) => void;
+  onCreateTag?: (tagName: string) => void;
   projectName?: string;
   projectId?: string;
   projectsList?: { id: string; name: string }[];
@@ -59,6 +73,13 @@ export function TaskDetailPanel({
   subtasks?: SubtaskItem[];
   onToggleComplete?: () => void;
   onDueDateChange?: (dateTimestamp?: number) => void;
+  onDateAndTimeChange?: (data: {
+    dueDate?: number;
+    dueTime?: string;
+    allDay?: boolean;
+    durationEstimateMin?: number;
+    recurrenceRule?: string;
+  }) => void;
   onPriorityChange?: (priority: "high" | "medium" | "low" | "none") => void;
   onToggleSubtask?: (id: string | number) => void;
   onAddSubtask?: (text: string) => void;
@@ -75,6 +96,10 @@ export function TaskDetailPanel({
   const [showPriorityMenu, setShowPriorityMenu] = useState(false);
   const [showProjectPicker, setShowProjectPicker] = useState(false);
   const [showSubtasks, setShowSubtasks] = useState(subtasks.length > 0);
+
+  const [showListPicker, setShowListPicker] = useState(false);
+  const [showTagsPopover, setShowTagsPopover] = useState(false);
+  const dbTags = useQuery(api.tags.list) || [];
 
   if (title !== prevTitle) {
     setPrevTitle(title);
@@ -93,7 +118,6 @@ export function TaskDetailPanel({
     low: "text-blue-500 border-blue-500",
     none: "text-neutral-400 border-[#3E3E3E]",
   };
-
   const formattedDueDate = dueDate
     ? new Date(dueDate).toLocaleDateString("en-US", {
         month: "short",
@@ -101,8 +125,25 @@ export function TaskDetailPanel({
       })
     : null;
 
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        onClose?.();
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [onClose]);
+
   return (
-    <div className="w-96 border-l border-border bg-card text-foreground flex flex-col shrink-0 h-screen overflow-hidden select-none animate-in slide-in-from-right duration-200">
+    <div
+      ref={containerRef}
+      className="w-96 border-l border-border bg-card text-foreground flex flex-col shrink-0 h-screen overflow-hidden select-none animate-in slide-in-from-right duration-200"
+    >
       {/* 1. Top Header */}
       <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-2 shrink-0 bg-card">
         <div className="flex items-center gap-2.5">
@@ -142,12 +183,31 @@ export function TaskDetailPanel({
             {showDatePicker && (
               <div className="absolute left-0 top-full mt-2 z-50">
                 <TaskDatePickerDialog
-                  onApply={() => {
-                    onDueDateChange?.(Date.now());
+                  onApply={(data) => {
+                    const dueTs = data.timestamp || Date.now();
+                    const dueTimeStr = data.time;
+                    const durationMins = data.durationMin;
+                    const repeatRule = data.repeat && data.repeat !== "None" ? data.repeat : undefined;
+
+                    onDateAndTimeChange?.({
+                      dueDate: dueTs,
+                      dueTime: dueTimeStr,
+                      allDay: dueTimeStr ? false : true,
+                      durationEstimateMin: durationMins,
+                      recurrenceRule: repeatRule,
+                    });
+                    onDueDateChange?.(dueTs);
                     setShowDatePicker(false);
                   }}
                   onClear={() => {
                     onDueDateChange?.(undefined);
+                    onDateAndTimeChange?.({
+                      dueDate: undefined,
+                      dueTime: undefined,
+                      allDay: true,
+                      durationEstimateMin: undefined,
+                      recurrenceRule: undefined,
+                    });
                     setShowDatePicker(false);
                   }}
                   onClose={() => setShowDatePicker(false)}
@@ -165,7 +225,7 @@ export function TaskDetailPanel({
               type="button"
               onClick={() => setShowPriorityMenu(!showPriorityMenu)}
               className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
-              title="Set Priority"
+              title="Set Priority & Options"
             >
               <Flag
                 className={cn(
@@ -185,10 +245,16 @@ export function TaskDetailPanel({
               <div className="absolute right-0 top-full mt-2 z-50">
                 <TaskOptionsMenuPopover
                   priority={priority}
+                  currentListId={listId}
+                  tagIds={tagIds}
                   onSelectPriority={(p) => {
                     onPriorityChange?.(p);
-                    setShowPriorityMenu(false);
                   }}
+                  onSelectList={(lId) => {
+                    onListChange?.(lId);
+                  }}
+                  onToggleTag={onToggleTag}
+                  onCreateTag={onCreateTag}
                   onClose={() => setShowPriorityMenu(false)}
                 />
               </div>
@@ -245,6 +311,64 @@ export function TaskDetailPanel({
           </button>
         </div>
 
+        {/* Attached Tags Bar */}
+        <div className="flex items-center gap-1.5 flex-wrap pt-0.5 pb-1">
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowTagsPopover(!showTagsPopover)}
+              className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium text-neutral-400 hover:text-white bg-secondary/50 hover:bg-secondary transition-colors cursor-pointer"
+            >
+              <TagIcon className="w-3 h-3 text-amber-400" />
+              <span>{tagIds.length > 0 ? `${tagIds.length} Tags` : "+ Add Tag"}</span>
+            </button>
+
+            {showTagsPopover && (
+              <div className="absolute left-0 top-full mt-1.5 z-50">
+                <TaskOptionsMenuPopover
+                  priority={priority}
+                  currentListId={listId}
+                  tagIds={tagIds}
+                  onSelectPriority={onPriorityChange}
+                  onSelectList={onListChange}
+                  onToggleTag={onToggleTag}
+                  onCreateTag={onCreateTag}
+                  onClose={() => setShowTagsPopover(false)}
+                />
+              </div>
+            )}
+          </div>
+
+          {tagIds.map((tId) => {
+            const tag = dbTags.find((t: any) => t._id === tId);
+            if (!tag) return null;
+            return (
+              <span
+                key={tId}
+                className="px-2 py-0.5 rounded-md text-[11px] font-medium border flex items-center gap-1.5 shrink-0"
+                style={{
+                  backgroundColor: `${tag.color || "#3B82F6"}20`,
+                  color: tag.color || "#3B82F6",
+                  borderColor: `${tag.color || "#3B82F6"}40`,
+                }}
+              >
+                <span
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                  style={{ backgroundColor: tag.color || "#3B82F6" }}
+                />
+                <span>{tag.name}</span>
+                <button
+                  type="button"
+                  onClick={() => onToggleTag?.(tId)}
+                  className="hover:opacity-75 text-neutral-400 hover:text-white ml-0.5 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            );
+          })}
+        </div>
+
         <textarea
           value={editNotes}
           onChange={(e) => setEditNotes(e.target.value)}
@@ -269,9 +393,34 @@ export function TaskDetailPanel({
       {/* 3. Bottom Footer */}
       <div className="px-4 py-3 border-t border-border flex flex-col gap-2 shrink-0 bg-card text-xs text-neutral-400">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-neutral-300 font-medium">
-            <Inbox className="w-3.5 h-3.5 text-neutral-400" />
-            <span>{listName}</span>
+          {/* Interactive List Switcher Button */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowListPicker(!showListPicker)}
+              className="flex items-center gap-1.5 text-neutral-300 hover:text-white font-medium px-2 py-1 rounded-md hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
+              title="Change Task List"
+            >
+              <Inbox className="w-3.5 h-3.5 text-neutral-400" />
+              <span>{listName}</span>
+            </button>
+
+            {showListPicker && (
+              <div className="absolute left-0 bottom-full mb-1 z-50">
+                <TaskOptionsMenuPopover
+                  priority={priority}
+                  currentListId={listId}
+                  tagIds={tagIds}
+                  onSelectList={(lId) => {
+                    onListChange?.(lId);
+                    setShowListPicker(false);
+                  }}
+                  onToggleTag={onToggleTag}
+                  onCreateTag={onCreateTag}
+                  onClose={() => setShowListPicker(false)}
+                />
+              </div>
+            )}
           </div>
 
           <div className="relative">

@@ -44,6 +44,7 @@ export function QuickScheduleDialog({
     dueTime?: string;
     priority: "none" | "low" | "medium" | "high";
     category?: string;
+    durationEstimateMin?: number;
   }) => void;
   onCreateEvent: (data: {
     title: string;
@@ -100,7 +101,8 @@ export function QuickScheduleDialog({
       if (initialCategory) {
         setSelectedCatId(initialCategory);
       } else if (categories.length > 0) {
-        setSelectedCatId(categories[0].id);
+        const uncat = categories.find((c) => c.label.toLowerCase() === "uncategorized");
+        setSelectedCatId(uncat ? uncat.id : categories[0].id);
       }
 
       setColorHex(PALETTE_COLORS[0].hex);
@@ -120,12 +122,20 @@ export function QuickScheduleDialog({
     const dateTimestamp = new Date(y, m - 1, d, 9, 0).getTime();
 
     if (itemType === "task") {
+      let durationMin: number | undefined = undefined;
+      if (!allDay && startTime && endTime) {
+        const [sh, sm] = startTime.split(":").map(Number);
+        const [eh, em] = endTime.split(":").map(Number);
+        const diff = (eh * 60 + em) - (sh * 60 + sm);
+        if (diff > 0) durationMin = diff;
+      }
       onCreateTask({
         title: title.trim(),
         dueDate: dateTimestamp,
         dueTime: allDay ? undefined : startTime || undefined,
         priority,
         category: selectedCatId,
+        durationEstimateMin: durationMin,
       });
     } else {
       onCreateEvent({
@@ -148,8 +158,14 @@ export function QuickScheduleDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-      <div className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl p-6 space-y-4 animate-in zoom-in-95 max-h-[90vh] overflow-y-auto custom-scrollbar">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in cursor-pointer"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl p-6 space-y-4 animate-in zoom-in-95 max-h-[90vh] overflow-y-auto custom-scrollbar cursor-default"
+      >
         <div className="flex items-center justify-between border-b border-border pb-3.5">
           <div className="flex items-center gap-1 bg-background p-1 rounded-xl border border-border">
             <button

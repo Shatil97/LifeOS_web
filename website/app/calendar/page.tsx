@@ -87,6 +87,7 @@ export default function CalendarPage() {
     dueTime?: string;
     priority: "none" | "low" | "medium" | "high";
     category?: string;
+    durationEstimateMin?: number;
   }) => {
     try {
       await createTask({
@@ -94,6 +95,7 @@ export default function CalendarPage() {
         dueDate: data.dueDate,
         dueTime: data.dueTime,
         priority: data.priority,
+        durationEstimateMin: data.durationEstimateMin,
         allDay: !data.dueTime,
       });
     } catch (err) {

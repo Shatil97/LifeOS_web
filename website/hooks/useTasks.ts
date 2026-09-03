@@ -14,15 +14,65 @@ export interface UseTasksOptions {
 }
 
 export function useTasks(options: UseTasksOptions = {}) {
-  const [smartFilter, setSmartFilter] = useState<string | undefined>(
-    options.initialFilter || "all"
-  );
-  const [selectedListId, setSelectedListId] = useState<string | undefined>(
-    options.initialListId
-  );
-  const [viewMode, setViewMode] = useState<TaskViewMode>(
-    options.initialViewMode || "list"
-  );
+  const [smartFilterState, setSmartFilterState] = useState<string | undefined>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("lifeos_tasks_smart_filter");
+      if (saved) return saved;
+    }
+    return options.initialFilter || "all";
+  });
+
+  const setSmartFilter = useCallback((filter: string | undefined) => {
+    setSmartFilterState(filter);
+    if (typeof window !== "undefined") {
+      if (filter) {
+        localStorage.setItem("lifeos_tasks_smart_filter", filter);
+      } else {
+        localStorage.removeItem("lifeos_tasks_smart_filter");
+      }
+    }
+  }, []);
+
+  const [selectedListIdState, setSelectedListIdState] = useState<string | undefined>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("lifeos_tasks_selected_list_id");
+      if (saved) return saved;
+    }
+    return options.initialListId;
+  });
+
+  const setSelectedListId = useCallback((listId: string | undefined) => {
+    setSelectedListIdState(listId);
+    if (typeof window !== "undefined") {
+      if (listId) {
+        localStorage.setItem("lifeos_tasks_selected_list_id", listId);
+      } else {
+        localStorage.removeItem("lifeos_tasks_selected_list_id");
+      }
+    }
+  }, []);
+
+  const [viewModeState, setViewModeState] = useState<TaskViewMode>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("lifeos_tasks_view_mode");
+      if (saved && ["list", "kanban"].includes(saved)) {
+        return saved as TaskViewMode;
+      }
+    }
+    return options.initialViewMode || "list";
+  });
+
+  const setViewMode = useCallback((mode: TaskViewMode) => {
+    setViewModeState(mode);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("lifeos_tasks_view_mode", mode);
+    }
+  }, []);
+
+  const smartFilter = smartFilterState;
+  const selectedListId = selectedListIdState;
+  const viewMode = viewModeState;
+
   const [selectedTaskId, setSelectedTaskId] = useState<Id<"tasks"> | null>(null);
   const [showSubSidebar, setShowSubSidebar] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -138,10 +188,19 @@ export function useTasks(options: UseTasksOptions = {}) {
     api.tasks.removeChecklistItem
   );
 
-  const singleTaskDetails = useQuery(
+  const singleTaskDetailsRaw = useQuery(
     api.tasks.get,
     selectedTaskId ? { taskId: selectedTaskId } : "skip"
   );
+
+  const singleTaskDetails = useMemo(() => {
+    if (!singleTaskDetailsRaw) return null;
+    const opt = selectedTaskId ? optimisticOverrides[selectedTaskId] : null;
+    return {
+      ...singleTaskDetailsRaw,
+      ...(opt || {}),
+    };
+  }, [singleTaskDetailsRaw, selectedTaskId, optimisticOverrides]);
 
   // Apply optimistic overrides on all tasks
   const allTasks = useMemo(
@@ -343,7 +402,12 @@ export function useTasks(options: UseTasksOptions = {}) {
       title: string,
       date?: string,
       priority?: string,
-      specificDueDate?: number
+      specificDueDate?: number,
+      dueTime?: string,
+      durationEstimateMin?: number,
+      customListId?: string,
+      tagIds?: string[],
+      allDay?: boolean
     ) => {
       let prio: "high" | "medium" | "low" | "none" = "none";
       if (priority === "high" || priority === "medium" || priority === "low") {
@@ -368,12 +432,23 @@ export function useTasks(options: UseTasksOptions = {}) {
         }
       }
 
+      const targetListId = customListId
+        ? (customListId as Id<"lists">)
+        : selectedListId
+        ? (selectedListId as Id<"lists">)
+        : undefined;
+
+      const isAllDay = dueTime ? false : (allDay ?? true);
+
       return await createTaskMutation({
         title,
         priority: prio,
-        listId: selectedListId ? (selectedListId as Id<"lists">) : undefined,
+        listId: targetListId,
         dueDate: dueTimeMs,
-        allDay: true,
+        dueTime: dueTime,
+        durationEstimateMin: durationEstimateMin,
+        allDay: isAllDay,
+        tagIds: tagIds ? (tagIds as Id<"tags">[]) : [],
       });
     },
     [clientStartOfToday, createTaskMutation, selectedListId, smartFilter]

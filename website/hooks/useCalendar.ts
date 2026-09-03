@@ -21,13 +21,50 @@ export function useCalendar(options: UseCalendarOptions = {}) {
   const [currentDate, setCurrentDate] = useState<Date>(
     options.initialDate || new Date()
   );
-  const [viewMode, setViewMode] = useState<CalendarViewType>(
-    options.initialViewMode || "month"
-  );
+
+  const [viewModeState, setViewModeState] = useState<CalendarViewType>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("lifeos_calendar_view_mode");
+      if (saved && ["month", "week", "3day", "day", "agenda"].includes(saved)) {
+        return saved as CalendarViewType;
+      }
+    }
+    return options.initialViewMode || "month";
+  });
+
+  const setViewMode = useCallback((mode: CalendarViewType) => {
+    setViewModeState(mode);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("lifeos_calendar_view_mode", mode);
+    }
+  }, []);
+
   const [showSubSidebar, setShowSubSidebar] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState<
+
+  const [selectedCategoryState, setSelectedCategoryState] = useState<
     string | undefined
-  >();
+  >(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("lifeos_calendar_selected_category");
+      if (saved) return saved;
+    }
+    return undefined;
+  });
+
+  const setSelectedCategory = useCallback((cat: string | undefined) => {
+    setSelectedCategoryState(cat);
+    if (typeof window !== "undefined") {
+      if (cat) {
+        localStorage.setItem("lifeos_calendar_selected_category", cat);
+      } else {
+        localStorage.removeItem("lifeos_calendar_selected_category");
+      }
+    }
+  }, []);
+
+  const viewMode = viewModeState;
+  const selectedCategory = selectedCategoryState;
+
   const [inspectedItem, setInspectedItem] =
     useState<CalendarEventItem | null>(null);
 
@@ -222,13 +259,39 @@ export function useCalendar(options: UseCalendarOptions = {}) {
       const opt = optimisticOverrides[t._id];
       const isCompleted = opt?.status ? opt.status === "completed" : t.status === "completed";
 
+      const dueTime = opt?.dueTime !== undefined ? opt.dueTime : t.dueTime;
+      const durationMin =
+        opt?.durationEstimateMin !== undefined
+          ? opt.durationEstimateMin
+          : t.durationEstimateMin;
+
+      let endTime: string | undefined = undefined;
+      if (dueTime && durationMin) {
+        const [h, m] = dueTime.split(":").map(Number);
+        const totalMinutes = (h || 0) * 60 + (m || 0) + durationMin;
+        const endH = Math.floor(totalMinutes / 60) % 24;
+        const endM = totalMinutes % 60;
+        endTime = `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
+      } else if (dueTime) {
+        // Default 30-min block for tasks with a specific time
+        const [h, m] = dueTime.split(":").map(Number);
+        const totalMinutes = (h || 0) * 60 + (m || 0) + 30;
+        const endH = Math.floor(totalMinutes / 60) % 24;
+        const endM = totalMinutes % 60;
+        endTime = `${String(endH).padStart(2, "0")}:${String(endM).padStart(2, "0")}`;
+      }
+
+      const isAllDay = dueTime ? false : (t.allDay ?? true);
+
       items.push({
         id: t._id,
         title: t.title,
         type: "task",
-        date: t.dueDate,
-        dueTime: t.dueTime,
-        allDay: t.allDay,
+        date: t.startDate || t.dueDate,
+        startTime: dueTime,
+        endTime: endTime,
+        dueTime: dueTime,
+        allDay: isAllDay,
         completed: isCompleted,
         priority: t.priority,
         category: "Work & Projects",
