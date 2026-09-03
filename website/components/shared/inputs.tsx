@@ -1178,7 +1178,9 @@ export function NLPTaskInput({
     priority?: string,
     specificDueDate?: number,
     dueTime?: string,
-    durationEstimateMin?: number
+    durationEstimateMin?: number,
+    listId?: string,
+    tagIds?: string[]
   ) => void;
   placeholder?: string;
 }) {
@@ -1188,6 +1190,8 @@ export function NLPTaskInput({
   const [selectedTimestamp, setSelectedTimestamp] = useState<number | undefined>(undefined);
   const [selectedTime, setSelectedTime] = useState<string | undefined>(undefined);
   const [selectedDurationMin, setSelectedDurationMin] = useState<number | undefined>(undefined);
+  const [selectedListId, setSelectedListId] = useState<string | undefined>(undefined);
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [selectedPriority, setSelectedPriority] = useState<"high" | "medium" | "low" | "none">("none");
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showOptionsMenu, setShowOptionsMenu] = useState(false);
@@ -1219,13 +1223,17 @@ export function NLPTaskInput({
         selectedPriority !== "none" ? selectedPriority : undefined,
         selectedTimestamp,
         selectedTime,
-        selectedDurationMin
+        selectedDurationMin,
+        selectedListId,
+        selectedTagIds
       );
       setText("");
       setSelectedDate(null);
       setSelectedTimestamp(undefined);
       setSelectedTime(undefined);
       setSelectedDurationMin(undefined);
+      setSelectedListId(undefined);
+      setSelectedTagIds([]);
       setSelectedPriority("none");
       setShowDatePicker(false);
       setShowOptionsMenu(false);
@@ -1255,6 +1263,20 @@ export function NLPTaskInput({
 
         {/* Right Side: Date Pill Trigger & 3-Dot Options Trigger */}
         <div className="flex items-center gap-1.5 shrink-0">
+          {/* List Indicator Pill if selected */}
+          {selectedListId && (
+            <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary/10 border border-primary/30 text-primary">
+              Folder/List
+            </span>
+          )}
+
+          {/* Tags Count Pill if selected */}
+          {selectedTagIds.length > 0 && (
+            <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500/15 border border-amber-500/30 text-amber-400">
+              🏷️ {selectedTagIds.length}
+            </span>
+          )}
+
           {/* 1. Date Pill Trigger: Shows Calendar icon first; if date selected, shows date badge */}
           <button
             type="button"
@@ -1324,9 +1346,18 @@ export function NLPTaskInput({
         <div className="absolute right-0 top-full mt-1.5 z-50 shadow-2xl">
           <TaskOptionsMenuPopover
             priority={selectedPriority}
+            currentListId={selectedListId}
+            tagIds={selectedTagIds}
             onSelectPriority={(p) => {
               setSelectedPriority(p);
-              setShowOptionsMenu(false);
+            }}
+            onSelectList={(lId) => {
+              setSelectedListId(lId);
+            }}
+            onToggleTag={(tId) => {
+              setSelectedTagIds((prev) =>
+                prev.includes(tId) ? prev.filter((id) => id !== tId) : [...prev, tId]
+              );
             }}
             onSelectOption={(opt) => {
               console.log("Selected option:", opt);

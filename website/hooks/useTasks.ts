@@ -135,10 +135,19 @@ export function useTasks(options: UseTasksOptions = {}) {
     api.tasks.removeChecklistItem
   );
 
-  const singleTaskDetails = useQuery(
+  const singleTaskDetailsRaw = useQuery(
     api.tasks.get,
     selectedTaskId ? { taskId: selectedTaskId } : "skip"
   );
+
+  const singleTaskDetails = useMemo(() => {
+    if (!singleTaskDetailsRaw) return null;
+    const opt = selectedTaskId ? optimisticOverrides[selectedTaskId] : null;
+    return {
+      ...singleTaskDetailsRaw,
+      ...(opt || {}),
+    };
+  }, [singleTaskDetailsRaw, selectedTaskId, optimisticOverrides]);
 
   // Apply optimistic overrides on all tasks
   const allTasks = useMemo(
@@ -343,6 +352,8 @@ export function useTasks(options: UseTasksOptions = {}) {
       specificDueDate?: number,
       dueTime?: string,
       durationEstimateMin?: number,
+      customListId?: string,
+      tagIds?: string[],
       allDay?: boolean
     ) => {
       let prio: "high" | "medium" | "low" | "none" = "none";
@@ -368,16 +379,23 @@ export function useTasks(options: UseTasksOptions = {}) {
         }
       }
 
+      const targetListId = customListId
+        ? (customListId as Id<"lists">)
+        : selectedListId
+        ? (selectedListId as Id<"lists">)
+        : undefined;
+
       const isAllDay = dueTime ? false : (allDay ?? true);
 
       return await createTaskMutation({
         title,
         priority: prio,
-        listId: selectedListId ? (selectedListId as Id<"lists">) : undefined,
+        listId: targetListId,
         dueDate: dueTimeMs,
         dueTime: dueTime,
         durationEstimateMin: durationEstimateMin,
         allDay: isAllDay,
+        tagIds: tagIds ? (tagIds as Id<"tags">[]) : [],
       });
     },
     [clientStartOfToday, createTaskMutation, selectedListId, smartFilter]

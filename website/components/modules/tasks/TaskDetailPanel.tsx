@@ -94,6 +94,8 @@ export function TaskDetailPanel({
   const [showProjectPicker, setShowProjectPicker] = useState(false);
   const [showSubtasks, setShowSubtasks] = useState(subtasks.length > 0);
 
+  const [showListPicker, setShowListPicker] = useState(false);
+
   if (title !== prevTitle) {
     setPrevTitle(title);
     setEditTitle(title);
@@ -312,9 +314,34 @@ export function TaskDetailPanel({
       {/* 3. Bottom Footer */}
       <div className="px-4 py-3 border-t border-border flex flex-col gap-2 shrink-0 bg-card text-xs text-neutral-400">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-neutral-300 font-medium">
-            <Inbox className="w-3.5 h-3.5 text-neutral-400" />
-            <span>{listName}</span>
+          {/* Interactive List Switcher Button */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowListPicker(!showListPicker)}
+              className="flex items-center gap-1.5 text-neutral-300 hover:text-white font-medium px-2 py-1 rounded-md hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
+              title="Change Task List"
+            >
+              <Inbox className="w-3.5 h-3.5 text-neutral-400" />
+              <span>{listName}</span>
+            </button>
+
+            {showListPicker && (
+              <div className="absolute left-0 bottom-full mb-1 z-50">
+                <TaskOptionsMenuPopover
+                  priority={priority}
+                  currentListId={listId}
+                  tagIds={tagIds}
+                  onSelectList={(lId) => {
+                    onListChange?.(lId);
+                    setShowListPicker(false);
+                  }}
+                  onToggleTag={onToggleTag}
+                  onCreateTag={onCreateTag}
+                  onClose={() => setShowListPicker(false)}
+                />
+              </div>
+            )}
           </div>
 
           <div className="relative">
