@@ -64,7 +64,11 @@ export default function TodayPage() {
         if (t.completedAt) return false;
         if (!t.dueDate) return false;
         const today = new Date().toISOString().slice(0, 10);
-        return t.dueDate.slice(0, 10) === today;
+        const taskDateStr =
+          typeof t.dueDate === "number"
+            ? new Date(t.dueDate).toISOString().slice(0, 10)
+            : String(t.dueDate).slice(0, 10);
+        return taskDateStr === today;
       })
       .slice(0, 6);
   }, [allTasks]);

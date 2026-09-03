@@ -17,7 +17,10 @@ import {
 import { useCalendar } from "@/hooks/useCalendar";
 import { Id } from "@/convex/_generated/dataModel";
 
+import { useRouter } from "next/navigation";
+
 export default function CalendarPage() {
+  const router = useRouter();
   const {
     currentDate,
     setCurrentDate,
@@ -48,6 +51,23 @@ export default function CalendarPage() {
     createTask,
     removeTask,
   } = useCalendar();
+
+  const handleSelectItem = (ev: CalendarEventItem) => {
+    if (ev.type === "habit") {
+      router.push("/habits");
+      return;
+    }
+    if (ev.type === "exam") {
+      const courseId = ev.raw?.courseId;
+      if (courseId) {
+        router.push(`/study/${courseId}`);
+      } else {
+        router.push("/study");
+      }
+      return;
+    }
+    setInspectedItem(ev);
+  };
 
   const formattedMonthTitle = useMemo(() => {
     return currentDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
@@ -183,7 +203,7 @@ export default function CalendarPage() {
         visibleCategories={visibleCategories}
         onToggleCategoryVisibility={toggleCategoryVisibility}
         onSelectCategory={setSelectedCategory}
-        onSelectEvent={(ev) => setInspectedItem(ev)}
+        onSelectEvent={handleSelectItem}
         onAddCategory={handleAddCategory}
         onUpdateCategory={handleUpdateCategory}
         onDeleteCategory={handleDeleteCategory}
@@ -223,7 +243,7 @@ export default function CalendarPage() {
               currentDate={currentDate}
               events={calendarEvents}
               onSelectSlot={handleSelectSlot}
-              onSelectEvent={(ev) => setInspectedItem(ev)}
+              onSelectEvent={handleSelectItem}
               onToggleTask={(id) => handleToggleTaskComplete(id as Id<"tasks">, true)}
             />
           )}
@@ -235,7 +255,7 @@ export default function CalendarPage() {
               events={calendarEvents}
               onSelectSlot={handleSelectSlot}
               onSelectRange={handleSelectRange}
-              onSelectEvent={(ev) => setInspectedItem(ev)}
+              onSelectEvent={handleSelectItem}
               onToggleTask={(id) => handleToggleTaskComplete(id as Id<"tasks">, true)}
             />
           )}
@@ -247,7 +267,7 @@ export default function CalendarPage() {
               events={calendarEvents}
               onSelectSlot={handleSelectSlot}
               onSelectRange={handleSelectRange}
-              onSelectEvent={(ev) => setInspectedItem(ev)}
+              onSelectEvent={handleSelectItem}
               onToggleTask={(id) => handleToggleTaskComplete(id as Id<"tasks">, true)}
             />
           )}
@@ -258,7 +278,7 @@ export default function CalendarPage() {
               events={calendarEvents}
               onSelectSlot={handleSelectSlot}
               onSelectRange={handleSelectRange}
-              onSelectEvent={(ev) => setInspectedItem(ev)}
+              onSelectEvent={handleSelectItem}
               onToggleTask={(id) => handleToggleTaskComplete(id as Id<"tasks">, true)}
             />
           )}
@@ -266,7 +286,7 @@ export default function CalendarPage() {
           {viewMode === "agenda" && (
             <AgendaView
               events={calendarEvents}
-              onSelectEvent={(ev) => setInspectedItem(ev)}
+              onSelectEvent={handleSelectItem}
               onToggleTask={(id) => handleToggleTaskComplete(id as Id<"tasks">, true)}
             />
           )}

@@ -57,6 +57,7 @@ export default function ProjectDetailPage() {
   const [selectedTaskId, setSelectedTaskId] = useState<Id<"tasks"> | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [newNoteText, setNewNoteText] = useState("");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   // Convex Queries
   const project = useQuery(api.projects.get, { projectId });
@@ -115,8 +116,6 @@ export default function ProjectDetailPage() {
       patch: { status: newStatus },
     });
   };
-
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const handleDeleteProject = () => {
     setShowDeleteConfirm(true);
@@ -318,7 +317,7 @@ export default function ProjectDetailPage() {
                   )}
                 >
                   <Flag className="w-4 h-4 text-primary" />
-                  <span>Milestones ({project.milestones.length})</span>
+                  <span>Milestones ({project.milestones?.length || 0})</span>
                 </button>
 
                 <button
@@ -331,7 +330,7 @@ export default function ProjectDetailPage() {
                   )}
                 >
                   <BookOpen className="w-4 h-4 text-purple-400" />
-                  <span>Project Log & Notes ({project.notes.length})</span>
+                  <span>Project Log & Notes ({project.notes?.length || 0})</span>
                 </button>
               </div>
 
@@ -566,7 +565,7 @@ export default function ProjectDetailPage() {
             {activeTab === "milestones" && (
               <div className="p-6 rounded-2xl bg-card border border-border space-y-4">
                 <MilestoneList
-                  milestones={project.milestones as MilestoneItemData[]}
+                  milestones={(project.milestones || []) as MilestoneItemData[]}
                   onToggle={handleToggleMilestone}
                   onAdd={handleAddMilestone}
                   onDelete={handleDeleteMilestone}
@@ -600,7 +599,7 @@ export default function ProjectDetailPage() {
 
                 {/* Notes List */}
                 <div className="space-y-3">
-                  {project.notes.length === 0 ? (
+                  {!project.notes || project.notes.length === 0 ? (
                     <div className="p-10 rounded-xl border border-dashed border-border bg-background text-center text-xs text-muted-foreground">
                       No logs or converted notes yet for this project.
                     </div>
