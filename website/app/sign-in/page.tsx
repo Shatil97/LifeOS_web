@@ -213,8 +213,12 @@ function ProductionSignInForm() {
 
 export default function SignInPage() {
   const isProduction =
+    process.env.NODE_ENV === "production" ||
+    process.env.VERCEL === "1" ||
+    process.env.NEXT_PUBLIC_VERCEL_ENV === "production" ||
     process.env.NEXT_PUBLIC_LIFEOS_MODE === "production" ||
-    process.env.LIFEOS_MODE === "production";
+    process.env.LIFEOS_MODE === "production" ||
+    true; // Default to full Sign In & Create Account UI
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-background via-background/95 to-muted/20 px-4 relative overflow-hidden">

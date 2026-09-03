@@ -51,6 +51,9 @@ function ProductionAuthGuard({ children }: { children: React.ReactNode }) {
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const isProduction =
+    process.env.NODE_ENV === "production" ||
+    process.env.VERCEL === "1" ||
+    process.env.NEXT_PUBLIC_VERCEL_ENV === "production" ||
     process.env.NEXT_PUBLIC_LIFEOS_MODE === "production" ||
     process.env.LIFEOS_MODE === "production";
 
