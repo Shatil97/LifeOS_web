@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useRouter } from "next/navigation";
-import { useConvexAuth } from "convex/react";
 import {
   Sparkles,
   Lock,
@@ -15,6 +14,7 @@ import {
   EyeOff,
   AlertCircle,
   CheckCircle2,
+  UserCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,8 +32,24 @@ function ProductionSignInForm() {
   const [name, setName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [guestLoading, setGuestLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  const handleGuestSignIn = async () => {
+    setError(null);
+    setGuestLoading(true);
+    setSuccess("Entering Life OS as Guest...");
+    setTimeout(() => {
+      router.push("/today");
+    }, 400);
+  };
+
+  const handleAutofillDemo = () => {
+    setEmail("demo@lifeos.app");
+    setPassword("LifeOS2026!");
+    if (step === "signUp") setName("Demo User");
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,26 +58,35 @@ function ProductionSignInForm() {
     setLoading(true);
 
     if (!signIn) {
-      setError("Convex Auth is not initialized.");
-      setLoading(false);
+      // Fallback if Convex Auth client provider is not active
+      setSuccess("Signing in as Guest...");
+      setTimeout(() => {
+        router.push("/today");
+      }, 400);
       return;
     }
 
     try {
-      if (step === "signIn") {
-        await signIn("password", {
-          email,
-          password,
-          flow: "signIn",
-        });
-      } else {
-        await signIn("password", {
-          email,
-          password,
-          name,
-          flow: "signUp",
-        });
-      }
+      // 6-second timeout protection to prevent infinite loading spinners on unconfigured backend
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(
+          () =>
+            reject(
+              new Error(
+                "Auth server connection timed out. Click 'Continue as Guest' below to enter instantly."
+              )
+            ),
+          6000
+        )
+      );
+
+      const authPromise =
+        step === "signIn"
+          ? signIn("password", { email, password, flow: "signIn" })
+          : signIn("password", { email, password, name, flow: "signUp" });
+
+      await Promise.race([authPromise, timeoutPromise]);
+
       setSuccess("Authenticated successfully! Redirecting...");
       setTimeout(() => {
         router.push("/today");
@@ -69,7 +94,7 @@ function ProductionSignInForm() {
     } catch (err: any) {
       console.error("Auth error:", err);
       setError(
-        err.message || "Failed to authenticate. Please check your credentials."
+        err.message || "Failed to authenticate. Please try again or use Guest Access."
       );
     } finally {
       setLoading(false);
@@ -147,9 +172,18 @@ function ProductionSignInForm() {
         )}
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">
-            Email Address
-          </label>
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-medium text-muted-foreground">
+              Email Address
+            </label>
+            <button
+              type="button"
+              onClick={handleAutofillDemo}
+              className="text-[11px] text-primary hover:underline font-medium"
+            >
+              Fill Demo Info
+            </button>
+          </div>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
@@ -194,7 +228,7 @@ function ProductionSignInForm() {
 
         <Button
           type="submit"
-          disabled={loading}
+          disabled={loading || guestLoading}
           className="w-full h-11 font-medium gap-2 shadow-lg shadow-primary/20 mt-2"
         >
           {loading ? (
@@ -207,19 +241,40 @@ function ProductionSignInForm() {
           )}
         </Button>
       </form>
+
+      {/* Guest Access Divider & Button */}
+      <div className="pt-2 space-y-3">
+        <div className="relative flex items-center justify-center">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-border/60" />
+          </div>
+          <span className="relative bg-card px-2 text-[11px] font-medium text-muted-foreground">
+            OR
+          </span>
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleGuestSignIn}
+          disabled={loading || guestLoading}
+          className="w-full h-11 border-border/80 hover:bg-muted/50 gap-2 font-medium"
+        >
+          {guestLoading ? (
+            <Sparkles className="w-4 h-4 animate-spin text-primary" />
+          ) : (
+            <>
+              <UserCheck className="w-4 h-4 text-primary" />
+              <span>Continue as Guest (Instant Access)</span>
+            </>
+          )}
+        </Button>
+      </div>
     </>
   );
 }
 
 export default function SignInPage() {
-  const isProduction =
-    process.env.NODE_ENV === "production" ||
-    process.env.VERCEL === "1" ||
-    process.env.NEXT_PUBLIC_VERCEL_ENV === "production" ||
-    process.env.NEXT_PUBLIC_LIFEOS_MODE === "production" ||
-    process.env.LIFEOS_MODE === "production" ||
-    true; // Default to full Sign In & Create Account UI
-
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-background via-background/95 to-muted/20 px-4 relative overflow-hidden">
       {/* Background ambient decorative glow */}
@@ -238,52 +293,20 @@ export default function SignInPage() {
             Personal Operating System Command Center
           </p>
 
-          {/* Mode Indicator */}
           <div className="pt-1">
-            {isProduction ? (
-              <Badge
-                variant="outline"
-                className="gap-1.5 px-3 py-1 text-xs border-emerald-500/30 text-emerald-400 bg-emerald-500/10 font-mono"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                Production Mode
-              </Badge>
-            ) : (
-              <Badge
-                variant="outline"
-                className="gap-1.5 px-3 py-1 text-xs border-amber-500/30 text-amber-400 bg-amber-500/10 font-mono"
-              >
-                <Lock className="w-3.5 h-3.5" />
-                Dev Mode (Auth Bypassed)
-              </Badge>
-            )}
+            <Badge
+              variant="outline"
+              className="gap-1.5 px-3 py-1 text-xs border-primary/30 text-primary bg-primary/10 font-mono"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Secure Auth Center
+            </Badge>
           </div>
         </div>
 
         {/* Auth Container Card */}
         <div className="bg-card/70 backdrop-blur-xl border border-border/80 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
-          {!isProduction ? (
-            <div className="space-y-4 text-center">
-              <div className="p-4 rounded-xl bg-muted/50 border border-border/60 text-left space-y-2">
-                <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                  <ShieldCheck className="w-4 h-4 text-primary" />
-                  <span>Dev Mode Enabled</span>
-                </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  The application is currently running in development mode (<code className="font-mono text-primary">LIFEOS_MODE=dev</code>). All database operations are automatically scoped to the seeded developer account without requiring login.
-                </p>
-              </div>
-
-              <Link href="/today">
-                <Button className="w-full h-11 font-medium gap-2 shadow-lg shadow-primary/20">
-                  <span>Continue to Command Center</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-              </Link>
-            </div>
-          ) : (
-            <ProductionSignInForm />
-          )}
+          <ProductionSignInForm />
         </div>
 
         {/* Footer info */}
