@@ -69,11 +69,16 @@ export default function TodayPage() {
       .slice(0, 6);
   }, [allTasks]);
 
-  // Upcoming calendar events from Convex
-  const unifiedRange = useQuery(api.calendar.getUnifiedRange, {
-    startDate: Date.now(),
-    endDate: Date.now() + 4 * 60 * 60 * 1000, // next 4 hours
-  });
+  // Upcoming calendar events from Convex (memoized range to prevent re-render depth loops)
+  const todayTimeRange = useMemo(() => {
+    const now = Math.floor(Date.now() / (60 * 1000)) * (60 * 1000);
+    return {
+      startDate: now,
+      endDate: now + 4 * 60 * 60 * 1000, // next 4 hours
+    };
+  }, []);
+
+  const unifiedRange = useQuery(api.calendar.getUnifiedRange, todayTimeRange);
 
   const nextEvent = unifiedRange?.events?.[0];
 
