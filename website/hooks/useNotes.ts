@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useConvexAuth } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { NoteItemData } from "@/components/modules/note-components";
@@ -13,6 +13,7 @@ export type NoteFilterType =
   | "converted_projects";
 
 export function useNotes() {
+  const { isAuthenticated } = useConvexAuth();
   const [activeFilter, setActiveFilter] = useState<NoteFilterType>("all");
   const [selectedTagId, setSelectedTagId] = useState<Id<"tags"> | undefined>();
   const [searchQuery, setSearchQuery] = useState("");
@@ -26,15 +27,20 @@ export function useNotes() {
   const [editingNote, setEditingNote] = useState<NoteItemData | null>(null);
 
   // Convex Queries
-  const allNotesRaw = useQuery(api.notes.list, {
-    filter: activeFilter,
-    tagId: selectedTagId,
-    search: searchQuery,
-  });
+  const allNotesRaw = useQuery(
+    api.notes.list,
+    isAuthenticated
+      ? {
+          filter: activeFilter,
+          tagId: selectedTagId,
+          search: searchQuery,
+        }
+      : "skip"
+  );
 
-  const allTags = useQuery(api.tags.list, {}) || [];
-  const allProjects = useQuery(api.projects.list, {}) || [];
-  const allLists = useQuery(api.lists.listLists) || [];
+  const allTags = useQuery(api.tags.list, isAuthenticated ? {} : "skip") || [];
+  const allProjects = useQuery(api.projects.list, isAuthenticated ? {} : "skip") || [];
+  const allLists = useQuery(api.lists.listLists, isAuthenticated ? undefined : "skip") || [];
 
   // Convex Mutations
   const createNoteMutation = useMutation(api.notes.create);

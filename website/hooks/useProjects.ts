@@ -1,18 +1,19 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useConvexAuth } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 
 export function useProjects(projectId?: Id<"projects">) {
+  const { isAuthenticated } = useConvexAuth();
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<
     string | "all"
   >("all");
   const [searchQuery, setSearchQuery] = useState("");
 
   // Convex Queries
-  const allProjectsRaw = useQuery(api.projects.list, {}) || [];
+  const allProjectsRaw = useQuery(api.projects.list, isAuthenticated ? {} : "skip") || [];
   const singleProjectData = useQuery(
     api.projects.get,
     projectId ? { projectId } : "skip"

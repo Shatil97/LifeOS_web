@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useConvexAuth } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id, Doc } from "@/convex/_generated/dataModel";
 import {
@@ -48,8 +48,13 @@ export function useCalendar(options: UseCalendarOptions = {}) {
     date: new Date(),
   });
 
+  const { isAuthenticated } = useConvexAuth();
+
   // Convex Categories Query & Mutations
-  const rawDbCategories = useQuery(api.categories.listCategories);
+  const rawDbCategories = useQuery(
+    api.categories.listCategories,
+    isAuthenticated ? undefined : "skip"
+  );
   const createCategoryMutation = useMutation(api.categories.createCategory);
   const updateCategoryMutation = useMutation(api.categories.updateCategory);
   const deleteCategoryMutation = useMutation(api.categories.deleteCategory);
@@ -185,7 +190,10 @@ export function useCalendar(options: UseCalendarOptions = {}) {
   }, [currentDate, viewMode]);
 
   // Convex Live Queries
-  const unifiedData = useQuery(api.calendar.getUnifiedRange, queryRange);
+  const unifiedData = useQuery(
+    api.calendar.getUnifiedRange,
+    isAuthenticated ? queryRange : "skip"
+  );
 
   // Convex Mutations
   const createTaskMutation = useMutation(api.tasks.create);

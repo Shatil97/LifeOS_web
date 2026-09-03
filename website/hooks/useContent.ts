@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useConvexAuth } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/components/modules/content-components";
 
 export function useContent() {
+  const { isAuthenticated } = useConvexAuth();
   const [selectedAccountId, setSelectedAccountId] = useState<
     Id<"socialAccounts"> | "all"
   >("all");
@@ -36,15 +37,26 @@ export function useContent() {
     useState<ContentStatus>("idea");
 
   // Convex Queries
-  const rawAccounts = (useQuery(api.content.listSocialAccounts) ||
-    []) as SocialAccountItem[];
-  const rawContent = (useQuery(api.content.listContentItems, {
-    accountId: selectedAccountId === "all" ? undefined : selectedAccountId,
-    status: selectedStatusFilter === "all" ? undefined : selectedStatusFilter,
-    search: searchQuery.trim() || undefined,
-  }) || []) as ContentItemData[];
+  const rawAccounts = (useQuery(
+    api.content.listSocialAccounts,
+    isAuthenticated ? undefined : "skip"
+  ) || []) as SocialAccountItem[];
 
-  const rawStats = (useQuery(api.content.getContentStats) || {
+  const rawContent = (useQuery(
+    api.content.listContentItems,
+    isAuthenticated
+      ? {
+          accountId: selectedAccountId === "all" ? undefined : selectedAccountId,
+          status: selectedStatusFilter === "all" ? undefined : selectedStatusFilter,
+          search: searchQuery.trim() || undefined,
+        }
+      : "skip"
+  ) || []) as ContentItemData[];
+
+  const rawStats = (useQuery(
+    api.content.getContentStats,
+    isAuthenticated ? undefined : "skip"
+  ) || {
     totalItems: 0,
     ideas: 0,
     drafting: 0,

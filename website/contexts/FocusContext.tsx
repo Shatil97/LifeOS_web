@@ -8,7 +8,7 @@ import React, {
   useRef,
   useCallback,
 } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useConvexAuth } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { soundEngine } from "@/components/shared/focus-timer";
@@ -59,6 +59,8 @@ interface FocusContextValue {
 const FocusContext = createContext<FocusContextValue | null>(null);
 
 export function FocusProvider({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated } = useConvexAuth();
+
   const defaultTimes: Record<SessionType, number> = {
     work: 25 * 60,
     short_break: 5 * 60,
@@ -82,9 +84,9 @@ export function FocusProvider({ children }: { children: React.ReactNode }) {
   } | null>(null);
 
   // Convex
-  const allTasks = useQuery(api.tasks.listAll, {}) || [];
-  const focusStats = useQuery(api.focus.getStats, { rangeDays: 7 });
-  const recentSessions = useQuery(api.focus.list, { limit: 20 }) || [];
+  const allTasks = useQuery(api.tasks.listAll, isAuthenticated ? {} : "skip") || [];
+  const focusStats = useQuery(api.focus.getStats, isAuthenticated ? { rangeDays: 7 } : "skip");
+  const recentSessions = useQuery(api.focus.list, isAuthenticated ? { limit: 20 } : "skip") || [];
   const startSessionMutation = useMutation(api.focus.startSession);
   const endSessionMutation = useMutation(api.focus.endSession);
   const deleteSessionMutation = useMutation(api.focus.deleteSession);

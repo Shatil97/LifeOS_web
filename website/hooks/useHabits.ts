@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useConvexAuth } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import {
@@ -64,13 +64,20 @@ export function useHabits() {
     return arr;
   }, [todayStr]);
 
-  // Convex Queries
-  const habitsDataRaw = useQuery(api.habits.list, {
-    includeArchived: activeFilter === "archived",
-    daysWindow: 14,
-  });
+  const { isAuthenticated } = useConvexAuth();
 
-  const habitsStats = useQuery(api.habits.getStats, {});
+  // Convex Queries
+  const habitsDataRaw = useQuery(
+    api.habits.list,
+    isAuthenticated
+      ? {
+          includeArchived: activeFilter === "archived",
+          daysWindow: 14,
+        }
+      : "skip"
+  );
+
+  const habitsStats = useQuery(api.habits.getStats, isAuthenticated ? {} : "skip");
 
   const selectedHabitData = useQuery(
     api.habits.get,

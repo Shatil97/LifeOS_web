@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useConvexAuth } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import {
@@ -16,27 +16,32 @@ export function useStudy(options?: {
   selectedTrimesterId?: Id<"trimesters">;
   courseId?: Id<"courses">;
 }) {
+  const { isAuthenticated } = useConvexAuth();
   const [selectedTrimesterId, setSelectedTrimesterId] = useState<
     Id<"trimesters"> | undefined
   >(options?.selectedTrimesterId);
 
   // Queries
-  const trimestersRaw = useQuery(api.study.listTrimesters, {
-    includeArchived: false,
-  });
+  const trimestersRaw = useQuery(
+    api.study.listTrimesters,
+    isAuthenticated ? { includeArchived: false } : "skip"
+  );
 
-  const allTrimestersWithArchived = useQuery(api.study.listTrimesters, {
-    includeArchived: true,
-  });
+  const allTrimestersWithArchived = useQuery(
+    api.study.listTrimesters,
+    isAuthenticated ? { includeArchived: true } : "skip"
+  );
 
-  const coursesRaw = useQuery(api.study.listCourses, {
-    trimesterId: selectedTrimesterId,
-  });
+  const coursesRaw = useQuery(
+    api.study.listCourses,
+    isAuthenticated ? { trimesterId: selectedTrimesterId } : "skip"
+  );
 
-  const dueReviewsRaw = useQuery(api.study.listDueReviews, {});
-  const statsRaw = useQuery(api.study.getStudyStats, {
-    trimesterId: selectedTrimesterId,
-  });
+  const dueReviewsRaw = useQuery(api.study.listDueReviews, isAuthenticated ? {} : "skip");
+  const statsRaw = useQuery(
+    api.study.getStudyStats,
+    isAuthenticated ? { trimesterId: selectedTrimesterId } : "skip"
+  );
 
   // Single Course Query (if courseId provided)
   const singleCourseData = useQuery(

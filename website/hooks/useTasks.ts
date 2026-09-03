@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useQuery, useMutation, useConvexAuth } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id, Doc } from "@/convex/_generated/dataModel";
 
@@ -93,21 +93,24 @@ export function useTasks(options: UseTasksOptions = {}) {
     return d.getTime();
   }, []);
 
-  // Convex Live Queries
-  const allTasksRaw = useQuery(api.tasks.listAll, {}) || [];
-  const todayTasksRaw =
-    useQuery(api.tasks.listToday, { clientStartOfToday }) || [];
-  const tomorrowTasksRaw =
-    useQuery(api.tasks.listTomorrow, { clientStartOfToday }) || [];
-  const next7DaysTasksRaw =
-    useQuery(api.tasks.listNext7Days, { clientStartOfToday }) || [];
-  const smartCounts = useQuery(api.tasks.getSmartCounts, {
-    clientStartOfToday,
-  });
+  const { isAuthenticated } = useConvexAuth();
 
-  const folders = useQuery(api.folders.listFolders) || [];
-  const lists = useQuery(api.lists.listLists) || [];
-  const allProjects = useQuery(api.projects.list, {}) || [];
+  // Convex Live Queries
+  const allTasksRaw = useQuery(api.tasks.listAll, isAuthenticated ? {} : "skip") || [];
+  const todayTasksRaw =
+    useQuery(api.tasks.listToday, isAuthenticated ? { clientStartOfToday } : "skip") || [];
+  const tomorrowTasksRaw =
+    useQuery(api.tasks.listTomorrow, isAuthenticated ? { clientStartOfToday } : "skip") || [];
+  const next7DaysTasksRaw =
+    useQuery(api.tasks.listNext7Days, isAuthenticated ? { clientStartOfToday } : "skip") || [];
+  const smartCounts = useQuery(
+    api.tasks.getSmartCounts,
+    isAuthenticated ? { clientStartOfToday } : "skip"
+  );
+
+  const folders = useQuery(api.folders.listFolders, isAuthenticated ? undefined : "skip") || [];
+  const lists = useQuery(api.lists.listLists, isAuthenticated ? undefined : "skip") || [];
+  const allProjects = useQuery(api.projects.list, isAuthenticated ? {} : "skip") || [];
 
   // Local optimistic overrides map for instant feedback
   const [optimisticOverrides, setOptimisticOverrides] = useState<
