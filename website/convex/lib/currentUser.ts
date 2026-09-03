@@ -8,25 +8,38 @@ export async function getCurrentUserId(
   const identity = await ctx.auth.getUserIdentity();
 
   if (identity) {
-    const email = identity.email;
-    let user = email
-      ? await ctx.db
-          .query("users")
-          .withIndex("by_email", (q) => q.eq("email", email))
-          .first()
-      : null;
-
-    if (!user && email && "insert" in ctx.db) {
-      const db = ctx.db as MutationCtx["db"];
-      const userId = await db.insert("users", {
-        name: identity.name || email.split("@")[0] || "User",
-        email: email,
-        isDummy: false,
-      });
-      return userId;
+    // 1. Primary lookup: identity.subject is the Id<"users"> in Convex Auth
+    const userId = identity.subject as Id<"users">;
+    try {
+      const user = await ctx.db.get(userId);
+      if (user) {
+        return user._id;
+      }
+    } catch {
+      // Ignore if subject format isn't a direct db id
     }
 
-    if (user) return user._id;
+    // 2. Secondary lookup: find by email
+    const email = identity.email;
+    if (email) {
+      const userByEmail = await ctx.db
+        .query("users")
+        .withIndex("by_email", (q) => q.eq("email", email))
+        .first();
+
+      if (userByEmail) return userByEmail._id;
+
+      if ("insert" in ctx.db) {
+        const db = ctx.db as MutationCtx["db"];
+        return await db.insert("users", {
+          name: identity.name || email.split("@")[0] || "User",
+          email: email,
+          isDummy: false,
+        });
+      }
+    }
+
+    return userId;
   }
 
   const isProduction =
