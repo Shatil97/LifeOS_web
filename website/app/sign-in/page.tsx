@@ -14,7 +14,6 @@ import {
   EyeOff,
   AlertCircle,
   CheckCircle2,
-  UserCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,18 +31,8 @@ function ProductionSignInForm() {
   const [name, setName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [guestLoading, setGuestLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-
-  const handleGuestSignIn = async () => {
-    setError(null);
-    setGuestLoading(true);
-    setSuccess("Entering Life OS as Guest...");
-    setTimeout(() => {
-      router.push("/today");
-    }, 400);
-  };
 
   const handleAutofillDemo = () => {
     setEmail("demo@lifeos.app");
@@ -58,11 +47,8 @@ function ProductionSignInForm() {
     setLoading(true);
 
     if (!signIn) {
-      // Fallback if Convex Auth client provider is not active
-      setSuccess("Signing in as Guest...");
-      setTimeout(() => {
-        router.push("/today");
-      }, 400);
+      setError("Authentication provider is initializing. Please try again in a moment.");
+      setLoading(false);
       return;
     }
 
@@ -228,7 +214,7 @@ function ProductionSignInForm() {
 
         <Button
           type="submit"
-          disabled={loading || guestLoading}
+          disabled={loading}
           className="w-full h-11 font-medium gap-2 shadow-lg shadow-primary/20 mt-2"
         >
           {loading ? (
@@ -241,35 +227,6 @@ function ProductionSignInForm() {
           )}
         </Button>
       </form>
-
-      {/* Guest Access Divider & Button */}
-      <div className="pt-2 space-y-3">
-        <div className="relative flex items-center justify-center">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-border/60" />
-          </div>
-          <span className="relative bg-card px-2 text-[11px] font-medium text-muted-foreground">
-            OR
-          </span>
-        </div>
-
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleGuestSignIn}
-          disabled={loading || guestLoading}
-          className="w-full h-11 border-border/80 hover:bg-muted/50 gap-2 font-medium"
-        >
-          {guestLoading ? (
-            <Sparkles className="w-4 h-4 animate-spin text-primary" />
-          ) : (
-            <>
-              <UserCheck className="w-4 h-4 text-primary" />
-              <span>Continue as Guest (Instant Access)</span>
-            </>
-          )}
-        </Button>
-      </div>
     </>
   );
 }
