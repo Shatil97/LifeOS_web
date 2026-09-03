@@ -13,7 +13,10 @@ import {
   Type,
   FolderGit2,
   Trash2,
+  Tag as TagIcon,
 } from "lucide-react";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 import {
   TaskDatePickerDialog,
   TaskOptionsMenuPopover,
@@ -95,6 +98,8 @@ export function TaskDetailPanel({
   const [showSubtasks, setShowSubtasks] = useState(subtasks.length > 0);
 
   const [showListPicker, setShowListPicker] = useState(false);
+  const [showTagsPopover, setShowTagsPopover] = useState(false);
+  const dbTags = useQuery(api.tags.list) || [];
 
   if (title !== prevTitle) {
     setPrevTitle(title);
@@ -288,6 +293,64 @@ export function TaskDetailPanel({
           >
             <ListChecks className="w-4 h-4" />
           </button>
+        </div>
+
+        {/* Attached Tags Bar */}
+        <div className="flex items-center gap-1.5 flex-wrap pt-0.5 pb-1">
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowTagsPopover(!showTagsPopover)}
+              className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium text-neutral-400 hover:text-white bg-secondary/50 hover:bg-secondary transition-colors cursor-pointer"
+            >
+              <TagIcon className="w-3 h-3 text-amber-400" />
+              <span>{tagIds.length > 0 ? `${tagIds.length} Tags` : "+ Add Tag"}</span>
+            </button>
+
+            {showTagsPopover && (
+              <div className="absolute left-0 top-full mt-1.5 z-50">
+                <TaskOptionsMenuPopover
+                  priority={priority}
+                  currentListId={listId}
+                  tagIds={tagIds}
+                  onSelectPriority={onPriorityChange}
+                  onSelectList={onListChange}
+                  onToggleTag={onToggleTag}
+                  onCreateTag={onCreateTag}
+                  onClose={() => setShowTagsPopover(false)}
+                />
+              </div>
+            )}
+          </div>
+
+          {tagIds.map((tId) => {
+            const tag = dbTags.find((t: any) => t._id === tId);
+            if (!tag) return null;
+            return (
+              <span
+                key={tId}
+                className="px-2 py-0.5 rounded-md text-[11px] font-medium border flex items-center gap-1.5 shrink-0"
+                style={{
+                  backgroundColor: `${tag.color || "#3B82F6"}20`,
+                  color: tag.color || "#3B82F6",
+                  borderColor: `${tag.color || "#3B82F6"}40`,
+                }}
+              >
+                <span
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                  style={{ backgroundColor: tag.color || "#3B82F6" }}
+                />
+                <span>{tag.name}</span>
+                <button
+                  type="button"
+                  onClick={() => onToggleTag?.(tId)}
+                  className="hover:opacity-75 text-neutral-400 hover:text-white ml-0.5 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            );
+          })}
         </div>
 
         <textarea
