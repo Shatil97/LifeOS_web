@@ -31,6 +31,8 @@ import {
   MoreHorizontal,
   Circle,
 } from "lucide-react";
+import { useQuery, useMutation } from "convex/react";
+import { api } from "@/convex/_generated/api";
 
 /* -------------------------------------------------------------------------- */
 /* 4.3 Form & Input Components                                                */
@@ -306,16 +308,43 @@ export function FileUpload({ onUpload }: { onUpload?: (file: string) => void }) 
 
 export function TaskOptionsMenuPopover({
   priority = "none",
+  currentListId,
+  lists,
+  tagIds = [],
+  tags,
   onSelectPriority,
+  onSelectList,
+  onToggleTag,
+  onCreateTag,
   onSelectOption,
   onClose,
 }: {
   priority?: "high" | "medium" | "low" | "none";
+  currentListId?: string;
+  lists?: { _id: string; name: string; color?: string; icon?: string }[];
+  tagIds?: string[];
+  tags?: { _id: string; name: string; color?: string }[];
   onSelectPriority?: (p: "high" | "medium" | "low" | "none") => void;
+  onSelectList?: (listId?: string) => void;
+  onToggleTag?: (tagId: string) => void;
+  onCreateTag?: (tagName: string) => void;
   onSelectOption?: (option: string) => void;
   onClose?: () => void;
 }) {
   const [selectedPriority, setSelectedPriority] = useState(priority);
+  const [viewMode, setViewMode] = useState<"main" | "list" | "tags">("main");
+  const [newTagName, setNewTagName] = useState("");
+
+  // Convex live queries as fallback
+  const dbLists = useQuery(api.lists.listLists) || [];
+  const dbTags = useQuery(api.tags.list) || [];
+  const createTagMutation = useMutation(api.tags.create);
+
+  const availableLists = lists || dbLists;
+  const availableTags = tags || dbTags;
+
+  const currentList = availableLists.find((l: any) => l._id === currentListId);
+  const currentListName = currentList ? currentList.name : "Inbox";
 
   const priorityFlags = [
     { id: "high", color: "text-red-500 fill-red-500" },
@@ -324,57 +353,231 @@ export function TaskOptionsMenuPopover({
     { id: "none", color: "text-neutral-100 fill-neutral-100" },
   ] as const;
 
+  const handleCreateTagSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTagName.trim()) return;
+    const name = newTagName.trim();
+    setNewTagName("");
+    if (onCreateTag) {
+      onCreateTag(name);
+    } else {
+      try {
+        const newTagId = await createTagMutation({ name });
+        if (onToggleTag && newTagId) {
+          onToggleTag(newTagId);
+        }
+      } catch (err) {
+        console.error("Failed to create tag:", err);
+      }
+    }
+  };
+
   return (
-    <div className="w-56 rounded-xl bg-[var(--card-elevated)] border border-border shadow-2xl p-3 space-y-3 text-foreground select-none animate-in fade-in zoom-in-95">
-      {/* Header & Flag Row */}
-      <div className="space-y-1.5">
-        <span className="text-xs text-neutral-400 font-medium px-1">Priority</span>
-        <div className="flex items-center justify-between gap-1 pt-0.5">
-          {priorityFlags.map((p) => (
+    <div className="w-64 rounded-xl bg-[var(--card-elevated)] border border-border shadow-2xl p-3 space-y-3 text-foreground select-none animate-in fade-in zoom-in-95 font-sans z-[9999]">
+      {viewMode === "main" && (
+        <>
+          {/* Priority Header */}
+          <div className="space-y-1.5">
+            <span className="text-xs text-neutral-400 font-medium px-1">Priority</span>
+            <div className="flex items-center justify-between gap-1 pt-0.5">
+              {priorityFlags.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedPriority(p.id);
+                    onSelectPriority?.(p.id);
+                  }}
+                  className={cn(
+                    "w-10 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer",
+                    selectedPriority === p.id
+                      ? "bg-secondary shadow-xs ring-1 ring-primary/50"
+                      : "hover:bg-[var(--card-elevated)]"
+                  )}
+                >
+                  <Flag className={cn("w-4 h-4", p.color)} />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="h-[1px] bg-[#2D2D2D]" />
+
+          {/* Menu Items */}
+          <div className="space-y-1">
+            {/* List Selection */}
             <button
-              key={p.id}
+              type="button"
+              onClick={() => setViewMode("list")}
+              className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-neutral-200 hover:bg-secondary transition-colors cursor-pointer text-left"
+            >
+              <div className="flex items-center gap-2.5 truncate">
+                <Inbox className="w-4 h-4 text-primary shrink-0" />
+                <span className="truncate">{currentListName}</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+            </button>
+
+            {/* Tags Selection & Creation */}
+            <button
+              type="button"
+              onClick={() => setViewMode("tags")}
+              className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-neutral-200 hover:bg-secondary transition-colors cursor-pointer text-left"
+            >
+              <div className="flex items-center gap-2.5 truncate">
+                <TagIcon className="w-4 h-4 text-amber-400 shrink-0" />
+                <span className="truncate">
+                  Tags {tagIds.length > 0 ? `(${tagIds.length})` : ""}
+                </span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+            </button>
+
+            {/* Attachment */}
+            <button
+              type="button"
               onClick={() => {
-                setSelectedPriority(p.id);
-                onSelectPriority?.(p.id);
+                onSelectOption?.("attachment");
+                onClose?.();
+              }}
+              className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-neutral-200 hover:bg-secondary transition-colors cursor-pointer text-left"
+            >
+              <div className="flex items-center gap-2.5">
+                <Paperclip className="w-4 h-4 text-neutral-400 shrink-0" />
+                <span>Attachment</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* List Selection Sub-View */}
+      {viewMode === "list" && (
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 border-b border-border pb-2">
+            <button
+              type="button"
+              onClick={() => setViewMode("main")}
+              className="p-1 rounded text-neutral-400 hover:text-white cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <span className="text-xs font-bold text-white">Select Task List</span>
+          </div>
+
+          <div className="max-h-48 overflow-y-auto custom-scrollbar space-y-1">
+            <button
+              type="button"
+              onClick={() => {
+                onSelectList?.(undefined);
+                onClose?.();
               }}
               className={cn(
-                "w-10 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer",
-                selectedPriority === p.id
-                  ? "bg-secondary shadow-xs"
-                  : "hover:bg-[var(--card-elevated)]"
+                "w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-between",
+                !currentListId
+                  ? "bg-primary/20 text-primary font-semibold"
+                  : "text-neutral-300 hover:bg-secondary"
               )}
             >
-              <Flag className={cn("w-4 h-4", p.color)} />
+              <div className="flex items-center gap-2">
+                <Inbox className="w-3.5 h-3.5" />
+                <span>Inbox</span>
+              </div>
+              {!currentListId && <Check className="w-3.5 h-3.5" />}
             </button>
-          ))}
+
+            {availableLists.map((l: any) => {
+              const isSelected = l._id === currentListId;
+              return (
+                <button
+                  key={l._id}
+                  type="button"
+                  onClick={() => {
+                    onSelectList?.(l._id);
+                    onClose?.();
+                  }}
+                  className={cn(
+                    "w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-between truncate",
+                    isSelected
+                      ? "bg-primary/20 text-primary font-semibold"
+                      : "text-neutral-300 hover:bg-secondary"
+                  )}
+                >
+                  <span className="truncate">{l.name}</span>
+                  {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className="h-[1px] bg-[#2D2D2D]" />
+      {/* Tags Sub-View */}
+      {viewMode === "tags" && (
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-2 border-b border-border pb-2">
+            <button
+              type="button"
+              onClick={() => setViewMode("main")}
+              className="p-1 rounded text-neutral-400 hover:text-white cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <span className="text-xs font-bold text-white">Manage & Add Tags</span>
+          </div>
 
-      {/* Menu List Options */}
-      <div className="space-y-0.5">
-        {[
-          { id: "inbox", label: "Inbox", icon: Inbox },
-          { id: "tags", label: "Tags", icon: TagIcon },
-          { id: "attachment", label: "Attachment", icon: Paperclip },
-        ].map((item) => (
-          <button
-            key={item.id}
-            onClick={() => {
-              onSelectOption?.(item.id);
-              onClose?.();
-            }}
-            className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-sm text-neutral-200 hover:bg-[var(--card-elevated)] transition-colors cursor-pointer text-left"
-          >
-            <div className="flex items-center gap-3">
-              <item.icon className="w-4 h-4 text-neutral-300" />
-              <span>{item.label}</span>
-            </div>
-            <ChevronRight className="w-4 h-4 text-muted-foreground" />
-          </button>
-        ))}
-      </div>
+          <form onSubmit={handleCreateTagSubmit} className="flex items-center gap-1.5">
+            <input
+              type="text"
+              value={newTagName}
+              onChange={(e) => setNewTagName(e.target.value)}
+              placeholder="Create tag..."
+              className="flex-1 h-7 text-xs bg-background border border-border rounded-lg px-2 text-white outline-none placeholder:text-neutral-500"
+            />
+            <button
+              type="submit"
+              className="h-7 px-2 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold rounded-lg shrink-0 cursor-pointer"
+            >
+              Add
+            </button>
+          </form>
+
+          <div className="max-h-44 overflow-y-auto custom-scrollbar space-y-1">
+            {availableTags.map((t: any) => {
+              const isChecked = tagIds.includes(t._id);
+              return (
+                <button
+                  key={t._id}
+                  type="button"
+                  onClick={() => onToggleTag?.(t._id)}
+                  className={cn(
+                    "w-full text-left px-2 py-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-between",
+                    isChecked
+                      ? "bg-primary/15 text-primary font-semibold"
+                      : "text-neutral-300 hover:bg-secondary"
+                  )}
+                >
+                  <div className="flex items-center gap-2 truncate">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: t.color || "#3B82F6" }}
+                    />
+                    <span className="truncate">{t.name}</span>
+                  </div>
+                  {isChecked && <Check className="w-3.5 h-3.5 shrink-0 text-primary" />}
+                </button>
+              );
+            })}
+
+            {availableTags.length === 0 && (
+              <p className="text-[11px] text-muted-foreground text-center py-2">
+                No tags yet. Create one above!
+              </p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -390,34 +593,134 @@ export function TaskDatePickerDialog({
   onClose,
 }: {
   initialDate?: string;
-  onApply?: (data: { date: string; time?: string; reminder?: string; repeat?: string }) => void;
+  onApply?: (data: {
+    date: string;
+    timestamp?: number;
+    time?: string;
+    reminder?: string;
+    repeat?: string;
+    startDate?: string;
+    endDate?: string;
+    durationMin?: number;
+  }) => void;
   onClear?: () => void;
   onClose?: () => void;
 }) {
+  const now = new Date();
   const [activeTab, setActiveTab] = useState<"date" | "duration">("date");
-  const [selectedDay, setSelectedDay] = useState<number | null>(initialDate ? parseInt(initialDate, 10) || null : null);
-  const [activePreset, setActivePreset] = useState<string | null>(null);
 
-  // August 2026 Calendar Grid (Starts on Saturday Aug 1)
-  const calendarDays = [
-    // Previous month (July)
-    { d: 26, isCurrent: false }, { d: 27, isCurrent: false }, { d: 28, isCurrent: false }, { d: 29, isCurrent: false }, { d: 30, isCurrent: false }, { d: 31, isCurrent: false },
-    // August 2026
-    { d: 1, isCurrent: true }, { d: 2, isCurrent: true }, { d: 3, isCurrent: true }, { d: 4, isCurrent: true }, { d: 5, isCurrent: true }, { d: 6, isCurrent: true }, { d: 7, isCurrent: true },
-    { d: 8, isCurrent: true }, { d: 9, isCurrent: true }, { d: 10, isCurrent: true }, { d: 11, isCurrent: true }, { d: 12, isCurrent: true }, { d: 13, isCurrent: true }, { d: 14, isCurrent: true },
-    { d: 15, isCurrent: true }, { d: 16, isCurrent: true }, { d: 17, isCurrent: true }, { d: 18, isCurrent: true }, { d: 19, isCurrent: true }, { d: 20, isCurrent: true }, { d: 21, isCurrent: true },
-    { d: 22, isCurrent: true }, { d: 23, isCurrent: true }, { d: 24, isCurrent: true }, { d: 25, isCurrent: true }, { d: 26, isCurrent: true }, { d: 27, isCurrent: true }, { d: 28, isCurrent: true },
-    { d: 29, isCurrent: true }, { d: 30, isCurrent: true }, { d: 31, isCurrent: true },
-    // Next month (September)
-    { d: 1, isCurrent: false }, { d: 2, isCurrent: false }, { d: 3, isCurrent: false }, { d: 4, isCurrent: false },
-    { d: 5, isCurrent: false }, { d: 6, isCurrent: false }, { d: 7, isCurrent: false }, { d: 8, isCurrent: false }, { d: 9, isCurrent: false }, { d: 10, isCurrent: false }, { d: 11, isCurrent: false },
-  ];
+  // Date view state
+  const [viewDate, setViewDate] = useState<Date>(now);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(now);
+  const [activePreset, setActivePreset] = useState<string | null>("today");
+
+  // Extra options state
+  const [selectedTime, setSelectedTime] = useState<string | undefined>(undefined);
+  const [selectedReminder, setSelectedReminder] = useState<string>("None");
+  const [selectedRepeat, setSelectedRepeat] = useState<string>("None");
+
+  const [showTimePicker, setShowTimePicker] = useState(false);
+  const [showReminderPicker, setShowReminderPicker] = useState(false);
+  const [showRepeatPicker, setShowRepeatPicker] = useState(false);
+
+  // Duration tab state
+  const [startDateTime, setStartDateTime] = useState<Date>(now);
+  const [endDateTime, setEndDateTime] = useState<Date>(new Date(now.getTime() + 1800000)); // +30m
+  const [durationMin, setDurationMin] = useState<number>(30);
+
+  // Sync duration min when start or end changes
+  useEffect(() => {
+    const diff = Math.max(0, Math.round((endDateTime.getTime() - startDateTime.getTime()) / 60000));
+    setDurationMin(diff);
+  }, [startDateTime, endDateTime]);
+
+  // Calendar math
+  const viewYear = viewDate.getFullYear();
+  const viewMonth = viewDate.getMonth();
+
+  const monthName = viewDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+  const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay(); // 0 = Sun
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+
+  const calendarGrid: { d: number; isCurrent: boolean; dateObj: Date }[] = [];
+
+  // Previous month trailing days
+  for (let i = firstDayOfWeek - 1; i >= 0; i--) {
+    const d = prevMonthDays - i;
+    calendarGrid.push({
+      d,
+      isCurrent: false,
+      dateObj: new Date(viewYear, viewMonth - 1, d),
+    });
+  }
+
+  // Current month days
+  for (let d = 1; d <= daysInMonth; d++) {
+    calendarGrid.push({
+      d,
+      isCurrent: true,
+      dateObj: new Date(viewYear, viewMonth, d),
+    });
+  }
+
+  // Next month leading days
+  const remainingCells = (7 - (calendarGrid.length % 7)) % 7;
+  for (let d = 1; d <= remainingCells; d++) {
+    calendarGrid.push({
+      d,
+      isCurrent: false,
+      dateObj: new Date(viewYear, viewMonth + 1, d),
+    });
+  }
+
+  const handlePrevMonth = () => {
+    setViewDate(new Date(viewYear, viewMonth - 1, 1));
+  };
+
+  const handleNextMonth = () => {
+    setViewDate(new Date(viewYear, viewMonth + 1, 1));
+  };
+
+  const handleResetToday = () => {
+    const today = new Date();
+    setViewDate(today);
+    setSelectedDate(today);
+    setActivePreset("today");
+  };
+
+  const handlePresetSelect = (preset: "today" | "tomorrow" | "nextWeek" | "nextMonth") => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let target = new Date(today);
+
+    if (preset === "today") {
+      target = new Date(today);
+    } else if (preset === "tomorrow") {
+      target.setDate(today.getDate() + 1);
+    } else if (preset === "nextWeek") {
+      target.setDate(today.getDate() + 7);
+    } else if (preset === "nextMonth") {
+      target.setMonth(today.getMonth() + 1);
+      target.setDate(1);
+    }
+
+    setSelectedDate(target);
+    setViewDate(new Date(target));
+    setActivePreset(preset);
+  };
+
+  const formattedSelectedDate = selectedDate
+    ? selectedDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+    : "";
 
   return (
-    <div className="w-[270px] max-h-[85vh] overflow-y-auto custom-scrollbar rounded-2xl bg-[var(--card-elevated)] border border-border shadow-2xl p-3 space-y-2.5 text-foreground select-none animate-in fade-in zoom-in-95 font-sans z-[9999]">
+    <div className="w-[280px] max-h-[85vh] overflow-y-auto custom-scrollbar rounded-2xl bg-[var(--card-elevated)] border border-border shadow-2xl p-3 space-y-2.5 text-foreground select-none animate-in fade-in zoom-in-95 font-sans z-[9999]">
       {/* 1. Date | Duration Segmented Tab Switcher */}
       <div className="flex rounded-lg bg-secondary p-1 text-xs">
         <button
+          type="button"
           onClick={() => setActiveTab("date")}
           className={cn(
             "flex-1 py-1 rounded-md font-semibold transition-all cursor-pointer text-center",
@@ -429,6 +732,7 @@ export function TaskDatePickerDialog({
           Date
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab("duration")}
           className={cn(
             "flex-1 py-1 rounded-md font-semibold transition-all cursor-pointer text-center",
@@ -441,120 +745,382 @@ export function TaskDatePickerDialog({
         </button>
       </div>
 
-      {/* 2. Quick Preset Icon Bar (Today, Tomorrow, +7, Evening) */}
-      <div className="flex items-center justify-around px-1 text-neutral-400">
-        <button
-          onClick={() => {
-            setSelectedDay(28);
-            setActivePreset("today");
-          }}
-          title="Today"
-          className={cn("p-1 rounded-lg hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer", activePreset === "today" && "text-amber-400")}
-        >
-          <Sun className="w-4.5 h-4.5" />
-        </button>
-        <button
-          onClick={() => {
-            setSelectedDay(29);
-            setActivePreset("tomorrow");
-          }}
-          title="Tomorrow"
-          className={cn("p-1 rounded-lg hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer", activePreset === "tomorrow" && "text-primary")}
-        >
-          <Sunrise className="w-4.5 h-4.5" />
-        </button>
-        <button
-          onClick={() => {
-            setSelectedDay(4);
-            setActivePreset("nextWeek");
-          }}
-          title="Next 7 Days (+7)"
-          className={cn("relative p-1 rounded-lg hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer flex items-center justify-center", activePreset === "nextWeek" && "text-primary")}
-        >
-          <CalendarDays className="w-4.5 h-4.5" />
-          <span className="absolute text-[8px] font-bold top-2 font-mono">+7</span>
-        </button>
-        <button
-          onClick={() => {
-            setSelectedDay(29);
-            setActivePreset("evening");
-          }}
-          title="Evening / Someday"
-          className={cn("p-1 rounded-lg hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer", activePreset === "evening" && "text-purple-400")}
-        >
-          <Moon className="w-4.5 h-4.5" />
-        </button>
-      </div>
-
-      {/* 3. Month & Year Header with < ○ > Navigation */}
-      <div className="flex items-center justify-between text-xs px-1">
-        <span className="font-semibold text-white">August 2026</span>
-        <div className="flex items-center gap-1.5 text-neutral-400">
-          <button className="hover:text-white cursor-pointer"><ChevronLeft className="w-3.5 h-3.5" /></button>
-          <button className="hover:text-white cursor-pointer"><Circle className="w-2.5 h-2.5" /></button>
-          <button className="hover:text-white cursor-pointer"><ChevronRight className="w-3.5 h-3.5" /></button>
-        </div>
-      </div>
-
-      {/* 4. Single-Letter Days Header */}
-      <div className="grid grid-cols-7 text-center text-xs text-muted-foreground font-medium">
-        <span>S</span><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span>
-      </div>
-
-      {/* 5. Calendar Days Grid */}
-      <div className="grid grid-cols-7 gap-y-0.5 text-center text-xs">
-        {calendarDays.map((item, idx) => {
-          const isSelected = item.isCurrent && selectedDay !== null && item.d === selectedDay;
-          return (
+      {activeTab === "date" && (
+        <>
+          {/* 2. Quick Preset Icon Bar (Today, Tomorrow, +7, Next Month) */}
+          <div className="flex items-center justify-around px-1 text-neutral-400">
             <button
-              key={idx}
-              onClick={() => {
-                if (item.isCurrent) {
-                  setSelectedDay(item.d);
-                  setActivePreset(null);
-                }
-              }}
+              type="button"
+              onClick={() => handlePresetSelect("today")}
+              title="Today"
               className={cn(
-                "h-6.5 w-6.5 mx-auto rounded-full flex items-center justify-center transition-all text-xs cursor-pointer font-medium",
-                isSelected
-                  ? "bg-primary text-primary-foreground font-bold shadow-xs scale-105"
-                  : item.isCurrent
-                  ? "text-neutral-200 hover:bg-[var(--card-elevated)]"
-                  : "text-neutral-600"
+                "p-1.5 rounded-lg hover:text-white hover:bg-secondary transition-colors cursor-pointer",
+                activePreset === "today" && "text-amber-400 bg-secondary"
               )}
             >
-              {item.d}
+              <Sun className="w-4 h-4" />
             </button>
-          );
-        })}
-      </div>
+            <button
+              type="button"
+              onClick={() => handlePresetSelect("tomorrow")}
+              title="Tomorrow"
+              className={cn(
+                "p-1.5 rounded-lg hover:text-white hover:bg-secondary transition-colors cursor-pointer",
+                activePreset === "tomorrow" && "text-primary bg-secondary"
+              )}
+            >
+              <Sunrise className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handlePresetSelect("nextWeek")}
+              title="Next 7 Days (+7)"
+              className={cn(
+                "relative p-1.5 rounded-lg hover:text-white hover:bg-secondary transition-colors cursor-pointer flex items-center justify-center",
+                activePreset === "nextWeek" && "text-primary bg-secondary"
+              )}
+            >
+              <CalendarDays className="w-4 h-4" />
+              <span className="absolute text-[8px] font-bold top-2 font-mono">+7</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handlePresetSelect("nextMonth")}
+              title="Next Month"
+              className={cn(
+                "p-1.5 rounded-lg hover:text-white hover:bg-secondary transition-colors cursor-pointer",
+                activePreset === "nextMonth" && "text-purple-400 bg-secondary"
+              )}
+            >
+              <Calendar className="w-4 h-4" />
+            </button>
+          </div>
 
-      {/* 6. Time, Reminder, Repeat Options Rows */}
-      <div className="space-y-0.5 pt-1 border-t border-border text-xs">
-        {[
-          { label: "Time", icon: Clock },
-          { label: "Reminder", icon: Bell },
-          { label: "Repeat", icon: RotateCcw },
-        ].map((opt) => (
-          <button
-            key={opt.label}
-            className="w-full flex items-center justify-between px-1.5 py-1 rounded-lg text-neutral-300 hover:bg-[var(--card-elevated)] transition-colors cursor-pointer text-left"
-          >
-            <div className="flex items-center gap-2">
-              <opt.icon className="w-3 h-3 text-neutral-400" />
-              <span className="text-xs">{opt.label}</span>
+          {/* 3. Month & Year Header with < ○ > Navigation */}
+          <div className="flex items-center justify-between text-xs px-1 pt-1">
+            <span className="font-semibold text-white">{monthName}</span>
+            <div className="flex items-center gap-1 text-neutral-400">
+              <button
+                type="button"
+                onClick={handlePrevMonth}
+                title="Previous Month"
+                className="p-1 hover:text-white hover:bg-secondary rounded cursor-pointer transition-colors"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleResetToday}
+                title="Today"
+                className="p-1 hover:text-white hover:bg-secondary rounded cursor-pointer transition-colors"
+              >
+                <Circle className="w-2.5 h-2.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNextMonth}
+                title="Next Month"
+                className="p-1 hover:text-white hover:bg-secondary rounded cursor-pointer transition-colors"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
             </div>
-            <ChevronRight className="w-3 h-3 text-muted-foreground" />
-          </button>
-        ))}
-      </div>
+          </div>
+
+          {/* 4. Single-Letter Days Header */}
+          <div className="grid grid-cols-7 text-center text-[11px] text-muted-foreground font-medium pt-1">
+            <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+          </div>
+
+          {/* 5. Calendar Days Grid */}
+          <div className="grid grid-cols-7 gap-y-1 text-center text-xs">
+            {calendarGrid.map((item, idx) => {
+              const isSelected =
+                selectedDate &&
+                selectedDate.getFullYear() === item.dateObj.getFullYear() &&
+                selectedDate.getMonth() === item.dateObj.getMonth() &&
+                selectedDate.getDate() === item.dateObj.getDate();
+
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setSelectedDate(item.dateObj);
+                    if (!item.isCurrent) {
+                      setViewDate(new Date(item.dateObj.getFullYear(), item.dateObj.getMonth(), 1));
+                    }
+                    setActivePreset(null);
+                  }}
+                  className={cn(
+                    "h-6.5 w-6.5 mx-auto rounded-full flex items-center justify-center transition-all text-xs cursor-pointer font-medium",
+                    isSelected
+                      ? "bg-primary text-primary-foreground font-bold shadow-xs scale-105"
+                      : item.isCurrent
+                      ? "text-neutral-200 hover:bg-secondary"
+                      : "text-neutral-600 hover:bg-secondary/50"
+                  )}
+                >
+                  {item.d}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 6. Time, Reminder, Repeat Options Rows */}
+          <div className="space-y-1 pt-1.5 border-t border-border text-xs">
+            {/* Time Toggle */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowTimePicker(!showTimePicker)}
+                className="w-full flex items-center justify-between px-1.5 py-1 rounded-lg text-neutral-300 hover:bg-secondary transition-colors cursor-pointer text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <Clock className="w-3.5 h-3.5 text-neutral-400" />
+                  <span className="text-xs font-medium">Time</span>
+                </div>
+                <span className="text-[11px] text-primary font-semibold">
+                  {selectedTime || "None"}
+                </span>
+              </button>
+              {showTimePicker && (
+                <div className="flex flex-wrap gap-1 p-1 bg-background rounded-lg border border-border mt-1">
+                  {["09:00", "12:00", "15:00", "18:00", "20:00"].map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => {
+                        setSelectedTime(selectedTime === t ? undefined : t);
+                        setShowTimePicker(false);
+                      }}
+                      className={cn(
+                        "px-2 py-0.5 text-[11px] rounded-md font-mono transition-colors cursor-pointer",
+                        selectedTime === t
+                          ? "bg-primary text-primary-foreground font-bold"
+                          : "bg-secondary text-neutral-300 hover:text-white"
+                      )}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                  <input
+                    type="time"
+                    value={selectedTime || ""}
+                    onChange={(e) => setSelectedTime(e.target.value || undefined)}
+                    className="text-[11px] bg-secondary text-white rounded px-1 py-0.5 outline-none font-mono cursor-pointer"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Reminder Toggle */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowReminderPicker(!showReminderPicker)}
+                className="w-full flex items-center justify-between px-1.5 py-1 rounded-lg text-neutral-300 hover:bg-secondary transition-colors cursor-pointer text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <Bell className="w-3.5 h-3.5 text-neutral-400" />
+                  <span className="text-xs font-medium">Reminder</span>
+                </div>
+                <span className="text-[11px] text-primary font-semibold">
+                  {selectedReminder}
+                </span>
+              </button>
+              {showReminderPicker && (
+                <div className="flex flex-wrap gap-1 p-1 bg-background rounded-lg border border-border mt-1">
+                  {[
+                    "None",
+                    "At time",
+                    "5m before",
+                    "15m before",
+                    "30m before",
+                    "1h before",
+                    "1d before",
+                  ].map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => {
+                        setSelectedReminder(r);
+                        setShowReminderPicker(false);
+                      }}
+                      className={cn(
+                        "px-2 py-0.5 text-[11px] rounded-md transition-colors cursor-pointer",
+                        selectedReminder === r
+                          ? "bg-primary text-primary-foreground font-bold"
+                          : "bg-secondary text-neutral-300 hover:text-white"
+                      )}
+                    >
+                      {r}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Repeat Toggle */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowRepeatPicker(!showRepeatPicker)}
+                className="w-full flex items-center justify-between px-1.5 py-1 rounded-lg text-neutral-300 hover:bg-secondary transition-colors cursor-pointer text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <RotateCcw className="w-3.5 h-3.5 text-neutral-400" />
+                  <span className="text-xs font-medium">Repeat</span>
+                </div>
+                <span className="text-[11px] text-primary font-semibold">
+                  {selectedRepeat}
+                </span>
+              </button>
+              {showRepeatPicker && (
+                <div className="flex flex-wrap gap-1 p-1 bg-background rounded-lg border border-border mt-1">
+                  {["None", "Daily", "Weekdays", "Weekly", "Monthly", "Yearly"].map((rep) => (
+                    <button
+                      key={rep}
+                      type="button"
+                      onClick={() => {
+                        setSelectedRepeat(rep);
+                        setShowRepeatPicker(false);
+                      }}
+                      className={cn(
+                        "px-2 py-0.5 text-[11px] rounded-md transition-colors cursor-pointer",
+                        selectedRepeat === rep
+                          ? "bg-primary text-primary-foreground font-bold"
+                          : "bg-secondary text-neutral-300 hover:text-white"
+                      )}
+                    >
+                      {rep}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* DURATION TAB VIEW */}
+      {activeTab === "duration" && (
+        <div className="space-y-3 pt-1 text-xs">
+          {/* Start Date & Time */}
+          <div className="space-y-1 bg-background p-2 rounded-xl border border-border">
+            <label className="text-[11px] font-semibold text-neutral-400 block">Start Date & Time</label>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="date"
+                value={startDateTime.toISOString().split("T")[0]}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    const [y, m, d] = e.target.value.split("-").map(Number);
+                    const newStart = new Date(startDateTime);
+                    newStart.setFullYear(y, m - 1, d);
+                    setStartDateTime(newStart);
+                  }
+                }}
+                className="flex-1 bg-secondary text-white text-xs rounded-lg px-2 py-1 outline-none border border-border cursor-pointer font-mono"
+              />
+              <input
+                type="time"
+                value={`${String(startDateTime.getHours()).padStart(2, "0")}:${String(startDateTime.getMinutes()).padStart(2, "0")}`}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    const [h, m] = e.target.value.split(":").map(Number);
+                    const newStart = new Date(startDateTime);
+                    newStart.setHours(h, m);
+                    setStartDateTime(newStart);
+                  }
+                }}
+                className="w-20 bg-secondary text-white text-xs rounded-lg px-2 py-1 outline-none border border-border cursor-pointer font-mono"
+              />
+            </div>
+          </div>
+
+          {/* End Date & Time */}
+          <div className="space-y-1 bg-background p-2 rounded-xl border border-border">
+            <label className="text-[11px] font-semibold text-neutral-400 block">End Date & Time</label>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="date"
+                value={endDateTime.toISOString().split("T")[0]}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    const [y, m, d] = e.target.value.split("-").map(Number);
+                    const newEnd = new Date(endDateTime);
+                    newEnd.setFullYear(y, m - 1, d);
+                    setEndDateTime(newEnd);
+                  }
+                }}
+                className="flex-1 bg-secondary text-white text-xs rounded-lg px-2 py-1 outline-none border border-border cursor-pointer font-mono"
+              />
+              <input
+                type="time"
+                value={`${String(endDateTime.getHours()).padStart(2, "0")}:${String(endDateTime.getMinutes()).padStart(2, "0")}`}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    const [h, m] = e.target.value.split(":").map(Number);
+                    const newEnd = new Date(endDateTime);
+                    newEnd.setHours(h, m);
+                    setEndDateTime(newEnd);
+                  }
+                }}
+                className="w-20 bg-secondary text-white text-xs rounded-lg px-2 py-1 outline-none border border-border cursor-pointer font-mono"
+              />
+            </div>
+          </div>
+
+          {/* Quick Duration Preset Chips */}
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-medium text-neutral-400">Quick Duration</span>
+            <div className="flex flex-wrap gap-1">
+              {[
+                { label: "15m", mins: 15 },
+                { label: "30m", mins: 30 },
+                { label: "45m", mins: 45 },
+                { label: "1h", mins: 60 },
+                { label: "2h", mins: 120 },
+                { label: "4h", mins: 240 },
+              ].map((chip) => (
+                <button
+                  key={chip.label}
+                  type="button"
+                  onClick={() => {
+                    setEndDateTime(new Date(startDateTime.getTime() + chip.mins * 60000));
+                  }}
+                  className={cn(
+                    "px-2.5 py-1 text-xs rounded-lg border transition-colors cursor-pointer font-medium",
+                    durationMin === chip.mins
+                      ? "bg-primary text-primary-foreground border-primary font-bold"
+                      : "bg-secondary text-neutral-300 border-border hover:text-white"
+                  )}
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Total Duration Summary */}
+          <div className="p-2 rounded-lg bg-primary/10 border border-primary/20 text-center">
+            <span className="text-xs text-primary font-bold">
+              Total Duration: {durationMin >= 60 ? `${Math.floor(durationMin / 60)}h ${durationMin % 60 ? (durationMin % 60) + 'm' : ''}` : `${durationMin} mins`}
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* 7. Footer Action Buttons (Clear & OK) */}
-      <div className="flex items-center gap-2 pt-1 border-t border-border">
+      <div className="flex items-center gap-2 pt-1.5 border-t border-border">
         <button
           type="button"
           onClick={() => {
-            setSelectedDay(null);
+            setSelectedDate(null);
+            setSelectedTime(undefined);
+            setSelectedReminder("None");
+            setSelectedRepeat("None");
             setActivePreset(null);
             onClear?.();
             onClose?.();
@@ -566,8 +1132,25 @@ export function TaskDatePickerDialog({
         <button
           type="button"
           onClick={() => {
-            if (selectedDay) {
-              onApply?.({ date: `Aug ${selectedDay}` });
+            if (activeTab === "date") {
+              if (selectedDate) {
+                onApply?.({
+                  date: formattedSelectedDate,
+                  timestamp: selectedDate.getTime(),
+                  time: selectedTime,
+                  reminder: selectedReminder !== "None" ? selectedReminder : undefined,
+                  repeat: selectedRepeat !== "None" ? selectedRepeat : undefined,
+                });
+              }
+            } else {
+              onApply?.({
+                date: startDateTime.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+                timestamp: startDateTime.getTime(),
+                time: `${String(startDateTime.getHours()).padStart(2, "0")}:${String(startDateTime.getMinutes()).padStart(2, "0")}`,
+                startDate: startDateTime.toISOString(),
+                endDate: endDateTime.toISOString(),
+                durationMin,
+              });
             }
             onClose?.();
           }}
@@ -581,8 +1164,6 @@ export function TaskDatePickerDialog({
 }
 
 /* Alias for Backward Compatibility */
-export const CalendarDateTimePickerDialog = TaskDatePickerDialog;
-
 /* -------------------------------------------------------------------------- */
 /* TickTick Style Task Input Bar with Exact Reference Dialogues               */
 /* -------------------------------------------------------------------------- */

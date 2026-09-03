@@ -1226,7 +1226,37 @@ export default function TasksPage() {
               notes={singleTaskDetails.notes || ""}
               dueDate={singleTaskDetails.dueDate}
               priority={singleTaskDetails.priority}
-              listName={selectedListObj?.name || "Inbox"}
+              listName={
+                lists.find((l: Doc<"lists">) => l._id === singleTaskDetails.listId)?.name || "Inbox"
+              }
+              listId={singleTaskDetails.listId}
+              onListChange={(newListId) => {
+                setOptimisticOverrides((prev: Record<string, Partial<Doc<"tasks">>>) => ({
+                  ...prev,
+                  [selectedTaskId]: { listId: newListId ? (newListId as Id<"lists">) : undefined },
+                }));
+                updateTask({
+                  taskId: selectedTaskId,
+                  patch: { listId: newListId ? (newListId as Id<"lists">) : null },
+                });
+              }}
+              tagIds={singleTaskDetails.tagIds || []}
+              onToggleTag={(tId) => {
+                const currentTags = singleTaskDetails.tagIds || [];
+                const targetTagId = tId as Id<"tags">;
+                const newTags = currentTags.includes(targetTagId)
+                  ? currentTags.filter((id) => id !== targetTagId)
+                  : [...currentTags, targetTagId];
+
+                setOptimisticOverrides((prev: Record<string, Partial<Doc<"tasks">>>) => ({
+                  ...prev,
+                  [selectedTaskId]: { tagIds: newTags },
+                }));
+                updateTask({
+                  taskId: selectedTaskId,
+                  patch: { tagIds: newTags },
+                });
+              }}
               projectName={
                 allProjects.find((p: Doc<"projects">) => p._id === singleTaskDetails.projectId)?.name
               }

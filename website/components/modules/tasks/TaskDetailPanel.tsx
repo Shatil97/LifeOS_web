@@ -28,6 +28,11 @@ export function TaskDetailPanel({
   dueDate,
   priority = "none",
   listName = "Inbox",
+  listId,
+  onListChange,
+  tagIds = [],
+  onToggleTag,
+  onCreateTag,
   projectName,
   projectId,
   projectsList,
@@ -51,6 +56,11 @@ export function TaskDetailPanel({
   dueDate?: number;
   priority?: "high" | "medium" | "low" | "none";
   listName?: string;
+  listId?: string;
+  onListChange?: (listId?: string) => void;
+  tagIds?: string[];
+  onToggleTag?: (tagId: string) => void;
+  onCreateTag?: (tagName: string) => void;
   projectName?: string;
   projectId?: string;
   projectsList?: { id: string; name: string }[];
@@ -142,8 +152,12 @@ export function TaskDetailPanel({
             {showDatePicker && (
               <div className="absolute left-0 top-full mt-2 z-50">
                 <TaskDatePickerDialog
-                  onApply={() => {
-                    onDueDateChange?.(Date.now());
+                  onApply={(data) => {
+                    if (data.timestamp) {
+                      onDueDateChange?.(data.timestamp);
+                    } else {
+                      onDueDateChange?.(Date.now());
+                    }
                     setShowDatePicker(false);
                   }}
                   onClear={() => {
@@ -165,7 +179,7 @@ export function TaskDetailPanel({
               type="button"
               onClick={() => setShowPriorityMenu(!showPriorityMenu)}
               className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
-              title="Set Priority"
+              title="Set Priority & Options"
             >
               <Flag
                 className={cn(
@@ -185,10 +199,16 @@ export function TaskDetailPanel({
               <div className="absolute right-0 top-full mt-2 z-50">
                 <TaskOptionsMenuPopover
                   priority={priority}
+                  currentListId={listId}
+                  tagIds={tagIds}
                   onSelectPriority={(p) => {
                     onPriorityChange?.(p);
-                    setShowPriorityMenu(false);
                   }}
+                  onSelectList={(lId) => {
+                    onListChange?.(lId);
+                  }}
+                  onToggleTag={onToggleTag}
+                  onCreateTag={onCreateTag}
                   onClose={() => setShowPriorityMenu(false)}
                 />
               </div>

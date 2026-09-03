@@ -163,17 +163,19 @@ export function CalendarSubSidebar({
                   <Plus className="w-3.5 h-3.5" />
                 </button>
 
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setOpenMenuCatId(isMenuOpen ? null : cat.id);
-                  }}
-                  className="p-1 text-muted-foreground hover:text-white rounded opacity-0 group-hover/cat:opacity-100 transition-opacity cursor-pointer"
-                  title="Category Options"
-                >
-                  <MoreHorizontal className="w-3.5 h-3.5" />
-                </button>
+                {cat.label.toLowerCase() !== "uncategorized" && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setOpenMenuCatId(isMenuOpen ? null : cat.id);
+                    }}
+                    className="p-1 text-muted-foreground hover:text-white rounded opacity-0 group-hover/cat:opacity-100 transition-opacity cursor-pointer"
+                    title="Category Options"
+                  >
+                    <MoreHorizontal className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
 
               {isMenuOpen && (

@@ -100,7 +100,8 @@ export function QuickScheduleDialog({
       if (initialCategory) {
         setSelectedCatId(initialCategory);
       } else if (categories.length > 0) {
-        setSelectedCatId(categories[0].id);
+        const uncat = categories.find((c) => c.label.toLowerCase() === "uncategorized");
+        setSelectedCatId(uncat ? uncat.id : categories[0].id);
       }
 
       setColorHex(PALETTE_COLORS[0].hex);
