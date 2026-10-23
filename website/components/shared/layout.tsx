@@ -841,6 +841,7 @@ export function Sidebar({
   className?: string;
 }) {
   const [isCollapsed, setIsCollapsedState] = useState(cachedSidebarCollapsed);
+  const [isHeaderHovered, setIsHeaderHovered] = useState(false);
   const pathname = usePathname();
   const currentPath = activeRoute || pathname || "/today";
 
@@ -904,13 +905,27 @@ export function Sidebar({
         <div className="flex flex-col w-full flex-1">
           {/* Header */}
           {isCollapsed ? (
-            <div className="flex items-center justify-center pt-0.5 pb-4 w-full">
+            <div
+              onMouseEnter={() => setIsHeaderHovered(true)}
+              onMouseLeave={() => setIsHeaderHovered(false)}
+              onClick={() => toggleCollapsed(false)}
+              className="flex items-center justify-center pt-0.5 pb-4 w-full cursor-pointer"
+              title="Expand sidebar"
+            >
               <button
-                onClick={() => toggleCollapsed(false)}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleCollapsed(false);
+                }}
                 title="Expand sidebar"
-                className="p-1 rounded-lg text-white hover:bg-white/[0.06] transition-transform active:scale-95 cursor-pointer"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-white hover:bg-white/[0.08] transition-all active:scale-95 cursor-pointer"
               >
-                <LifeOSLogo className="w-6 h-6 text-white" />
+                {isHeaderHovered ? (
+                  <PanelLeftOpen className="w-5 h-5 text-white transition-transform" />
+                ) : (
+                  <LifeOSLogo className="w-6 h-6 text-white" />
+                )}
               </button>
             </div>
           ) : (
