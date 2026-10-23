@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ import {
   Inbox,
   CalendarDays,
   Sparkles,
+  PanelLeft,
   PanelLeftClose,
   PanelLeftOpen,
   Home,
@@ -582,6 +584,121 @@ export function SidebarListTree({
   );
 }
 
+/* -------------------------------------------------------------------------- */
+/* Custom LifeOS Sidebar Icons matching the UI Design                         */
+/* -------------------------------------------------------------------------- */
+
+export function LifeOSLogo({ className = "w-6 h-6" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+      <path d="M7.5 12h2l1.2-2.5 1.6 5 1.2-2.5h3" />
+    </svg>
+  );
+}
+
+export function TasksIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <rect x="3" y="3.5" width="18" height="17" rx="4" />
+      <path d="M7 8h1M11 8h6" />
+      <path d="M7 12h1M11 12h6" />
+      <path d="M7 16h1M11 16h6" />
+    </svg>
+  );
+}
+
+export function Calendar8Icon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <rect x="3" y="4" width="18" height="17" rx="3.5" />
+      <path d="M16 2v3M8 2v3" />
+      <circle cx="12" cy="10.8" r="1.9" />
+      <circle cx="12" cy="15.2" r="2.1" />
+    </svg>
+  );
+}
+
+export function HabitsIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M20.5 12a8.5 8.5 0 0 0-8.5-8.5 8.5 8.5 0 0 0-6 2.5L3.5 8.5" />
+      <path d="M3.5 4v4.5H8" />
+      <path d="M3.5 12a8.5 8.5 0 0 0 8.5 8.5 8.5 8.5 0 0 0 6-2.5l2.5-2.5" />
+      <path d="M20.5 20v-4.5H16" />
+    </svg>
+  );
+}
+
+export function NotesIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M7 4h10.5a2.5 2.5 0 0 1 2.5 2.5v10" />
+      <rect x="4" y="7" width="13" height="13.5" rx="3" />
+      <path d="M7.5 11.5h6M7.5 15h4" />
+    </svg>
+  );
+}
+
+export function ContentIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <rect x="3" y="4" width="18" height="16" rx="4" />
+      <path d="M3 9h18" />
+      <path d="M7.5 4l1.5 5M15 4l1.5 5" />
+      <polygon points="11 12.2 15 14.5 11 16.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export function TasksSubSidebar({
   smartCounts,
   activeFilter,
@@ -627,7 +744,7 @@ export function TasksSubSidebar({
   onGroupLists?: (draggedListId: string, targetListId: string) => void;
 }) {
   return (
-    <div className="w-60 border-r border-[#222222] bg-card p-3 space-y-5 h-full overflow-y-auto custom-scrollbar flex flex-col shrink-0 select-none">
+    <div className="w-60 border border-white/[0.08] bg-[#0B0B0E] rounded-2xl p-3 space-y-5 h-full overflow-y-auto custom-scrollbar flex flex-col shrink-0 select-none shadow-2xl">
       {/* Smart Lists at the top */}
       <div className="space-y-1">
         <SidebarSmartLists
@@ -638,7 +755,7 @@ export function TasksSubSidebar({
       </div>
 
       {/* LISTS Section */}
-      <div className="space-y-2 pt-2 border-t border-[#222222]">
+      <div className="space-y-2 pt-2 border-t border-white/[0.08]">
         <div className="flex items-center justify-between px-1">
           <div className="text-[11px] font-bold tracking-wider text-neutral-400 uppercase">
             LISTS
@@ -700,7 +817,7 @@ function SignOutButton({ isCollapsed }: { isCollapsed: boolean }) {
 }
 
 export function Sidebar({
-  activeRoute = "/today",
+  activeRoute,
   collapsible = true,
   showTasksSubSidebar = false,
   tasksSubSidebarProps,
@@ -713,131 +830,189 @@ export function Sidebar({
   className?: string;
 }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const pathname = usePathname();
+  const currentPath = activeRoute || pathname || "/today";
 
-  const mainNav = [
-    { label: "Home", icon: Home, href: "/today" },
-    { label: "Tasks", icon: CheckSquare, href: "/tasks" },
-    { label: "Calendar", icon: Calendar, href: "/calendar" },
-    { label: "Habits", icon: Flame, href: "/habits" },
-    { label: "Focus", icon: Clock, href: "/focus" },
-    { label: "Projects", icon: Briefcase, href: "/projects" },
-    { label: "Notes", icon: BookOpen, href: "/notes" },
-    { label: "Study", icon: GraduationCap, href: "/study" },
-    { label: "Content", icon: Share2, href: "/content" },
+  const isHomeActive = currentPath === "/today" || currentPath === "/";
+  const isTasksActive = currentPath.startsWith("/tasks");
+  const isCalendarActive = currentPath.startsWith("/calendar");
+  const isFocusActive = currentPath.startsWith("/focus");
+  const isHabitsActive = currentPath.startsWith("/habits");
+  const isNotesActive = currentPath.startsWith("/notes");
+  const isAcademicActive = currentPath.startsWith("/study") || currentPath.startsWith("/academic");
+  const isWorkActive = currentPath.startsWith("/projects") || currentPath.startsWith("/work");
+  const isContentActive = currentPath.startsWith("/content");
+  const isSettingActive = currentPath.startsWith("/settings");
+
+  const topNavItems = [
+    { label: "Home", href: "/today", icon: Home, isActive: isHomeActive },
+    { label: "Tasks", href: "/tasks", icon: TasksIcon, isActive: isTasksActive },
+    { label: "Calendar", href: "/calendar", icon: Calendar8Icon, isActive: isCalendarActive },
+    { label: "Focus", href: "/focus", icon: Clock, isActive: isFocusActive },
+    { label: "Habits", href: "/habits", icon: HabitsIcon, isActive: isHabitsActive },
+    { label: "Notes", href: "/notes", icon: NotesIcon, isActive: isNotesActive },
+  ];
+
+  const domainNavItems = [
+    { label: "Academic", href: "/study", icon: BookOpen, isActive: isAcademicActive },
+    { label: "Work", href: "/projects", icon: Folder, isActive: isWorkActive },
+    { label: "Content", href: "/content", icon: ContentIcon, isActive: isContentActive },
   ];
 
   const isTasksScreen =
-    showTasksSubSidebar !== undefined ? showTasksSubSidebar : activeRoute === "/tasks";
-
-  const isProduction =
-    process.env.NODE_ENV === "production" ||
-    process.env.VERCEL === "1" ||
-    process.env.NEXT_PUBLIC_VERCEL_ENV === "production" ||
-    process.env.NEXT_PUBLIC_LIFEOS_MODE === "production" ||
-    process.env.LIFEOS_MODE === "production";
+    showTasksSubSidebar !== undefined ? showTasksSubSidebar : currentPath.startsWith("/tasks");
 
   return (
-    <div className={cn("flex h-full shrink-0 overflow-hidden", className)}>
-      {/* Primary Sidebar Rail */}
+    <div className={cn("p-2 sm:p-2.5 h-full flex shrink-0 gap-2.5 select-none", className)}>
+      {/* Primary Sidenav Card */}
       <aside
         className={cn(
-          "border-r border-border bg-card/40 flex flex-col justify-between shrink-0 h-full transition-all duration-200 select-none",
-          isCollapsed ? "w-16 p-2.5 items-center" : "w-56 p-3.5"
+          "bg-[#0B0B0E] border border-white/[0.08] rounded-2xl flex flex-col justify-between shrink-0 h-full transition-all duration-200 select-none shadow-2xl",
+          isCollapsed ? "w-[68px] py-4 px-2.5 items-center" : "w-[216px] p-4"
         )}
       >
-        <div className="space-y-4 overflow-y-auto pr-0.5 w-full flex-1 custom-scrollbar">
-          {/* Branding with Hover Collapse/Expand Trigger */}
-          <div className="relative group/branding flex items-center justify-between gap-2 px-1 py-1 min-h-[36px]">
-            {isCollapsed ? (
+        <div className="flex flex-col w-full flex-1">
+          {/* Header */}
+          {isCollapsed ? (
+            <div className="flex items-center justify-center pt-0.5 pb-4 w-full">
               <button
                 onClick={() => setIsCollapsed(false)}
-                title="Expand Sidebar"
-                className="w-8 h-8 rounded-lg bg-primary text-primary-foreground font-black text-xs flex items-center justify-center shadow-xs cursor-pointer mx-auto transition-transform hover:scale-105 relative overflow-hidden group/btn"
+                title="Expand sidebar"
+                className="p-1 rounded-lg text-white hover:bg-white/[0.06] transition-transform active:scale-95 cursor-pointer"
               >
-                <span className="group-hover/btn:hidden">L</span>
-                <PanelLeftOpen className="w-4 h-4 hidden group-hover/btn:block text-primary-foreground" />
+                <LifeOSLogo className="w-6 h-6 text-white" />
               </button>
-            ) : (
-              <>
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-primary text-primary-foreground font-black text-xs flex items-center justify-center shadow-xs shrink-0">
-                    L
-                  </div>
-                  <div className="min-w-0">
-                    <h2 className="text-xs sm:text-sm font-bold tracking-tight text-foreground truncate">Life OS</h2>
-                    <p className="text-[10px] text-muted-foreground font-mono truncate">v2.1 Pitch Dark</p>
-                  </div>
-                </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between px-1.5 pt-0.5 pb-4 min-h-[36px] w-full">
+              <div className="flex items-center gap-2.5">
+                <LifeOSLogo className="w-6 h-6 text-white shrink-0" />
+                <span className="text-base sm:text-[17px] font-semibold text-white tracking-tight">
+                  LifeOS
+                </span>
+              </div>
 
-                {collapsible && (
-                  <button
-                    onClick={() => setIsCollapsed(true)}
-                    title="Collapse Sidebar"
-                    className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer shrink-0"
-                  >
-                    <PanelLeftClose className="w-3.5 h-3.5" />
-                  </button>
+              {collapsible && (
+                <button
+                  onClick={() => setIsCollapsed(true)}
+                  title="Collapse sidebar"
+                  className="p-1 rounded-md text-[#909296] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+                >
+                  <PanelLeft className="w-4.5 h-4.5" />
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Top Navigation Links */}
+          <div className="space-y-1.5 pt-1">
+            {topNavItems.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                title={isCollapsed ? item.label : undefined}
+                className={cn(
+                  "group transition-colors",
+                  isCollapsed
+                    ? cn(
+                        "w-10 h-10 rounded-xl flex items-center justify-center mx-auto",
+                        item.isActive
+                          ? "bg-[#222327] text-white"
+                          : "text-[#909296] hover:text-white hover:bg-white/[0.04]"
+                      )
+                    : cn(
+                        "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium",
+                        item.isActive
+                          ? "bg-[#222327] text-white"
+                          : "text-[#909296] hover:text-white hover:bg-white/[0.04]"
+                      )
                 )}
-              </>
-            )}
+              >
+                <item.icon
+                  className={cn(
+                    "w-5 h-5 shrink-0 transition-colors",
+                    item.isActive ? "text-white" : "text-[#909296] group-hover:text-white"
+                  )}
+                />
+                {!isCollapsed && <span className="truncate">{item.label}</span>}
+              </Link>
+            ))}
           </div>
 
-          {/* Main Navigation Links with comfortable spacing */}
-          <div className="space-y-1.5 pt-1">
-            {mainNav.map((item) => {
-              const isActive = activeRoute === item.href;
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  title={isCollapsed ? item.label : undefined}
+          {/* Divider */}
+          <div
+            className={cn(
+              "my-3.5 border-t border-white/[0.08]",
+              isCollapsed ? "w-8 mx-auto" : "mx-1"
+            )}
+          />
+
+          {/* Domain Navigation Links (Academic, Work, Content) */}
+          <div className="space-y-1.5">
+            {domainNavItems.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                title={isCollapsed ? item.label : undefined}
+                className={cn(
+                  "group transition-colors",
+                  isCollapsed
+                    ? cn(
+                        "w-10 h-10 rounded-xl flex items-center justify-center mx-auto",
+                        item.isActive
+                          ? "bg-[#222327] text-white"
+                          : "text-[#909296] hover:text-white hover:bg-white/[0.04]"
+                      )
+                    : cn(
+                        "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium",
+                        item.isActive
+                          ? "bg-[#222327] text-white"
+                          : "text-[#909296] hover:text-white hover:bg-white/[0.04]"
+                      )
+                )}
+              >
+                <item.icon
                   className={cn(
-                    "group relative flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all interactive",
-                    isActive
-                      ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                    isCollapsed && "justify-center px-1.5 py-2"
+                    "w-5 h-5 shrink-0 transition-colors",
+                    item.isActive ? "text-white" : "text-[#909296] group-hover:text-white"
                   )}
-                >
-                  {isActive && (
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r-full bg-primary-foreground/80" />
-                  )}
-                  <item.icon className="w-4 h-4 shrink-0" />
-                  {!isCollapsed && <span className="truncate">{item.label}</span>}
-                </Link>
-              );
-            })}
+                />
+                {!isCollapsed && <span className="truncate">{item.label}</span>}
+              </Link>
+            ))}
           </div>
         </div>
 
-        {/* Footer Settings & Auth Link */}
-        <div className="border-t border-border/60 pt-2.5 space-y-1 w-full shrink-0">
+        {/* Footer Navigation (Setting) */}
+        <div className="pt-2 w-full">
           <Link
             href="/settings"
-            title={isCollapsed ? "Settings" : undefined}
+            title={isCollapsed ? "Setting" : undefined}
             className={cn(
-              "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-all",
-              isCollapsed && "justify-center px-1.5"
+              "group transition-colors",
+              isCollapsed
+                ? cn(
+                    "w-10 h-10 rounded-xl flex items-center justify-center mx-auto",
+                    isSettingActive
+                      ? "bg-[#222327] text-white"
+                      : "text-[#909296] hover:text-white hover:bg-white/[0.04]"
+                  )
+                : cn(
+                    "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium",
+                    isSettingActive
+                      ? "bg-[#222327] text-white"
+                      : "text-[#909296] hover:text-white hover:bg-white/[0.04]"
+                  )
             )}
           >
-            <Settings className="w-4 h-4 shrink-0" />
-            {!isCollapsed && <span>Settings</span>}
-          </Link>
-          {isProduction ? (
-            <SignOutButton isCollapsed={isCollapsed} />
-          ) : (
-            <Link
-              href="/sign-in"
-              title={isCollapsed ? "Sign In / Auth" : undefined}
+            <Settings
               className={cn(
-                "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-muted-foreground/70 hover:bg-muted hover:text-foreground transition-all",
-                isCollapsed && "justify-center px-1.5"
+                "w-5 h-5 shrink-0 transition-colors",
+                isSettingActive ? "text-white" : "text-[#909296] group-hover:text-white"
               )}
-            >
-              <LogOut className="w-4 h-4 shrink-0" />
-              {!isCollapsed && <span>Sign In / Auth</span>}
-            </Link>
-          )}
+            />
+            {!isCollapsed && <span className="truncate">Setting</span>}
+          </Link>
         </div>
       </aside>
 
