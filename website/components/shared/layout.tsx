@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -744,7 +744,7 @@ export function TasksSubSidebar({
   onGroupLists?: (draggedListId: string, targetListId: string) => void;
 }) {
   return (
-    <div className="w-60 border border-white/[0.08] bg-[#0B0B0E] rounded-2xl p-3 space-y-5 h-full overflow-y-auto custom-scrollbar flex flex-col shrink-0 select-none shadow-2xl">
+    <div className="w-60 border-r border-white/[0.08] bg-[#0B0B0E] p-3 space-y-5 h-full overflow-y-auto custom-scrollbar flex flex-col shrink-0 select-none">
       {/* Smart Lists at the top */}
       <div className="space-y-1">
         <SidebarSmartLists
@@ -816,6 +816,17 @@ function SignOutButton({ isCollapsed }: { isCollapsed: boolean }) {
   );
 }
 
+const SIDEBAR_COLLAPSED_KEY = "lifeos_sidebar_collapsed";
+
+let cachedSidebarCollapsed = false;
+if (typeof window !== "undefined") {
+  try {
+    cachedSidebarCollapsed = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
+  } catch {
+    // fallback
+  }
+}
+
 export function Sidebar({
   activeRoute,
   collapsible = true,
@@ -829,9 +840,28 @@ export function Sidebar({
   tasksSubSidebarProps?: React.ComponentProps<typeof TasksSubSidebar>;
   className?: string;
 }) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsedState] = useState(cachedSidebarCollapsed);
   const pathname = usePathname();
   const currentPath = activeRoute || pathname || "/today";
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
+      if (stored !== null) {
+        const val = stored === "true";
+        cachedSidebarCollapsed = val;
+        setIsCollapsedState(val);
+      }
+    } catch {}
+  }, []);
+
+  const toggleCollapsed = (nextVal: boolean) => {
+    cachedSidebarCollapsed = nextVal;
+    setIsCollapsedState(nextVal);
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(nextVal));
+    } catch {}
+  };
 
   const isHomeActive = currentPath === "/today" || currentPath === "/";
   const isTasksActive = currentPath.startsWith("/tasks");
@@ -863,12 +893,12 @@ export function Sidebar({
     showTasksSubSidebar !== undefined ? showTasksSubSidebar : currentPath.startsWith("/tasks");
 
   return (
-    <div className={cn("p-2 sm:p-2.5 h-full flex shrink-0 gap-2.5 select-none", className)}>
-      {/* Primary Sidenav Card */}
+    <div className={cn("flex h-full shrink-0 select-none", className)}>
+      {/* Primary Sidenav Rail */}
       <aside
         className={cn(
-          "bg-[#0B0B0E] border border-white/[0.08] rounded-2xl flex flex-col justify-between shrink-0 h-full transition-all duration-200 select-none shadow-2xl",
-          isCollapsed ? "w-[68px] py-4 px-2.5 items-center" : "w-[216px] p-4"
+          "bg-[#0B0B0E] border-r border-white/[0.08] flex flex-col justify-between shrink-0 h-full transition-all duration-200 select-none",
+          isCollapsed ? "w-[68px] py-4 px-2.5 items-center" : "w-[216px] py-4 px-3"
         )}
       >
         <div className="flex flex-col w-full flex-1">
@@ -876,7 +906,7 @@ export function Sidebar({
           {isCollapsed ? (
             <div className="flex items-center justify-center pt-0.5 pb-4 w-full">
               <button
-                onClick={() => setIsCollapsed(false)}
+                onClick={() => toggleCollapsed(false)}
                 title="Expand sidebar"
                 className="p-1 rounded-lg text-white hover:bg-white/[0.06] transition-transform active:scale-95 cursor-pointer"
               >
@@ -894,7 +924,7 @@ export function Sidebar({
 
               {collapsible && (
                 <button
-                  onClick={() => setIsCollapsed(true)}
+                  onClick={() => toggleCollapsed(true)}
                   title="Collapse sidebar"
                   className="p-1 rounded-md text-[#909296] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
                 >
