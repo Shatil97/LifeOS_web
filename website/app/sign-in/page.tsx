@@ -38,6 +38,7 @@ function ProductionSignInForm() {
     setEmail("demo@lifeos.app");
     setPassword("LifeOS2026!");
     if (step === "signUp") setName("Demo User");
+    setError(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -45,6 +46,10 @@ function ProductionSignInForm() {
     setError(null);
     setSuccess(null);
     setLoading(true);
+
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPassword = password;
+    const cleanName = name.trim();
 
     if (!signIn) {
       setError("Authentication provider is initializing. Please try again in a moment.");
@@ -66,22 +71,78 @@ function ProductionSignInForm() {
         )
       );
 
-      const authPromise =
-        step === "signIn"
-          ? signIn("password", { email, password, flow: "signIn" })
-          : signIn("password", { email, password, name, flow: "signUp" });
+      const performAuth = async () => {
+        if (step === "signIn") {
+          try {
+            return await signIn("password", {
+              email: cleanEmail,
+              password: cleanPassword,
+              flow: "signIn",
+            });
+          } catch (firstErr: any) {
+            // If demo user is being signed in for the first time, fallback to signUp automatically
+            if (
+              cleanEmail === "demo@lifeos.app" &&
+              String(firstErr?.message || "").includes("InvalidAccountId")
+            ) {
+              return await signIn("password", {
+                email: cleanEmail,
+                password: cleanPassword,
+                name: "Demo User",
+                flow: "signUp",
+              });
+            }
+            throw firstErr;
+          }
+        } else {
+          return await signIn("password", {
+            email: cleanEmail,
+            password: cleanPassword,
+            name: cleanName || cleanEmail.split("@")[0],
+            flow: "signUp",
+          });
+        }
+      };
 
-      await Promise.race([authPromise, timeoutPromise]);
+      await Promise.race([performAuth(), timeoutPromise]);
 
       setSuccess("Authenticated successfully! Redirecting...");
       setTimeout(() => {
         router.push("/today");
       }, 500);
     } catch (err: any) {
-      console.error("Auth error:", err);
-      setError(
-        err.message || "Failed to authenticate. Please check your credentials."
-      );
+      const rawMessage = err?.message || String(err || "");
+
+      let userFriendlyMessage = "Failed to authenticate. Please check your credentials.";
+
+      if (rawMessage.includes("InvalidSecret")) {
+        userFriendlyMessage = "Incorrect password. Please verify your credentials and try again.";
+      } else if (rawMessage.includes("InvalidAccountId")) {
+        userFriendlyMessage = "No account found with this email. Please check your email or create an account.";
+      } else if (rawMessage.includes("TooManyFailedAttempts")) {
+        userFriendlyMessage = "Too many failed attempts. Please wait a few minutes before trying again.";
+      } else if (rawMessage.includes("already exists")) {
+        userFriendlyMessage = "An account with this email already exists. Please sign in instead.";
+      } else if (rawMessage.includes("Invalid password") || rawMessage.includes("requirements")) {
+        userFriendlyMessage = "Password must be at least 8 characters long.";
+      } else if (rawMessage.includes("timed out")) {
+        userFriendlyMessage = "Authentication connection timed out. Please check your internet connection and try again.";
+      } else if (rawMessage) {
+        // Strip out Convex system prefixes and stack trace headers if present
+        const cleaned = rawMessage
+          .replace(/\[CONVEX[^\]]*\]/g, "")
+          .replace(/Server Error/gi, "")
+          .replace(/Uncaught Error:/gi, "")
+          .replace(/Called by client/gi, "")
+          .replace(/Request ID:[a-f0-9]+/gi, "")
+          .trim();
+        if (cleaned) {
+          userFriendlyMessage = cleaned;
+        }
+      }
+
+      console.warn("Authentication notice:", userFriendlyMessage);
+      setError(userFriendlyMessage);
     } finally {
       setLoading(false);
     }
