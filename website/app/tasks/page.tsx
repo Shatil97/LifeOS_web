@@ -119,9 +119,8 @@ export default function TasksPage() {
   const [groupBy, setGroupBy] = useState<GroupByMode>("list");
   const [showCompleted, setShowCompleted] = useState(false);
   const [showFilterMenu, setShowFilterMenu] = useState(false);
-  const [showListSelector, setShowListSelector] = useState(false);
 
-  // Quick Add State (List View top bar)
+  // Quick Add State (List View top bar & Kanban column input bars)
   const [quickAddText, setQuickAddText] = useState("");
   const [quickAddDueDate, setQuickAddDueDate] = useState<number | undefined>(undefined);
   const [quickAddPriority, setQuickAddPriority] = useState<"none" | "low" | "medium" | "high">("none");
@@ -130,9 +129,11 @@ export default function TasksPage() {
   const [showQuickPriorityPicker, setShowQuickPriorityPicker] = useState(false);
   const [showQuickListPicker, setShowQuickListPicker] = useState(false);
 
+  // Column-specific inputs for Kanban view
+  const [columnInputText, setColumnInputText] = useState<Record<string, string>>({});
+
   // Popover references for outside clicks
   const filterMenuRef = useRef<HTMLDivElement>(null);
-  const listSelectorRef = useRef<HTMLDivElement>(null);
   const quickDateRef = useRef<HTMLDivElement>(null);
   const quickPriorityRef = useRef<HTMLDivElement>(null);
   const quickListRef = useRef<HTMLDivElement>(null);
@@ -141,9 +142,6 @@ export default function TasksPage() {
     function handleClickOutside(e: MouseEvent) {
       if (filterMenuRef.current && !filterMenuRef.current.contains(e.target as Node)) {
         setShowFilterMenu(false);
-      }
-      if (listSelectorRef.current && !listSelectorRef.current.contains(e.target as Node)) {
-        setShowListSelector(false);
       }
       if (quickDateRef.current && !quickDateRef.current.contains(e.target as Node)) {
         setShowQuickDatePicker(false);
@@ -159,8 +157,8 @@ export default function TasksPage() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Format Due Date matching the exact styles from user design images
-  const getDueDateInfo = (dueDate?: number, isKanban: boolean = false) => {
+  // Format Due Date using the project's primary color (#FF9E43) instead of blue
+  const getDueDateInfo = (dueDate?: number) => {
     if (!dueDate) return null;
     const startOfToday = clientStartOfToday;
     const startOfTomorrow = startOfToday + 86400000;
@@ -178,7 +176,7 @@ export default function TasksPage() {
     if (isToday) {
       return {
         text: "Today",
-        colorClass: isKanban ? "text-sky-400" : "text-[#f59e0b]",
+        colorClass: "text-primary", // Project primary color (#FF9E43), no blue
       };
     }
     if (isYesterday) {
@@ -190,7 +188,7 @@ export default function TasksPage() {
     if (isTomorrow) {
       return {
         text: "Tomorrow",
-        colorClass: isKanban ? "text-sky-400" : "text-[#f59e0b]",
+        colorClass: "text-primary", // Project primary color (#FF9E43), no blue
       };
     }
 
@@ -401,7 +399,7 @@ export default function TasksPage() {
   const renderListTaskRow = (task: Doc<"tasks">) => {
     const taskList = lists.find((l: Doc<"lists">) => l._id === task.listId);
     const isCompleted = task.status === "completed";
-    const dueDateInfo = getDueDateInfo(task.dueDate, false);
+    const dueDateInfo = getDueDateInfo(task.dueDate);
     const listDisplayName = taskList ? taskList.name : "Inbox";
     const isSelected = selectedTaskId === task._id;
 
@@ -457,7 +455,7 @@ export default function TasksPage() {
             <Repeat className="w-3.5 h-3.5 text-neutral-500 shrink-0" />
           )}
 
-          {/* Due Date (Today in orange, specific dates in red) */}
+          {/* Due Date (Today/Tomorrow in primary orange, specific dates in red) */}
           {dueDateInfo && (
             <span className={cn("text-xs font-medium shrink-0", dueDateInfo.colorClass)}>
               {dueDateInfo.text}
@@ -472,7 +470,7 @@ export default function TasksPage() {
   const renderKanbanCard = (task: Doc<"tasks">) => {
     const taskList = lists.find((l: Doc<"lists">) => l._id === task.listId);
     const isCompleted = task.status === "completed";
-    const dueDateInfo = getDueDateInfo(task.dueDate, true);
+    const dueDateInfo = getDueDateInfo(task.dueDate);
     const listDisplayName = taskList ? taskList.name : "Inbox";
     const isSelected = selectedTaskId === task._id;
 
@@ -633,119 +631,20 @@ export default function TasksPage() {
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#0E0E11]">
         {/* Top Header Matching Screenshot 1, 2, 3 */}
         <header className="px-6 py-3.5 border-b border-[#202025] flex items-center justify-between shrink-0 bg-[#0E0E11] z-20">
-          {/* Left: Hamburger menu icon + All title with switcher */}
-          <div className="relative" ref={listSelectorRef}>
-            <div className="flex items-center gap-2.5">
-              <button
-                onClick={() => setShowListSelector(!showListSelector)}
-                className="p-1 rounded-md text-neutral-400 hover:text-white transition-colors cursor-pointer"
-                title="Switch View / List"
-              >
-                <Menu className="w-4.5 h-4.5" />
-              </button>
+          {/* Left: Hamburger menu icon directly toggles secondary sidebar */}
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setShowSubSidebar(!showSubSidebar)}
+              className="p-1 rounded-md text-neutral-400 hover:text-white transition-colors cursor-pointer"
+              title={showSubSidebar ? "Hide secondary sidebar" : "Show secondary sidebar"}
+            >
+              <Menu className="w-4.5 h-4.5" />
+            </button>
 
-              <button
-                onClick={() => setShowListSelector(!showListSelector)}
-                className="text-sm font-semibold text-white tracking-tight flex items-center gap-1.5 hover:text-neutral-200 cursor-pointer"
-              >
-                <span>{selectedListId ? currentSelectedList?.name : currentTitle || "All"}</span>
-              </button>
-            </div>
-
-            {/* List / Filter Popover */}
-            {showListSelector && (
-              <div className="absolute left-0 top-full mt-2 w-56 p-1.5 rounded-xl bg-[#161619] border border-[#26262b] shadow-2xl text-xs space-y-0.5 z-50 animate-in fade-in zoom-in-95">
-                <button
-                  onClick={() => {
-                    setSmartFilter("all");
-                    setSelectedListId(undefined);
-                    setShowListSelector(false);
-                  }}
-                  className={cn(
-                    "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer",
-                    smartFilter === "all" && !selectedListId
-                      ? "bg-white/[0.08] text-white font-medium"
-                      : "text-neutral-300 hover:text-white hover:bg-white/[0.04]"
-                  )}
-                >
-                  <span>All</span>
-                  <span className="text-neutral-500 font-mono text-[11px]">{openTasks.length}</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setSmartFilter("inbox");
-                    setSelectedListId(undefined);
-                    setShowListSelector(false);
-                  }}
-                  className={cn(
-                    "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer",
-                    smartFilter === "inbox" && !selectedListId
-                      ? "bg-white/[0.08] text-white font-medium"
-                      : "text-neutral-300 hover:text-white hover:bg-white/[0.04]"
-                  )}
-                >
-                  <span>Inbox</span>
-                  <span className="text-neutral-500 font-mono text-[11px]">
-                    {openTasks.filter((t: Doc<"tasks">) => !t.listId).length}
-                  </span>
-                </button>
-                <button
-                  onClick={() => {
-                    setSmartFilter("today");
-                    setSelectedListId(undefined);
-                    setShowListSelector(false);
-                  }}
-                  className={cn(
-                    "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer",
-                    smartFilter === "today"
-                      ? "bg-white/[0.08] text-white font-medium"
-                      : "text-neutral-300 hover:text-white hover:bg-white/[0.04]"
-                  )}
-                >
-                  <span>Today</span>
-                  <span className="text-neutral-500 font-mono text-[11px]">{todayGroupTasks.length}</span>
-                </button>
-
-                <div className="my-1 border-t border-[#26262b]" />
-
-                {lists.map((l: Doc<"lists">) => (
-                  <button
-                    key={l._id}
-                    onClick={() => {
-                      setSelectedListId(l._id);
-                      setSmartFilter(undefined);
-                      setShowListSelector(false);
-                    }}
-                    className={cn(
-                      "w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-colors cursor-pointer",
-                      selectedListId === l._id
-                        ? "bg-white/[0.08] text-white font-medium"
-                        : "text-neutral-300 hover:text-white hover:bg-white/[0.04]"
-                    )}
-                  >
-                    <div className="flex items-center gap-2 truncate">
-                      {l.icon && <span>{l.icon}</span>}
-                      <span className="truncate">{l.name}</span>
-                    </div>
-                    <span className="text-neutral-500 font-mono text-[11px]">
-                      {openTasks.filter((t: Doc<"tasks">) => t.listId === l._id).length}
-                    </span>
-                  </button>
-                ))}
-
-                <div className="my-1 border-t border-[#26262b]" />
-
-                <button
-                  onClick={() => {
-                    setShowSubSidebar(!showSubSidebar);
-                    setShowListSelector(false);
-                  }}
-                  className="w-full text-left px-2.5 py-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.04] transition-colors cursor-pointer"
-                >
-                  {showSubSidebar ? "Hide folders sub-sidebar" : "Show folders sub-sidebar"}
-                </button>
-              </div>
-            )}
+            <h1 className="text-sm font-semibold text-white tracking-tight">
+              {selectedListId ? currentSelectedList?.name : currentTitle || "All"}
+            </h1>
           </div>
 
           {/* Right: Sliders/Filter icon with Controls Popover */}
@@ -852,12 +751,11 @@ export default function TasksPage() {
                   <div className="w-full relative">
                     <div className="w-full h-11 px-4 rounded-xl border border-[#232328] bg-[#131316] flex items-center justify-between transition-colors focus-within:border-neutral-600">
                       <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                        <Plus className="w-4 h-4 text-neutral-500 shrink-0" />
                         <input
                           value={quickAddText}
                           onChange={(e) => setQuickAddText(e.target.value)}
                           onKeyDown={handleQuickAddKeyDown}
-                          placeholder={`Add task to "${quickAddTargetName}"`}
+                          placeholder={`+ Add task to "${quickAddTargetName}"`}
                           className="w-full bg-transparent border-none outline-none text-xs sm:text-sm text-neutral-200 placeholder:text-neutral-500"
                         />
                       </div>
@@ -871,7 +769,7 @@ export default function TasksPage() {
                             onClick={() => setShowQuickDatePicker(!showQuickDatePicker)}
                             className={cn(
                               "p-1 rounded text-neutral-500 hover:text-neutral-200 transition-colors cursor-pointer",
-                              quickAddDueDate && "text-[#f59e0b]"
+                              quickAddDueDate && "text-primary"
                             )}
                             title="Set due date"
                           >
@@ -1125,6 +1023,38 @@ export default function TasksPage() {
                       >
                         <Plus className="w-4 h-4" />
                       </button>
+                    </div>
+
+                    {/* Task Input Bar below group title in Kanban View */}
+                    <div className="w-full pb-3">
+                      <div className="w-full h-10 px-3 rounded-xl border border-[#232328] bg-[#131316] flex items-center gap-2 focus-within:border-neutral-600 transition-colors">
+                        <Plus className="w-3.5 h-3.5 text-neutral-500 shrink-0" />
+                        <input
+                          value={columnInputText[col.id] || ""}
+                          onChange={(e) =>
+                            setColumnInputText((prev) => ({ ...prev, [col.id]: e.target.value }))
+                          }
+                          onKeyDown={async (e) => {
+                            if (e.key === "Enter" && (columnInputText[col.id] || "").trim()) {
+                              e.preventDefault();
+                              const text = columnInputText[col.id].trim();
+                              setColumnInputText((prev) => ({ ...prev, [col.id]: "" }));
+                              const targetList = col.listId || (col.id !== "inbox" ? col.id : undefined);
+                              await handleCreateTask(
+                                text,
+                                undefined,
+                                undefined,
+                                undefined,
+                                undefined,
+                                undefined,
+                                targetList
+                              );
+                            }
+                          }}
+                          placeholder={`+ Add task to "${col.title}"`}
+                          className="w-full bg-transparent border-none outline-none text-xs text-neutral-200 placeholder:text-neutral-500"
+                        />
+                      </div>
                     </div>
 
                     {/* Draggable Drop Target & Cards Container */}
