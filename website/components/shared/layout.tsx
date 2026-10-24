@@ -1061,12 +1061,19 @@ export function Sidebar({
         </div>
       </aside>
 
-      {/* Secondary Contextual Tasks Sub-Sidebar (hidden on tablet/mobile <1024px to prevent squishing) */}
-      {isTasksScreen && (
-        <div className="hidden lg:flex h-full shrink-0">
+      {/* Secondary Contextual Tasks Sub-Sidebar with smooth collapse/expand transition */}
+      <div
+        className={cn(
+          "hidden lg:flex h-full shrink-0 overflow-hidden transition-all duration-300 ease-in-out",
+          isTasksScreen
+            ? "w-60 opacity-100"
+            : "w-0 opacity-0 pointer-events-none"
+        )}
+      >
+        <div className="w-60 h-full shrink-0">
           <TasksSubSidebar {...tasksSubSidebarProps} />
         </div>
-      )}
+      </div>
     </div>
   );
 }
