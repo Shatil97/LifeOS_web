@@ -204,18 +204,15 @@ export function SidebarSmartLists({
               />
               <span>{item.label}</span>
             </div>
-            {item.count !== undefined && item.count > 0 && (
-              <Badge
-                variant="secondary"
+            {item.count !== undefined && (
+              <span
                 className={cn(
-                  "px-2 py-0 text-xs font-mono rounded-md border-none",
-                  isActive
-                    ? "bg-[#333333] text-white font-bold"
-                    : "bg-neutral-800/80 text-neutral-400 group-hover:text-neutral-200"
+                  "text-xs font-mono",
+                  isActive ? "text-white font-bold" : "text-neutral-500"
                 )}
               >
                 {item.count}
-              </Badge>
+              </span>
             )}
           </div>
         );
@@ -257,9 +254,9 @@ export function SidebarListTree({
     icon?: string;
     color?: string;
     open?: boolean;
-    lists: { id: string; name: string; color?: string; icon?: string }[];
+    lists: { id: string; name: string; color?: string; icon?: string; count?: number }[];
   }[];
-  standaloneLists?: { id: string; name: string; color?: string; icon?: string }[];
+  standaloneLists?: { id: string; name: string; color?: string; icon?: string; count?: number }[];
   activeListId?: string;
   onSelectList?: (listId: string) => void;
   onCreateFolder?: () => void;
@@ -431,6 +428,17 @@ export function SidebarListTree({
                         <span className="truncate">{list.name}</span>
                       </div>
 
+                      {list.count !== undefined && (
+                        <span
+                          className={cn(
+                            "text-xs font-mono ml-auto mr-1.5 shrink-0",
+                            isActive ? "text-white font-bold" : "text-neutral-500"
+                          )}
+                        >
+                          {list.count}
+                        </span>
+                      )}
+
                       {/* 3-Dot Menu for List */}
                       <div className="relative">
                         <button
@@ -527,6 +535,17 @@ export function SidebarListTree({
               )}
               <span className="truncate">{list.name}</span>
             </div>
+
+            {list.count !== undefined && (
+              <span
+                className={cn(
+                  "text-xs font-mono ml-auto mr-1.5 shrink-0",
+                  isActive ? "text-white font-bold" : "text-neutral-500"
+                )}
+              >
+                {list.count}
+              </span>
+            )}
 
             {/* 3-Dot Menu */}
             <div className="relative">
@@ -714,6 +733,7 @@ export function TasksSubSidebar({
   onDeleteFolder,
   onDeleteList,
   onGroupLists,
+  className,
 }: {
   smartCounts?: {
     all?: number;
@@ -730,9 +750,9 @@ export function TasksSubSidebar({
     icon?: string;
     color?: string;
     open?: boolean;
-    lists: { id: string; name: string; color?: string; icon?: string }[];
+    lists: { id: string; name: string; color?: string; icon?: string; count?: number }[];
   }[];
-  standaloneLists?: { id: string; name: string; color?: string; icon?: string }[];
+  standaloneLists?: { id: string; name: string; color?: string; icon?: string; count?: number }[];
   activeListId?: string;
   onSelectList?: (listId: string) => void;
   onCreateFolder?: () => void;
@@ -742,9 +762,10 @@ export function TasksSubSidebar({
   onDeleteFolder?: (folderId: string) => void;
   onDeleteList?: (listId: string) => void;
   onGroupLists?: (draggedListId: string, targetListId: string) => void;
+  className?: string;
 }) {
   return (
-    <div className="w-60 border-r border-white/[0.08] bg-[#0B0B0E] p-3 space-y-5 h-full overflow-y-auto custom-scrollbar flex flex-col shrink-0 select-none">
+    <div className={cn("w-60 border-none bg-transparent p-3 space-y-5 h-full overflow-y-auto custom-scrollbar flex flex-col shrink-0 select-none", className)}>
       {/* Smart Lists at the top */}
       <div className="space-y-1">
         <SidebarSmartLists
@@ -755,7 +776,7 @@ export function TasksSubSidebar({
       </div>
 
       {/* LISTS Section */}
-      <div className="space-y-2 pt-2 border-t border-white/[0.08]">
+      <div className="space-y-2 pt-2 border-none">
         <div className="flex items-center justify-between px-1">
           <div className="text-[11px] font-bold tracking-wider text-neutral-400 uppercase">
             LISTS
@@ -764,7 +785,7 @@ export function TasksSubSidebar({
             {onCreateList && (
               <button
                 onClick={() => onCreateList()}
-                className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
+                className="text-neutral-400 hover:text-white p-1 rounded hover:bg-white/[0.06] transition-colors cursor-pointer"
                 title="Add List"
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -773,7 +794,7 @@ export function TasksSubSidebar({
             {onCreateFolder && (
               <button
                 onClick={onCreateFolder}
-                className="text-neutral-400 hover:text-white p-1 rounded hover:bg-[var(--card-elevated)] transition-colors cursor-pointer"
+                className="text-neutral-400 hover:text-white p-1 rounded hover:bg-white/[0.06] transition-colors cursor-pointer"
                 title="Add Folder"
               >
                 <Folder className="w-3.5 h-3.5" />
@@ -794,6 +815,24 @@ export function TasksSubSidebar({
           onDeleteList={onDeleteList}
           onGroupLists={onGroupLists}
         />
+      </div>
+
+      {/* Bottom Filters and Tags links matching the image */}
+      <div className="mt-auto pt-4 space-y-1 text-xs text-neutral-400 font-medium px-2.5 pb-1">
+        <button
+          type="button"
+          onClick={() => onSelectFilter?.("filters")}
+          className="w-full text-left py-1 hover:text-white transition-colors cursor-pointer"
+        >
+          Filters
+        </button>
+        <button
+          type="button"
+          onClick={() => onSelectFilter?.("tags")}
+          className="w-full text-left py-1 hover:text-white transition-colors cursor-pointer"
+        >
+          Tags
+        </button>
       </div>
     </div>
   );
@@ -833,14 +872,20 @@ export function Sidebar({
   showTasksSubSidebar = false,
   tasksSubSidebarProps,
   className,
+  isCollapsed: propIsCollapsed,
+  onToggleCollapse,
 }: {
   activeRoute?: string;
   collapsible?: boolean;
   showTasksSubSidebar?: boolean;
   tasksSubSidebarProps?: React.ComponentProps<typeof TasksSubSidebar>;
   className?: string;
+  isCollapsed?: boolean;
+  onToggleCollapse?: (collapsed: boolean) => void;
 }) {
-  const [isCollapsed, setIsCollapsedState] = useState(cachedSidebarCollapsed);
+  const [internalCollapsed, setIsCollapsedState] = useState(cachedSidebarCollapsed);
+  const isControlled = propIsCollapsed !== undefined;
+  const isCollapsed = isControlled ? propIsCollapsed : internalCollapsed;
   const [isHeaderHovered, setIsHeaderHovered] = useState(false);
   const pathname = usePathname();
   const currentPath = activeRoute || pathname || "/today";
@@ -859,6 +904,7 @@ export function Sidebar({
   const toggleCollapsed = (nextVal: boolean) => {
     cachedSidebarCollapsed = nextVal;
     setIsCollapsedState(nextVal);
+    onToggleCollapse?.(nextVal);
     try {
       localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(nextVal));
     } catch {}
@@ -895,10 +941,10 @@ export function Sidebar({
 
   return (
     <div className={cn("flex h-full shrink-0 select-none", className)}>
-      {/* Primary Sidenav Rail */}
+      {/* Primary Sidenav Rail: No borders or stroke */}
       <aside
         className={cn(
-          "bg-[#0B0B0E] border-r border-white/[0.08] flex flex-col justify-between shrink-0 h-full transition-all duration-200 select-none",
+          "bg-black border-none flex flex-col justify-between shrink-0 h-full transition-all duration-200 select-none",
           isCollapsed ? "w-[68px] py-4 px-2.5 items-center" : "w-[216px] py-4 px-3"
         )}
       >
@@ -984,13 +1030,10 @@ export function Sidebar({
             ))}
           </div>
 
-          {/* Divider */}
-          <div
-            className={cn(
-              "my-3.5 border-t border-white/[0.08]",
-              isCollapsed ? "w-8 mx-auto" : "mx-1"
-            )}
-          />
+          {/* Divider (only in expanded mode) */}
+          {!isCollapsed && (
+            <div className="my-3.5 border-t border-white/[0.08] mx-1" />
+          )}
 
           {/* Domain Navigation Links (Academic, Work, Content) */}
           <div className="space-y-1.5">

@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useMemo, useEffect } from "react";
 import { cn } from "@/lib/utils";
-import { Sidebar } from "@/components/shared/layout";
+import { Sidebar, TasksSubSidebar } from "@/components/shared/layout";
 import { TaskDetailPanel } from "@/components/modules/task-components";
 import { IconPickerPopover, RenderIcon } from "@/components/shared/icon-picker";
 import { Button } from "@/components/ui/button";
@@ -548,6 +548,7 @@ export default function TasksPage() {
         name: l.name,
         color: l.color,
         icon: l.icon || "📝",
+        count: openTasks.filter((t: Doc<"tasks">) => t.listId === l._id).length,
       })),
   }));
 
@@ -558,91 +559,107 @@ export default function TasksPage() {
       name: l.name,
       color: l.color,
       icon: l.icon || "📝",
+      count: openTasks.filter((t: Doc<"tasks">) => t.listId === l._id).length,
     }));
 
   return (
-    <div className="flex h-screen w-full bg-[#0E0E11] text-foreground overflow-hidden font-sans select-none">
-      {/* 1. Left Sidebar */}
+    <div className="flex h-screen w-full bg-black text-foreground overflow-hidden font-sans select-none">
+      {/* 1. Primary Left Sidenavbar Rail: No borders or stroke */}
       <Sidebar
         activeRoute="/tasks"
-        showTasksSubSidebar={showSubSidebar}
-        tasksSubSidebarProps={{
-          smartCounts: {
-            all: allTasks.filter((t: Doc<"tasks">) => t.status === "open").length,
-            today: todayGroupTasks.length,
-            tomorrow: tomorrowGroupTasks.length,
-            next7days: upcomingGroupTasks.length,
-            inbox: openTasks.filter((t: Doc<"tasks">) => !t.listId).length,
-          },
-          activeFilter: selectedListId ? "" : smartFilter,
-          onSelectFilter: (f: any) => {
-            setSelectedListId(undefined);
-            setSmartFilter(f);
-          },
-          foldersData: folderDataMapped,
-          standaloneLists: standaloneListsMapped,
-          activeListId: selectedListId,
-          onSelectList: (lId) => {
-            setSmartFilter(undefined);
-            setSelectedListId(lId);
-          },
-          onCreateFolder: () => {
-            setEditingFolderId(null);
-            setNewFolderName("");
-            setShowCreateFolderModal(true);
-          },
-          onCreateList: (fId) => {
-            setEditingListId(null);
-            setNewListName("");
-            setNewListFolderId(fId);
-            setShowCreateListModal(true);
-          },
-          onEditFolder: (f) => {
-            setEditingFolderId(f.id as Id<"folders">);
-            setNewFolderName(f.name);
-            setNewFolderIcon(f.icon || "📁");
-            setNewFolderColor(f.color || "#3B82F6");
-            setShowCreateFolderModal(true);
-          },
-          onEditList: (l) => {
-            setEditingListId(l.id as Id<"lists">);
-            setNewListName(l.name);
-            setNewListIcon(l.icon || "lucide:briefcase");
-            setNewListColor(l.color || "#3B82F6");
-            setShowCreateListModal(true);
-          },
-          onDeleteFolder: (fId) => removeFolder({ folderId: fId as Id<"folders"> }),
-          onDeleteList: (lId) => removeList({ listId: lId as Id<"lists"> }),
-          onGroupLists: (draggedId, targetId) => {
-            setGroupModalState({
-              isOpen: true,
-              draggedListId: draggedId,
-              targetListId: targetId,
-              folderName: "New Group",
-              folderIcon: "📁",
-              folderColor: "#3B82F6",
-              showIconPicker: false,
-            });
-          },
-        }}
+        showTasksSubSidebar={false}
+        isCollapsed={showSubSidebar}
+        collapsible={true}
       />
 
-      {/* 2. Main Tasks Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#0E0E11]">
-        {/* Top Header Matching Screenshot 1, 2, 3 */}
-        <header className="px-6 py-3.5 border-b border-[#202025] flex items-center justify-between shrink-0 bg-[#0E0E11] z-20">
-          {/* Left: Hamburger menu icon directly toggles secondary sidebar */}
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setShowSubSidebar(!showSubSidebar)}
-              className="p-1 rounded-md text-neutral-400 hover:text-white transition-colors cursor-pointer"
-              title={showSubSidebar ? "Hide secondary sidebar" : "Show secondary sidebar"}
-            >
-              <Menu className="w-4.5 h-4.5" />
-            </button>
+      {/* 2. Main Page Content Container: Margin around it + rounded corners */}
+      <div className="flex-1 my-2.5 mr-2.5 ml-0.5 rounded-2xl bg-[#121214] border border-white/[0.04] overflow-hidden flex min-w-0 h-[calc(100vh-20px)] shadow-2xl">
+        {/* Secondary Sidebar (Inside the Page Content Container) */}
+        <div
+          className={cn(
+            "hidden lg:flex h-full shrink-0 overflow-hidden transition-all duration-300 ease-in-out",
+            showSubSidebar ? "w-60 opacity-100" : "w-0 opacity-0 pointer-events-none"
+          )}
+        >
+          <div className="w-60 h-full shrink-0">
+            <TasksSubSidebar
+              smartCounts={{
+                all: allTasks.filter((t: Doc<"tasks">) => t.status === "open").length,
+                today: todayGroupTasks.length,
+                tomorrow: tomorrowGroupTasks.length,
+                next7days: upcomingGroupTasks.length,
+                inbox: openTasks.filter((t: Doc<"tasks">) => !t.listId).length,
+              }}
+              activeFilter={selectedListId ? "" : smartFilter}
+              onSelectFilter={(f: any) => {
+                setSelectedListId(undefined);
+                setSmartFilter(f);
+              }}
+              foldersData={folderDataMapped}
+              standaloneLists={standaloneListsMapped}
+              activeListId={selectedListId}
+              onSelectList={(lId) => {
+                setSmartFilter(undefined);
+                setSelectedListId(lId);
+              }}
+              onCreateFolder={() => {
+                setEditingFolderId(null);
+                setNewFolderName("");
+                setShowCreateFolderModal(true);
+              }}
+              onCreateList={(fId) => {
+                setEditingListId(null);
+                setNewListName("");
+                setNewListFolderId(fId);
+                setShowCreateListModal(true);
+              }}
+              onEditFolder={(f) => {
+                setEditingFolderId(f.id as Id<"folders">);
+                setNewFolderName(f.name);
+                setNewFolderIcon(f.icon || "📁");
+                setNewFolderColor(f.color || "#3B82F6");
+                setShowCreateFolderModal(true);
+              }}
+              onEditList={(l) => {
+                setEditingListId(l.id as Id<"lists">);
+                setNewListName(l.name);
+                setNewListIcon(l.icon || "lucide:briefcase");
+                setNewListColor(l.color || "#3B82F6");
+                setShowCreateListModal(true);
+              }}
+              onDeleteFolder={(fId) => removeFolder({ folderId: fId as Id<"folders"> })}
+              onDeleteList={(lId) => removeList({ listId: lId as Id<"lists"> })}
+              onGroupLists={(draggedId, targetId) => {
+                setGroupModalState({
+                  isOpen: true,
+                  draggedListId: draggedId,
+                  targetListId: targetId,
+                  folderName: "New Group",
+                  folderIcon: "📁",
+                  folderColor: "#3B82F6",
+                  showIconPicker: false,
+                });
+              }}
+            />
+          </div>
+        </div>
 
-            <h1 className="text-sm font-semibold text-white tracking-tight">
+        {/* Main Tasks Content Area */}
+        <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-transparent">
+          {/* Top Header Matching Screenshot 1, 2, 3 */}
+          <header className="px-6 py-3.5 flex items-center justify-between shrink-0 bg-transparent z-20">
+            {/* Left: Hamburger menu icon directly toggles secondary sidebar */}
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowSubSidebar(!showSubSidebar)}
+                className="p-1 rounded-md text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                title={showSubSidebar ? "Hide secondary sidebar" : "Show secondary sidebar"}
+              >
+                <Menu className="w-4.5 h-4.5" />
+              </button>
+
+              <h1 className="text-sm font-semibold text-white tracking-tight">
               {selectedListId ? currentSelectedList?.name : currentTitle || "All"}
             </h1>
           </div>
@@ -1203,6 +1220,7 @@ export default function TasksPage() {
           )}
         </div>
       </div>
+    </div>
 
       {/* In-App Custom Modal: Edit / New List Dialog */}
       {showCreateListModal && (
