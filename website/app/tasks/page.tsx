@@ -568,7 +568,6 @@ export default function TasksPage() {
       <Sidebar
         activeRoute="/tasks"
         showTasksSubSidebar={false}
-        isCollapsed={showSubSidebar}
         collapsible={true}
       />
 
