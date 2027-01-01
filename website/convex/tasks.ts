@@ -1,6 +1,6 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
-import { getCurrentUserId } from "./lib/currentUser";
+import { assertOwned, getCurrentUserId } from "./lib/currentUser";
 import { Doc, Id } from "./_generated/dataModel";
 
 const priorityValidator = v.union(
@@ -328,6 +328,7 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
+    await assertOwned(ctx, userId, [args.listId, args.projectId, args.parentTaskId]);
 
     const order =
       args.order !== undefined
@@ -389,6 +390,12 @@ export const update = mutation({
     if (!task || task.userId !== userId) {
       throw new Error("Task not found or unauthorized");
     }
+
+    await assertOwned(ctx, userId, [
+      args.patch.listId,
+      args.patch.projectId,
+      args.patch.parentTaskId,
+    ]);
 
     const cleanedPatch: Record<string, any> = {};
     for (const [key, value] of Object.entries(args.patch)) {
@@ -527,6 +534,7 @@ export const move = mutation({
       throw new Error("Task not found or unauthorized");
     }
 
+    await assertOwned(ctx, userId, [args.listId]);
     await ctx.db.patch(args.taskId, { listId: args.listId });
   },
 });
@@ -558,6 +566,7 @@ export const bulkUpdate = mutation({
   },
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
+    await assertOwned(ctx, userId, [args.patch.listId]);
     for (const id of args.taskIds) {
       const task = await ctx.db.get(id);
       if (task && task.userId === userId) {
@@ -615,8 +624,12 @@ export const toggleChecklistItem = mutation({
     itemId: v.id("checklistItems"),
   },
   handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
     const item = await ctx.db.get(args.itemId);
-    if (!item) throw new Error("Checklist item not found");
+    const task = item && (await ctx.db.get(item.taskId));
+    if (!item || !task || task.userId !== userId) {
+      throw new Error("Checklist item not found or unauthorized");
+    }
 
     await ctx.db.patch(args.itemId, { done: !item.done });
   },
@@ -627,6 +640,13 @@ export const removeChecklistItem = mutation({
     itemId: v.id("checklistItems"),
   },
   handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    const item = await ctx.db.get(args.itemId);
+    const task = item && (await ctx.db.get(item.taskId));
+    if (!task || task.userId !== userId) {
+      throw new Error("Checklist item not found or unauthorized");
+    }
+
     await ctx.db.delete(args.itemId);
   },
 });

@@ -1,8 +1,10 @@
-import { action, mutation, query } from "./_generated/server";
+import { internalAction, internalMutation, internalQuery } from "./_generated/server";
 import { v } from "convex/values";
-import { modifyAccountCredentials, createAccount } from "@convex-dev/auth/server";
+import { modifyAccountCredentials } from "@convex-dev/auth/server";
 
-export const seedDummyUser = mutation({
+// Everything here is internal: run it from the Convex dashboard or `npx convex run`.
+
+export const seedDummyUser = internalMutation({
   args: {
     name: v.optional(v.string()),
     email: v.optional(v.string()),
@@ -27,7 +29,7 @@ export const seedDummyUser = mutation({
   },
 });
 
-export const getDummyUser = query({
+export const getDummyUser = internalQuery({
   args: {},
   handler: async (ctx) => {
     return await ctx.db
@@ -37,7 +39,7 @@ export const getDummyUser = query({
   },
 });
 
-export const seedRealUser = mutation({
+export const seedRealUser = internalMutation({
   args: {
     name: v.string(),
     email: v.string(),
@@ -63,7 +65,7 @@ export const seedRealUser = mutation({
 /**
  * Reset password for a given user email in dev/admin.
  */
-export const resetUserPassword = action({
+export const resetUserPassword = internalAction({
   args: {
     email: v.string(),
     newPassword: v.string(),
@@ -80,34 +82,3 @@ export const resetUserPassword = action({
     return { success: true, email: normalizedEmail };
   },
 });
-
-/**
- * Seed or update the standard demo user account (demo@lifeos.app / LifeOS2026!)
- */
-export const seedDemoAccount = action({
-  args: {},
-  handler: async (ctx) => {
-    const demoEmail = "demo@lifeos.app";
-    const demoPassword = "LifeOS2026!";
-
-    try {
-      await createAccount(ctx, {
-        provider: "password",
-        account: { id: demoEmail, secret: demoPassword },
-        profile: { email: demoEmail, name: "Demo User" },
-        shouldLinkViaEmail: false,
-        shouldLinkViaPhone: false,
-      });
-      return { success: true, message: "Demo account created successfully" };
-    } catch {
-      // If account already exists, update its password to LifeOS2026!
-      await modifyAccountCredentials(ctx, {
-        provider: "password",
-        account: { id: demoEmail, secret: demoPassword },
-      });
-      return { success: true, message: "Demo account password synchronized" };
-    }
-  },
-});
-
-

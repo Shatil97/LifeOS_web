@@ -1,4 +1,4 @@
-import { mutation, query } from "./_generated/server";
+import { internalQuery, mutation, query } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
 import { getCurrentUserId } from "./lib/currentUser";
 
@@ -74,8 +74,9 @@ export const attachToNote = mutation({
 
 /**
  * Get a temporary downloadable URL for a storageId.
+ * Internal because a storageId has no owner; clients use listByTask / listByNote.
  */
-export const getUrl = query({
+export const getUrl = internalQuery({
   args: {
     storageId: v.id("_storage"),
   },

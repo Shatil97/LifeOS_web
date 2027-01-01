@@ -1,6 +1,6 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
-import { getCurrentUserId } from "./lib/currentUser";
+import { assertOwned, getCurrentUserId } from "./lib/currentUser";
 
 export const listLists = query({
   args: {},
@@ -23,6 +23,7 @@ export const createList = mutation({
   },
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
+    await assertOwned(ctx, userId, [args.folderId]);
     const order =
       args.order !== undefined
         ? args.order
@@ -58,6 +59,8 @@ export const updateList = mutation({
     if (!list || list.userId !== userId) {
       throw new Error("List not found or unauthorized");
     }
+
+    await assertOwned(ctx, userId, [args.folderId]);
 
     const patch: {
       name?: string;

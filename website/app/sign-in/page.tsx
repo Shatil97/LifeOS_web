@@ -34,13 +34,6 @@ function ProductionSignInForm() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const handleAutofillDemo = () => {
-    setEmail("demo@lifeos.app");
-    setPassword("LifeOS2026!");
-    if (step === "signUp") setName("Demo User");
-    setError(null);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -73,27 +66,11 @@ function ProductionSignInForm() {
 
       const performAuth = async () => {
         if (step === "signIn") {
-          try {
-            return await signIn("password", {
-              email: cleanEmail,
-              password: cleanPassword,
-              flow: "signIn",
-            });
-          } catch (firstErr: any) {
-            // If demo user is being signed in for the first time, fallback to signUp automatically
-            if (
-              cleanEmail === "demo@lifeos.app" &&
-              String(firstErr?.message || "").includes("InvalidAccountId")
-            ) {
-              return await signIn("password", {
-                email: cleanEmail,
-                password: cleanPassword,
-                name: "Demo User",
-                flow: "signUp",
-              });
-            }
-            throw firstErr;
-          }
+          return await signIn("password", {
+            email: cleanEmail,
+            password: cleanPassword,
+            flow: "signIn",
+          });
         } else {
           return await signIn("password", {
             email: cleanEmail,
@@ -219,18 +196,9 @@ function ProductionSignInForm() {
         )}
 
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-medium text-muted-foreground">
-              Email Address
-            </label>
-            <button
-              type="button"
-              onClick={handleAutofillDemo}
-              className="text-[11px] text-primary hover:underline font-medium"
-            >
-              Fill Demo Info
-            </button>
-          </div>
+          <label className="text-xs font-medium text-muted-foreground">
+            Email Address
+          </label>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input

@@ -2,6 +2,25 @@ import { internalMutation, mutation, query } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
 import { getCurrentUserId } from "./lib/currentUser";
 import { Doc, Id } from "./_generated/dataModel";
+import { MutationCtx } from "./_generated/server";
+
+/** Throws unless every exam or topic belongs to one of the user's courses. */
+async function assertOwnedViaCourse(
+  ctx: MutationCtx,
+  userId: Id<"users">,
+  ids: Id<"exams" | "topics">[]
+) {
+  for (const id of ids) {
+    const doc = await ctx.db.get(id);
+    const course = doc && (await ctx.db.get(doc.courseId));
+    if (!course || course.userId !== userId) {
+      throw new ConvexError({
+        code: "UNAUTHORIZED",
+        message: "Exam or topic not found or permission denied",
+      });
+    }
+  }
+}
 
 // 5 intervals in milliseconds:
 // 1 Day   = 86,400,000 ms
@@ -109,6 +128,7 @@ export const listCourses = query({
       courses = await ctx.db
         .query("courses")
         .withIndex("by_trimester", (q) => q.eq("trimesterId", args.trimesterId!))
+        .filter((q) => q.eq(q.field("userId"), userId))
         .collect();
     } else {
       courses = await ctx.db
@@ -330,6 +350,7 @@ export const listDueReviews = query({
       courses = await ctx.db
         .query("courses")
         .withIndex("by_trimester", (q) => q.eq("trimesterId", args.trimesterId!))
+        .filter((q) => q.eq(q.field("userId"), userId))
         .collect();
     } else {
       courses = await ctx.db
@@ -447,6 +468,7 @@ export const getStudyStats = query({
       courses = await ctx.db
         .query("courses")
         .withIndex("by_trimester", (q) => q.eq("trimesterId", args.trimesterId!))
+        .filter((q) => q.eq(q.field("userId"), userId))
         .collect();
     } else {
       // Find active trimester first
@@ -927,6 +949,8 @@ export const createTopic = mutation({
       });
     }
 
+    await assertOwnedViaCourse(ctx, userId, args.examIds ?? []);
+
     const isStudied = args.studied ?? false;
     const now = Date.now();
 
@@ -984,6 +1008,16 @@ export const updateTopic = mutation({
         code: "UNAUTHORIZED",
         message: "Permission denied",
       });
+    }
+
+    if (args.patch.courseId) {
+      const target = await ctx.db.get(args.patch.courseId);
+      if (!target || target.userId !== userId) {
+        throw new ConvexError({
+          code: "UNAUTHORIZED",
+          message: "Target course not found or permission denied",
+        });
+      }
     }
 
     await ctx.db.patch(args.topicId, {
@@ -1134,6 +1168,8 @@ export const linkExamTopic = mutation({
       });
     }
 
+    await assertOwnedViaCourse(ctx, userId, [args.topicId]);
+
     // Check if already linked
     const existing = await ctx.db
       .query("examTopics")
@@ -1206,6 +1242,8 @@ export const setTopicExams = mutation({
       });
     }
 
+    await assertOwnedViaCourse(ctx, userId, args.examIds);
+
     // Delete current links for this topic
     const currentLinks = await ctx.db
       .query("examTopics")
@@ -1247,6 +1285,8 @@ export const setExamTopics = mutation({
         message: "Permission denied",
       });
     }
+
+    await assertOwnedViaCourse(ctx, userId, args.topicIds);
 
     // Delete current links for this exam
     const currentLinks = await ctx.db
