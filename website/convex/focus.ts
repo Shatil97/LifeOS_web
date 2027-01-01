@@ -65,7 +65,7 @@ export const list = query({
 
         if (session.taskId) {
           const task = await ctx.db.get(session.taskId);
-          if (task) {
+          if (task && task.userId === userId) {
             taskTitle = task.title;
             taskPriority = task.priority;
           }
@@ -188,7 +188,8 @@ export const getStats = query({
         const task = await ctx.db.get(item.taskId);
         return {
           taskId: item.taskId,
-          taskTitle: task?.title ?? "Unnamed Task",
+          taskTitle:
+            task && task.userId === userId ? task.title : "Unnamed Task",
           durationMinutes: Math.round(item.durationSec / 60),
           sessionCount: item.count,
         };

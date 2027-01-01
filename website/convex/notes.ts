@@ -1,6 +1,6 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
-import { getCurrentUserId } from "./lib/currentUser";
+import { assertOwned, getCurrentUserId } from "./lib/currentUser";
 import { Doc, Id } from "./_generated/dataModel";
 
 export const priorityValidator = v.union(
@@ -129,7 +129,7 @@ export const get = query({
     const resolvedTags = await Promise.all(
       note.tagIds.map((id) => ctx.db.get(id))
     );
-    const tags = resolvedTags.filter((t): t is Doc<"tags"> => t !== null);
+    const tags = resolvedTags.filter((t): t is Doc<"tags"> => t !== null && t.userId === userId);
 
     let convertedTask: Doc<"tasks"> | null = null;
     if (note.convertedToTaskId) {
@@ -238,6 +238,8 @@ export const convertToTask = mutation({
     if (!note || note.userId !== userId) {
       throw new Error("Note not found or unauthorized");
     }
+
+    await assertOwned(ctx, userId, [args.listId, args.projectId]);
 
     // Split text into first line (title) and remaining lines (description/notes)
     const lines = note.text.trim().split("\n");

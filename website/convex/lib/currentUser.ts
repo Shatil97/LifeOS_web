@@ -43,12 +43,8 @@ export async function getCurrentUserId(
     return userId;
   }
 
-  const isProduction =
-    process.env.NODE_ENV === "production" ||
-    process.env.LIFEOS_MODE === "production" ||
-    process.env.VERCEL === "1";
-
-  if (isProduction) {
+  // Signed-out access is allowed only when dev mode is set explicitly.
+  if (process.env.LIFEOS_MODE !== "dev") {
     throw new ConvexError({
       code: "UNAUTHENTICATED",
       message: "You must be signed in to perform this action",
@@ -69,4 +65,22 @@ export async function getCurrentUserId(
   }
 
   return dummyUser._id;
+}
+
+/** Throws unless every given document exists and belongs to the user. */
+export async function assertOwned(
+  ctx: QueryCtx | MutationCtx,
+  userId: Id<"users">,
+  ids: (Id<"tasks" | "lists" | "projects" | "folders"> | null | undefined)[]
+) {
+  for (const id of ids) {
+    if (!id) continue;
+    const doc = await ctx.db.get(id);
+    if (!doc || doc.userId !== userId) {
+      throw new ConvexError({
+        code: "UNAUTHORIZED",
+        message: "Linked item not found or permission denied",
+      });
+    }
+  }
 }

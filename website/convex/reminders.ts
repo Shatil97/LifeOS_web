@@ -27,6 +27,13 @@ export const remove = mutation({
     reminderId: v.id("reminders"),
   },
   handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    const reminder = await ctx.db.get(args.reminderId);
+    const task = reminder && (await ctx.db.get(reminder.taskId));
+    if (!task || task.userId !== userId) {
+      throw new Error("Reminder not found or unauthorized");
+    }
+
     await ctx.db.delete(args.reminderId);
   },
 });
@@ -36,6 +43,10 @@ export const listByTask = query({
     taskId: v.id("tasks"),
   },
   handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    const task = await ctx.db.get(args.taskId);
+    if (!task || task.userId !== userId) return [];
+
     return await ctx.db
       .query("reminders")
       .withIndex("by_task", (q) => q.eq("taskId", args.taskId))

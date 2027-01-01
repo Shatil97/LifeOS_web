@@ -74,7 +74,7 @@ export function useTasks(options: UseTasksOptions = {}) {
   const viewMode = viewModeState;
 
   const [selectedTaskId, setSelectedTaskId] = useState<Id<"tasks"> | null>(null);
-  const [showSubSidebar, setShowSubSidebar] = useState(true);
+  const [showSubSidebar, setShowSubSidebar] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   // Collapsible section map for List groups and Kanban columns
